@@ -1,0 +1,18 @@
+IF DB_NAME()<>'FitLife_D_Kiet_Demo' THROW 51020,N'Chỉ chạy trên DB demo',1;
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+SET ARITHABORT ON;
+BEGIN TRAN;
+IF EXISTS(SELECT 1 FROM dbo.HOA_DON WITH(TABLOCKX) WHERE NgayLap<'20260101')
+    THROW 51021,N'Đã có hóa đơn lịch sử',1;
+INSERT dbo.HOA_DON(MaHV,MaNV,MaCN,NgayLap,GiamGia,TongTien,HinhThucThanhToan,DauVanTay)
+SELECT 1+value%2,1+value%2,1+value%2,DATEADD(second,value*60,'20250101'),
+       5000,80000,N'Tiền mặt',0x00 FROM GENERATE_SERIES(0,499999);
+INSERT dbo.CHI_TIET_HOA_DON(MaHD,MaHM,SoLuong,DonGia)
+SELECT MaHD,1,1,85000 FROM dbo.HOA_DON WHERE NgayLap<'20260101';
+-- Phiên xuyên tháng có cả biên vào và ra đúng giờ.
+INSERT dbo.CHECK_IN(MaCN,ThoiGianVao,ThoiGianRa)
+SELECT 1+value%2,DATEADD(second,value*8,'20250901'),DATEADD(second,value*8+3600,'20250901')
+FROM GENERATE_SERIES(0,329999);
+COMMIT;
+DBCC CHECKCONSTRAINTS WITH ALL_CONSTRAINTS;

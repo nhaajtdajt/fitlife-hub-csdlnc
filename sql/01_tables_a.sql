@@ -2,7 +2,9 @@
 -- Chạy trong CSDL đích đã tạo, bằng SSMS hoặc sqlcmd -f 65001 -b.
 -- Module A không phụ thuộc bảng của module khác; thứ tự ghép: A -> B -> C/D.
 -- Script tạo mới, không phải migration/idempotent: không DROP/ghi đè bảng cũ.
--- Kiểu mã INT IDENTITY và độ dài chuỗi là đề xuất vật lý, xem tài liệu đi kèm.
+-- Owner A đã chốt: PK INT IDENTITY, giữ kiểu/độ dài chuỗi và CHECK chức vụ,
+-- tiền BIGINT, mọi FK NO ACTION; giữ MaCNHienTai để đồng bộ bằng job về sau.
+-- Chống chồng khoảng bằng nghiệp vụ + transaction thuộc Issue #55.
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 SET XACT_ABORT ON;
@@ -33,7 +35,7 @@ BEGIN TRY
         SDT           VARCHAR(20) NOT NULL,
         ChucVu        NVARCHAR(30) NOT NULL,
         MaCNHienTai   INT NULL,
-        LuongCoBan    DECIMAL(18, 0) NOT NULL,
+        LuongCoBan    BIGINT NOT NULL,
 
         CONSTRAINT PK_NHAN_VIEN PRIMARY KEY (MaNV),
         -- NULL = không có giai đoạn công tác bao phủ hôm nay (đã nghỉ việc).
@@ -67,7 +69,7 @@ BEGIN TRY
         -- Khoảng đóng hai biên; NULL là chưa xác định kết thúc, không phải hôm nay.
         CONSTRAINT CK_LICH_SU_CONG_TAC_KhoangNgay CHECK
             (NgayKetThuc IS NULL OR NgayKetThuc >= NgayBatDau)
-        -- UQ không đủ chống chồng khoảng (R08). Không thêm UDF/trigger ở bước 2.0.
+        -- UQ không đủ chống chồng khoảng (R08): nghiệp vụ + transaction ở Issue #55.
     );
 
     CREATE TABLE dbo.HOA_HONG_CHI_NHANH
@@ -76,7 +78,7 @@ BEGIN TRY
         MaCN                  INT NOT NULL,
         NgayBatDau            DATE NOT NULL,
         NgayKetThuc           DATE NULL,
-        MucHoaHongMoiBuoi     DECIMAL(18, 0) NOT NULL,
+        MucHoaHongMoiBuoi     BIGINT NOT NULL,
 
         CONSTRAINT PK_HOA_HONG_CHI_NHANH PRIMARY KEY (MaHHCN),
         CONSTRAINT UQ_HOA_HONG_CHI_NHANH_MaCN_NgayBatDau UNIQUE (MaCN, NgayBatDau),
@@ -87,7 +89,8 @@ BEGIN TRY
             (NgayKetThuc IS NULL OR NgayKetThuc >= NgayBatDau),
         -- Số tiền nguyên VNĐ mỗi buổi, không phải tỷ lệ phần trăm.
         CONSTRAINT CK_HOA_HONG_CHI_NHANH_MucHoaHongMoiBuoi CHECK (MucHoaHongMoiBuoi >= 0)
-        -- R09 (không chồng khoảng), cấm hồi tố/xóa lịch sử: xử lý nghiệp vụ sau.
+        -- R09 (không chồng khoảng): nghiệp vụ + transaction ở Issue #55.
+        -- Cấm hồi tố/xóa lịch sử: xử lý nghiệp vụ sau.
     );
 
     COMMIT TRANSACTION;

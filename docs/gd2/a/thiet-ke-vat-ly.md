@@ -1,6 +1,6 @@
 # GĐ2 Module A — Thiết kế vật lý
 
-Thiết kế vật lý cho bốn bảng `CHI_NHANH`, `NHAN_VIEN`, `LICH_SU_CONG_TAC`, `HOA_HONG_CHI_NHANH`, thuộc bước 2.0 — [issue #43](https://github.com/nhaajtdajt/fitlife-hub-csdlnc/issues/43). Script tạo bảng: [sql/01_tables_a.sql](../../../sql/01_tables_a.sql). Các lựa chọn vật lý cần xác nhận được liệt kê tại mục 7.
+Thiết kế vật lý cho bốn bảng `CHI_NHANH`, `NHAN_VIEN`, `LICH_SU_CONG_TAC`, `HOA_HONG_CHI_NHANH`, thuộc bước 2.0 — [issue #43](https://github.com/nhaajtdajt/fitlife-hub-csdlnc/issues/43). Script tạo bảng: [sql/01_tables_a.sql](../../../sql/01_tables_a.sql). Sáu quyết định đã được owner Module A xác nhận được ghi tại mục 7.
 
 ## 1. Căn cứ và đối chiếu logic
 
@@ -22,17 +22,40 @@ Cả bốn quan hệ đạt BCNF theo thiết kế GĐ1. Các ràng buộc UNIQU
 
 | Nhóm dữ liệu | Lựa chọn | Lý do và giới hạn |
 |---|---|---|
-| Bốn PK mã | `INT IDENTITY(1,1)` | Mã nội bộ tự sinh, 4 byte, đủ 2.147.483.647 giá trị dương, dư so với khối lượng A. GĐ1 cho phép mã chuỗi/số nhưng chưa chốt cách sinh: đây là giả định vật lý P01, cần nhóm xác nhận trước ghép. IDENTITY sinh mã, PK mới bảo đảm duy nhất; mã có thể có khoảng trống, không mang ý nghĩa thứ tự nghiệp vụ |
-| FK mã | `INT`, không IDENTITY | Trùng kiểu PK đích; các cột tham chiếu MaCN/MaNV của B/C/D cần thống nhất kiểu theo P01 |
-| Tên và địa chỉ | `NVARCHAR(100)` / `NVARCHAR(255)` | Unicode tiếng Việt, độ dài biến thiên; 100 cho tên chi nhánh/họ tên, 255 cho địa chỉ là dung lượng đề xuất P02, không phải độ dài GĐ1 đã chốt. Không dùng MAX vì dữ liệu ngắn, có cấu trúc |
-| SĐT | `VARCHAR(20)` | Giữ số 0 đầu và dấu +, không dùng số để tính toán. Dự kiến ký tự ASCII, cho cả mã quốc gia và dấu phân cách; GĐ1 chưa có mẫu số/độ dài nên không CHECK 10 chữ số hoặc UNIQUE. Cần xác nhận P02 |
+| Bốn PK mã | `INT IDENTITY(1,1)` | Mã nội bộ tự sinh, 4 byte, đủ 2.147.483.647 giá trị dương, dư so với khối lượng A. Owner A xác nhận giữ kiểu mã này (D01). IDENTITY sinh mã, PK mới bảo đảm duy nhất; mã có thể có khoảng trống, không mang ý nghĩa thứ tự nghiệp vụ |
+| FK mã | `INT`, không IDENTITY | Trùng kiểu PK đích; các cột tham chiếu MaCN/MaNV của B/C/D cần thống nhất kiểu theo D01 |
+| Tên và địa chỉ | `NVARCHAR(100)` / `NVARCHAR(255)` | Unicode tiếng Việt, độ dài biến thiên; Owner A xác nhận độ dài 100 cho tên chi nhánh/họ tên, 255 cho địa chỉ (D04). Không dùng MAX vì dữ liệu ngắn, có cấu trúc |
+| SĐT | `VARCHAR(20)` | Giữ số 0 đầu và dấu +, không dùng số để tính toán. Dự kiến ký tự ASCII, cho cả mã quốc gia và dấu phân cách; GĐ1 chưa có mẫu số/độ dài nên không CHECK 10 chữ số hoặc UNIQUE. Owner A xác nhận giữ kiểu và độ dài (D04) |
 | Chức vụ | `NVARCHAR(30)` | Đủ chuỗi dài nhất `Nhân viên bán hàng`, có dấu; CHECK bốn giá trị GĐ1, hằng chuỗi có tiền tố N |
-| Tiền | `DECIMAL(18,0)` | Số chính xác, nguyên đồng theo GĐ1, tối đa 999.999.999.999.999.999 đồng; CHECK không âm, cho phép 0 đúng miền. Không dùng FLOAT gây sai số hay MONEY có phần lẻ không cần thiết. Đây là giới hạn dung lượng vật lý, không đặt trần lương/hoa hồng nghiệp vụ |
+| Tiền | `BIGINT` | Số nguyên đồng Việt Nam, 8 byte; CHECK không âm, cho phép 0. Owner Module A đã xác nhận lựa chọn BIGINT cho LuongCoBan và MucHoaHongMoiBuoi. Giới hạn kiểu không phải trần tiền nghiệp vụ |
 | Ngày | `DATE` | GĐ1 quy định ngày, không có điều chuyển giữa ngày; 3 byte. Hai biên đều bao gồm, không thay bằng khoảng nửa mở hay ngày sentinel |
 | Giờ | `TIME(0)` | Giờ trong ngày chính xác đến giây, 3 byte; độ chính xác đề xuất cần xác nhận theo P03. Quy tắc giờ tròn của GĐ1 áp dụng cho giờ bắt đầu lịch PT |
 | Sức chứa | `INT` + CHECK > 0 | Số nguyên, 4 byte, không tự đặt trần theo ước lượng. Chỉ dùng báo cáo, không chặn check-in |
 
-Không thay đổi collation của CSDL hay ép collation riêng: so sánh chuỗi (kể cả CHECK chức vụ) theo collation CSDL đích. Độ dài NVARCHAR tính theo đơn vị mã UTF-16; các chữ tiếng Việt thông dụng nằm trong giới hạn trên. P03 cần xác nhận collation/phiên bản và độ chính xác giờ. `DECIMAL(18,0)` có thể làm tròn đầu vào có phần lẻ khi chuyển kiểu; `TIME(0)` cũng mất phần giây lẻ. Bên nhập liệu phải kiểm tra trước chuyển kiểu nếu cần từ chối thay vì làm tròn; CHECK trên giá trị đã lưu không khôi phục được đầu vào gốc.
+Không thay đổi collation của CSDL hay ép collation riêng: so sánh chuỗi (kể cả CHECK chức vụ) theo collation CSDL đích. Độ dài NVARCHAR tính theo đơn vị mã UTF-16; các chữ tiếng Việt thông dụng nằm trong giới hạn trên. P03 cần xác nhận collation/phiên bản và độ chính xác giờ. Chuyển đầu vào có phần lẻ sang `BIGINT` có thể làm mất phần lẻ; `TIME(0)` cũng mất phần giây lẻ. Bên nhập liệu phải kiểm tra trước chuyển kiểu nếu cần từ chối thay vì làm tròn; CHECK trên giá trị đã lưu không khôi phục được đầu vào gốc.
+
+### Lựa chọn kiểu tiền: INT, BIGINT và DECIMAL(18,0)
+
+Owner Module A xác nhận dùng **BIGINT** cho `LuongCoBan` và `MucHoaHongMoiBuoi`. Hai cột tiếp tục NOT NULL và CHECK >= 0; các thuộc tính và ràng buộc khác giữ nguyên.
+
+| Kiểu | Dung lượng mỗi giá trị (không nén) | Giá trị không âm lớn nhất | Trade-off |
+|---|---|---|---|
+| INT | 4 byte | 2.147.483.647 | Có thể đủ cho lương và mức hoa hồng dự kiến, nhưng GĐ1 chưa xác định trần nghiệp vụ; giới hạn nhỏ hơn hai lựa chọn còn lại |
+| BIGINT | 8 byte | 9.223.372.036.854.775.807 | Biểu diễn trực tiếp số nguyên đồng, phù hợp quyết định owner; không hỗ trợ phần lẻ tiền |
+| DECIMAL(18,0) | 9 byte | 999.999.999.999.999.999 | Cũng biểu diễn chính xác tiền nguyên đồng; khi cần phần lẻ phải thay scale và đánh giá lại miền giá trị |
+
+Các miền trên áp dụng cùng CHECK >= 0. Chênh lệch BIGINT và DECIMAL(18,0) chỉ là 1 byte mỗi giá trị theo dung lượng kiểu thông thường; với quy mô bảng A, đây không phải lý do chính để đổi kiểu. Chưa có phép đo để kết luận kiểu nào nhanh hơn. Khi tính tổng hoặc nhân số buổi, kết quả vẫn có thể vượt miền BIGINT; cần chọn kiểu trung gian phù hợp khi triển khai truy vấn, không đổi các cột khác trong bước này.
+
+Nguồn: [Microsoft Learn — các kiểu số nguyên](https://learn.microsoft.com/en-us/sql/t-sql/data-types/int-bigint-smallint-and-tinyint-transact-sql) và [decimal/numeric](https://learn.microsoft.com/en-us/sql/t-sql/data-types/decimal-and-numeric-transact-sql).
+
+Đối chiếu liên module sau khi fetch origin:
+
+| Nguồn | Khóa tham chiếu A | Kiểu tiền | Kết luận |
+|---|---|---|---|
+| `origin/main` | GĐ1 quy định MaCN/MaNV là mã, chưa có DDL GĐ2 B/C/D | Tiền nguyên đồng theo GĐ1 | Phù hợp miền logic; chưa đủ căn cứ xác nhận kiểu vật lý B/C |
+| [DDL D tại commit 636e209](https://github.com/nhaajtdajt/fitlife-hub-csdlnc/blob/636e2093cefd973c47a76c22839c5f3c309db6ca/sql/01_tables_d.sql), nhánh `origin/d/gd2-module-d` | TON_KHO.MaCN, HOA_DON.MaCN/MaNV là INT | GiamGia, TongTien, DonGia là BIGINT | Tương thích với khóa INT và tiền BIGINT của A |
+
+Các nhánh remote B và tài liệu logic hiện có chưa cung cấp DDL GĐ2 B/C. Không có xung đột kiểu được phát hiện trong các DDL đã có; kiểm tra tích hợp B/C được thực hiện khi script tương ứng sẵn sàng. Các bảng demo trong nhánh D không thay thế schema chính thức của B/C và không được ghép vào A. Sáu quyết định owner xác nhận áp dụng cho Module A, không thay đổi schema chung.
 
 ## 3. Từ điển dữ liệu
 
@@ -59,7 +82,7 @@ Không thay đổi collation của CSDL hay ép collation riêng: so sánh chu�
 | SDT | VARCHAR(20) | Không | — | — | SĐT nhân viên; GĐ1 không yêu cầu UNIQUE |
 | ChucVu | NVARCHAR(30) | Không | CK_NHAN_VIEN_ChucVu: IN (N'PT', N'Lễ tân', N'Quản lý chi nhánh', N'Nhân viên bán hàng') | — | Nhập rõ chức vụ khi tiếp nhận, không mặc định PT |
 | MaCNHienTai | INT | Có | FK_NHAN_VIEN_CHI_NHANH_MaCNHienTai | — | Bản lưu sẵn từ lịch sử, NULL khi nghỉ việc theo R07; không dùng mã 0 |
-| LuongCoBan | DECIMAL(18,0) | Không | CK_NHAN_VIEN_LuongCoBan: LuongCoBan >= 0 | — | Lương hiện tại nguyên VNĐ; không mặc định 0 để che thiếu thông tin |
+| LuongCoBan | BIGINT | Không | CK_NHAN_VIEN_LuongCoBan: LuongCoBan >= 0 | — | Lương hiện tại nguyên VNĐ; không mặc định 0 để che thiếu thông tin |
 
 ### 3.3. LICH_SU_CONG_TAC
 
@@ -81,7 +104,7 @@ UQ là `UNIQUE (MaNV, NgayBatDau)`, đúng AK. Khoảng bắt đầu = kết th�
 | MaCN | INT | Không | FK_HOA_HONG_CHI_NHANH_CHI_NHANH_MaCN; thuộc UQ | — | Chi nhánh áp dụng mức |
 | NgayBatDau | DATE | Không | Thuộc UQ_HOA_HONG_CHI_NHANH_MaCN_NgayBatDau | — | Ngày bắt đầu hiệu lực, không tự lấy GETDATE() |
 | NgayKetThuc | DATE | Có | CK_HOA_HONG_CHI_NHANH_KhoangNgay: IS NULL OR NgayKetThuc >= NgayBatDau | — | Kết thúc bao gồm ngày này, NULL là chưa xác định kết thúc; khoảng có thể đang chờ đến ngày mai |
-| MucHoaHongMoiBuoi | DECIMAL(18,0) | Không | CK_HOA_HONG_CHI_NHANH_MucHoaHongMoiBuoi: MucHoaHongMoiBuoi >= 0 | — | Số tiền nguyên đồng/buổi, không phải phần trăm; 0 hợp lệ nhưng phải nhập tường minh |
+| MucHoaHongMoiBuoi | BIGINT | Không | CK_HOA_HONG_CHI_NHANH_MucHoaHongMoiBuoi: MucHoaHongMoiBuoi >= 0 | — | Số tiền nguyên đồng/buổi, không phải phần trăm; 0 hợp lệ nhưng phải nhập tường minh |
 
 UQ là `UNIQUE (MaCN, NgayBatDau)`, đúng AK. Không lưu tổng tiền chốt tháng hoặc số buổi trong bảng mức.
 
@@ -113,7 +136,7 @@ Theo [Microsoft Learn — CREATE TABLE](https://learn.microsoft.com/en-us/sql/t-
 | R02: chức vụ thuộc danh mục, lương >= 0; khoảng công tác hợp lệ | Ba CHECK ở NV/LSCT | Chức vụ bất biến là điều kiện trước–sau UPDATE, CHECK danh mục không bảo đảm |
 | R03: mức >= 0, khoảng mức hợp lệ | Hai CHECK của HOA_HONG_CHI_NHANH | Không bảo đảm đúng mức tại ngày của một buổi PT |
 | R07: MaCNHienTai khớp giai đoạn hôm nay | Chỉ FK tồn tại CN | QT-A02 ghi NV + lịch sử nguyên tử; QT-A05 đồng bộ 00:00 Asia/Saigon. Khi job trễ, nghiệp vụ tra lịch sử |
-| R08/R09: không chồng khoảng theo NV/CN | UQ chỉ chống trùng ngày bắt đầu | CHECK từng dòng không so sánh các dòng khác; cần kiểm tra các khoảng trong giao dịch, kể cả ghi đồng thời, ở bước sau |
+| R08/R09: không chồng khoảng theo NV/CN | UQ chỉ chống trùng ngày bắt đầu | CHECK từng dòng không so sánh các dòng khác; nghiệp vụ và transaction chống chồng khoảng, kể cả ghi đồng thời, thuộc Issue #55 theo D02 |
 | Mỗi NV >= 1 giai đoạn; mỗi CN >= 1 khoảng mức (ERD) | FK chỉ bảo đảm chiều con → cha | Tạo cha và dòng con đầu trong cùng giao dịch. FK không ép cha phải có con |
 | QT-A03/A09: đóng D, mở D+1; CN đích khác; chặn lịch vướng; không hồi tố | Chỉ CHECK khoảng ngày | Cần dữ liệu lịch PT và kiểm soát đồng thời; không dùng CHECK với GETDATE() vì đây là điều kiện tại thời điểm thao tác |
 | QT-A07: mức mới từ mai; không sửa lịch sử, không thay hai lần cùng ngày | Không thực thi đầy đủ | Mức khởi tạo là trường hợp riêng; ngày hiệu lực và dữ liệu cũ cần nghiệp vụ kiểm tra |
@@ -122,7 +145,7 @@ Theo [Microsoft Learn — CREATE TABLE](https://learn.microsoft.com/en-us/sql/t-
 
 Ví dụ giới hạn UQ: cùng NV có `[2026-11-01, 2026-11-15]` và `[2026-11-10, NULL]` vẫn khác ngày bắt đầu, nên qua UQ nhưng vi phạm R08. Tương tự cho mức hoa hồng theo CN. Hai khoảng `[01,15]` và `[15,20]` chồng một ngày; khoảng kế tiếp hợp lệ phải bắt đầu từ ngày 16. Không thêm unique filtered index cho khoảng mở vì nằm ngoài phạm vi và vẫn không giải quyết mọi chồng lấn.
 
-NOT NULL không cấm chuỗi rỗng/toàn khoảng trắng. QT-A01/A02 yêu cầu dữ liệu bắt buộc đủ, QT-A04 có kiểm tra định dạng, nhưng GĐ1 chưa đặc tả chuẩn hóa chuỗi/SĐT. DDL chưa tự thêm miền chuỗi mới; bên nhập liệu phải kiểm tra dữ liệu có ý nghĩa. Nếu nhóm muốn ràng buộc khoảng trắng/định dạng tại bảng, cần thống nhất điều kiện cụ thể (P02).
+NOT NULL không cấm chuỗi rỗng/toàn khoảng trắng. QT-A01/A02 yêu cầu dữ liệu bắt buộc đủ, QT-A04 có kiểm tra định dạng, nhưng GĐ1 chưa đặc tả chuẩn hóa chuỗi/SĐT. DDL chưa tự thêm miền chuỗi mới; bên nhập liệu phải kiểm tra dữ liệu có ý nghĩa. Nếu nhóm muốn ràng buộc khoảng trắng/định dạng tại bảng, cần thống nhất điều kiện cụ thể ở bước nghiệp vụ; D04 giữ nguyên DDL hiện tại.
 
 ## 6. Thuộc tính suy diễn
 
@@ -131,16 +154,40 @@ NOT NULL không cấm chuỗi rỗng/toàn khoảng trắng. QT-A01/A02 yêu c�
 - Hoa hồng PT tháng: **tính động**, mỗi lịch Đã hoàn thành tính một lần theo mức CN tại NgayTap; không lưu tổng/chốt kỳ theo quyết định #6/#14. Nếu mức đổi giữa tháng, cộng tiền từng buổi hoặc nhóm thêm theo khoảng mức; không lấy tổng số buổi nhân mức hiện tại. Giữ lịch sử và bảo vệ dữ liệu cũ là điều kiện bắt buộc để tính lại ổn định; DDL này chưa tự bảo đảm chống sửa/xóa hồi tố.
 - `LuongCoBan`, `MucHoaHongMoiBuoi` là dữ liệu gốc nhập vào, không phải số suy diễn; không thêm lịch sử lương vì ngoài phạm vi GĐ1.
 
-## 7. Giả định và câu hỏi cần xác nhận
+## 7. Quyết định owner đã xác nhận và công việc tiếp theo
 
-| Mã | Chưa chốt / cần hỏi | Cách thể hiện trong bản này |
+Owner Module A đã review và xác nhận sáu quyết định sau cho Issue #43:
+
+| Mã | Quyết định đã chốt | Lý do và trade-off |
 |---|---|---|
-| P01 | Nhóm dùng mã số nội bộ hay mã có tiền tố (CN01/NV001)? Ai cấp mã, seed có cần giữ mã từ nguồn khác? | Đề xuất INT IDENTITY cho bốn PK, INT cho FK. Cần thống nhất với B/C/D trước ghép; nếu chọn chuỗi cần đồng bộ kiểu của toàn bộ tham chiếu |
-| P02 | Độ dài tên/địa chỉ/SĐT; cách chuẩn hóa và kiểm tra chuỗi rỗng, tab/khoảng trắng, định dạng SĐT? | Giới hạn 100/255/20 và ChucVu 30; không tự áp chuẩn 10 số/UNIQUE SĐT hoặc thêm quy tắc chuỗi. Xác nhận với dữ liệu dự kiến trước seed |
-| P03 | SQL Server phiên bản nào, collation nào; có cần giờ phần giây lẻ? | DDL dùng cú pháp SQL Server thông dụng (THROW yêu cầu SQL Server 2012+), kế thừa collation, TIME(0). Đề xuất kỹ thuật, quyết định #17 vẫn chưa chốt |
-| P04 | Quyền/đường ghi nào bảo vệ chức vụ bất biến, lịch sử bất biến, đồng bộ R07, chống chồng khoảng khi đồng thời? | Chưa được bảo đảm bằng DDL; cần thiết kế tại bước SP/trigger/job/phân quyền |
-| P05 | Khởi tạo mức hoa hồng bắt đầu ngày nào, xử lý ngày thiếu mức và sửa dữ liệu sai ra sao? | QT-A07 yêu cầu một khoảng đầu, chưa cho ngày seed cụ thể; không DEFAULT ngày/mức, không tự lấp khoảng trống. QT-A08 đưa buổi thiếu mức vào danh sách bất thường. Không tự áp quy tắc mọi ngày đều phải có mức |
-| P06 | QT-A08 nói mỗi PT/CN một dòng nhưng cũng liệt kê mức; hiển thị thế nào khi đổi mức giữa tháng? | Tổng tiền phải cộng theo mức từng buổi đúng GĐ1; cách trình bày một dòng hay chi tiết nhiều mức cần xác nhận, không thêm cột/tổng chốt vào schema |
+| D01 | Giữ INT IDENTITY(1,1) cho cả bốn PK; FK tương ứng dùng INT | Mã nội bộ tự sinh, phù hợp khối lượng A và kiểu khóa trong DDL D. Mã có thể có khoảng trống, không biểu diễn mã nghiệp vụ có tiền tố |
+| D02 | Chống chồng khoảng bằng ràng buộc nghiệp vụ và transaction tại [Issue #55](https://github.com/nhaajtdajt/fitlife-hub-csdlnc/issues/55) | Giữ đúng R08/R09 mà không đổi mô hình logic. UNIQUE ngày bắt đầu chỉ bảo vệ AK; DDL #43 vẫn có thể nhận khoảng chồng. #55 phải kiểm tra cả trường hợp ghi đồng thời |
+| D03 | Giữ MaCNHienTai và đồng bộ bằng scheduled job ở giai đoạn triển khai sau | Giữ bản lưu sẵn theo R07 và quyết định GĐ1 #13 để đọc hiện tại. Đổi lại cần đồng bộ đầu ngày; nghiệp vụ cần vị trí chính xác phải tra lịch sử khi job trễ |
+| D04 | Giữ kiểu/độ dài chuỗi và CHECK chức vụ hiện tại | Unicode cho tên/địa chỉ/chức vụ, VARCHAR(20) cho SĐT, danh mục chức vụ đúng GĐ1. Giới hạn chuỗi là giới hạn lưu trữ đã chốt cho A; CHECK chức vụ không bảo đảm chức vụ bất biến qua UPDATE, NOT NULL không cấm chuỗi trắng |
+| D05 | Dùng BIGINT cho LuongCoBan và MucHoaHongMoiBuoi, giữ NOT NULL và CHECK >= 0 | Biểu diễn nguyên đồng Việt Nam; không lưu phần lẻ. Trade-off với INT/DECIMAL(18,0) ở mục 2; không dựa vào tuyên bố tăng hiệu năng |
+| D06 | Mọi FK giữ ON DELETE NO ACTION, ON UPDATE NO ACTION | Chặn thao tác cha làm mất tham chiếu, giữ dữ liệu lịch sử. Cần xử lý nghiệp vụ nghỉ việc thay vì DELETE; NO ACTION không tự cấm xóa dòng lịch sử hoặc cha chưa có con |
+
+Các mục tiếp theo không làm thay đổi DDL của Issue #43:
+
+| Nội dung | Trạng thái / phạm vi tiếp theo |
+|---|---|
+| R08/R09 và kiểm soát transaction khi điều chuyển/đổi mức | Đã phân công sang Issue #55 theo D02 |
+| Job đồng bộ MaCNHienTai | Triển khai sau theo D03; không tạo job trong #43 |
+| Chức vụ bất biến, cấm hồi tố/xóa lịch sử, chuẩn hóa dữ liệu nhập | Kiểm soát tại bước nghiệp vụ; giữ nguyên các CHECK đã chốt |
+| P03: phiên bản SQL Server và collation chung | DDL dùng cú pháp SQL Server 2012+; đã chạy trên SQL Server 2022 Express, kế thừa collation CSDL. Việc chốt môi trường toàn nhóm và độ chính xác giờ khi tích hợp thực hiện sau |
+| P05: ngày bắt đầu khoảng mức đầu tiên | Chọn tại bước seed; không DEFAULT ngày/mức hoặc tự lấp khoảng trống |
+| P06: cách hiển thị nhiều mức hoa hồng trong tháng | Chốt tại bước báo cáo; tiền vẫn cộng theo mức của từng buổi, không thêm tổng chốt vào bảng |
+| Tương thích B/C | Đối chiếu DDL khi có script; kết quả kiểm tra các nguồn hiện có tại mục 2 |
+
+## Đối chiếu acceptance criteria Issue #43
+
+| Tiêu chí | Bằng chứng |
+|---|---|
+| Script tạo bảng module tại sql/01_tables_a.sql | Đủ CHI_NHANH, NHAN_VIEN, LICH_SU_CONG_TAC, HOA_HONG_CHI_NHANH; 23 cột, 4 PK, 2 AK/UNIQUE, 4 FK và chính sách NULL giữ đúng GĐ1 |
+| Chạy thử không lỗi | Kiểm thử tự động ở mục 8 chạy chính DDL, kiểm tra metadata và ràng buộc trên SQL Server |
+| Chạy đầu tiên, không phụ thuộc module khác | Tất cả FK của A nằm trong bốn bảng A; thứ tự tạo không có vòng phụ thuộc |
+
+Các phần nghiệp vụ được owner chuyển sang giai đoạn sau không thuộc acceptance criteria tạo bảng của #43. Không có blocker tạo bảng trong phạm vi đã chốt; việc ghép B/C và chốt môi trường chung vẫn cần kiểm tra ở bước tích hợp.
 
 ## 8. Chạy và kiểm tra
 
@@ -156,14 +203,22 @@ Kiểm tra đối chiếu: 23 cột (7/6/5/5), 4 PK, 4 FK đều NO ACTION/NO AC
 
 ### Kết quả kiểm tra thực tế — 21/12/2026
 
-Môi trường kiểm tra: SQL Server 2022 Express, phiên bản `16.0.1000.6`, instance `.\SQLEXPRESS`; chạy DDL bằng `sqlcmd -f 65001 -b`. Bảng và dữ liệu thử được tạo trong `tempdb`, trong một transaction và rollback sau kiểm tra.
+Môi trường kiểm tra: SQL Server 2022 Express, phiên bản `16.0.1000.6`, instance `.\SQLEXPRESS`; chạy lại sau khi đổi hai cột tiền sang BIGINT. Bảng và dữ liệu thử được tạo trong `tempdb`, trong một transaction và rollback sau kiểm tra. Script kiểm thử: [01_tables_a.test.sql](../../../sql/tests/01_tables_a.test.sql).
+
+Chạy từ thư mục gốc repo:
+
+```powershell
+sqlcmd -S ".\SQLEXPRESS" -E -d tempdb -f 65001 -b -i sql/tests/01_tables_a.test.sql
+```
 
 | Hạng mục | Kết quả |
 |---|---|
 | Cú pháp, thứ tự tạo và dependency | PASS, tạo đủ bốn bảng không cần module khác |
-| Metadata | PASS, 23 cột đúng tên/kiểu/kích thước/precision/scale/IDENTITY/NULL như từ điển; đủ 4 PK, 2 UQ, 4 FK, 7 CHECK, 0 DF; FK/CHECK bật và trusted; FK có delete/update action = NO ACTION |
+| Metadata | PASS, đối chiếu tự động đủ 23 cột về tên, thứ tự, kiểu, kích thước, scale, IDENTITY và NULL; bốn PK có seed/increment = 1/1; hai cột tiền có precision 19; đủ 4 PK, 2 UQ, 4 FK, 7 CHECK, 0 DF; FK/CHECK bật và trusted; FK có delete/update action = NO ACTION |
 | Dữ liệu hợp lệ | PASS: tên tiếng Việt, SĐT có 0 đầu, cả bốn chức vụ, lương/mức = 0, khoảng một ngày, khoảng mở, hai khoảng liền kề D/D+1; tên/SĐT trùng vẫn được chấp nhận đúng việc không thêm AK; MaCNHienTai NULL và đổi sang CN tồn tại |
-| 21 ca bị từ chối đúng lỗi | PASS: 8 ca CHECK (giờ bằng/đảo, sức chứa 0, chức vụ sai, lương âm, hai loại khoảng đảo, mức âm); 4 ca FK mồ côi; 2 ca trùng AK; 4 ca NULL ở cột bắt buộc; 2 ca xóa cha có con; 1 ca UPDATE PK IDENTITY |
-| Giới hạn chống chồng khoảng | LSCT và HHCN vẫn nhận khoảng chồng nếu khác ngày bắt đầu; R08/R09 cần được kiểm tra tại bước nghiệp vụ |
+| Metadata hai cột tiền | PASS: BIGINT, 8 byte, precision 19, scale 0, NOT NULL |
+| Giá trị tiền hợp lệ | PASS cho cả hai cột: 0, 2.147.483.648 (vượt INT), 1.000.000.000.000.000.000 (vượt DECIMAL(18,0)) và 9.223.372.036.854.775.807 (biên trên BIGINT). Các số lớn chỉ là dữ liệu kiểm tra miền kiểu, không phải mức tiền thực tế dự kiến |
+| 25 ca bị từ chối đúng lỗi | PASS: 8 ca CHECK (giờ bằng/đảo, sức chứa 0, chức vụ sai, lương âm, hai loại khoảng đảo, mức âm); 4 ca FK mồ côi; 2 ca trùng AK; 6 ca NULL ở cột bắt buộc (gồm cả hai cột tiền); 2 ca xóa cha có con; 1 ca UPDATE PK IDENTITY; 2 ca tiền vượt biên BIGINT (9.223.372.036.854.775.808) |
+| Giới hạn chống chồng khoảng | LSCT và HHCN vẫn nhận khoảng chồng nếu khác ngày bắt đầu; R08/R09 được xử lý bằng nghiệp vụ và transaction tại Issue #55 theo D02 |
 
 Phạm vi kiểm tra: DDL và các ràng buộc cấp bảng của Module A. Chưa kiểm tra tích hợp B/C/D, seed và xử lý đồng thời nghiệp vụ.

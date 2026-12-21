@@ -126,7 +126,7 @@ UPDATE dbo.NHAN_VIEN SET LuongCoBan=9223372036854775807 WHERE MaNV=1;
 UPDATE dbo.HOA_HONG_CHI_NHANH SET MucHoaHongMoiBuoi=9223372036854775807 WHERE MaHHCN=1;
 IF (SELECT LuongCoBan FROM dbo.NHAN_VIEN WHERE MaNV=1)<>CONVERT(BIGINT,'9223372036854775807') THROW 51000,'Salary bound mismatch',1;
 IF (SELECT MucHoaHongMoiBuoi FROM dbo.HOA_HONG_CHI_NHANH WHERE MaHHCN=1)<>CONVERT(BIGINT,'9223372036854775807') THROW 51000,'Commission bound mismatch',1;
--- Owner D02: overlap protection belongs to business transactions in Issue #55.
+-- Overlap protection belongs to business transactions in Issue #55.
 -- Show the documented limitation: different starts may still overlap.
 INSERT dbo.LICH_SU_CONG_TAC(MaNV,MaCN,NgayBatDau,NgayKetThuc) VALUES(1,1,'20261110','20261120');
 INSERT dbo.HOA_HONG_CHI_NHANH(MaCN,NgayBatDau,NgayKetThuc,MucHoaHongMoiBuoi) VALUES(1,'20261110','20261120',1);

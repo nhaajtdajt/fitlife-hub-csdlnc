@@ -2,7 +2,7 @@
 -- Chạy trong CSDL đích đã tạo, bằng SSMS hoặc sqlcmd -f 65001 -b.
 -- Module A không phụ thuộc bảng của module khác; thứ tự ghép: A -> B -> C/D.
 -- Script tạo mới, không phải migration/idempotent: không DROP/ghi đè bảng cũ.
--- Owner A đã chốt: PK INT IDENTITY, giữ kiểu/độ dài chuỗi và CHECK chức vụ,
+-- PK INT IDENTITY; chuỗi và chức vụ theo từ điển dữ liệu;
 -- tiền BIGINT, mọi FK NO ACTION; giữ MaCNHienTai để đồng bộ bằng job về sau.
 -- Chống chồng khoảng bằng nghiệp vụ + transaction thuộc Issue #55.
 SET ANSI_NULLS ON;

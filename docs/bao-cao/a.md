@@ -4,7 +4,7 @@
 
 Phần báo cáo tổng hợp tiến trình phân tích, thiết kế, cài đặt và kiểm thử của Module A. Cấu trúc kế thừa các nhóm nội dung nghiệp vụ, tần suất, thiết kế quan niệm và thiết kế logic trong [báo cáo GĐ1 chung](../../bao-cao/BaoCao_GD1_FitLifeHub_Nhom6.docx), đồng thời bổ sung thiết kế vật lý và giải pháp GĐ2. Chưa có mẫu báo cáo GĐ2 chung trong thư mục báo cáo của repository tại thời điểm tổng hợp.
 
-**Mốc bằng chứng: 22/12/2026, `main` tại `e1e2bc9`.** PR #86–#90 đã merge, nội dung #43/#47/#51/#55 đã có trên `main`, gồm sửa lỗi `8b731cf`. #43, #47, #51 đã đóng; #55 vẫn mở vì còn tiêu chí phối hợp/review. Ba deliverable #59 đã commit tại `d52cb6c` và đang chờ review trong [PR #92](https://github.com/nhaajtdajt/fitlife-hub-csdlnc/pull/92), chưa merge vào main tại thời điểm cập nhật. Lượt nghiệm thu #80 trên nhánh từ main kế thừa bản báo cáo `e13c484` của PR #91; kết quả mới và bảng PASS/FAIL/BLOCKED/NOT VERIFIED nằm tại [báo cáo nghiệm thu](../gd2/a/bao-cao-nghiem-thu.md). **Thực nghiệm hiệu năng #63 chưa thực hiện do chờ dữ liệu Module C; các ô TODO ở mục 7 không phải kết quả đo.** Issue #71 chưa đủ điều kiện đóng khi phần đánh giá thực nghiệm còn thiếu.
+**Mốc cập nhật: 22/12/2026, `main` tại merge commit `49c8d8ee55152f4b74351b3bc9ab0e8940fc4298`.** PR #86–#90 đã merge, nội dung #43/#47/#51/#55 đã có trên `main`, gồm sửa lỗi `8b731cf`. #43, #47, #51 đã đóng; #55 vẫn mở vì còn tiêu chí phối hợp/review. Ba deliverable #59 tại `d52cb6c` đã vào main qua [PR #92](https://github.com/nhaajtdajt/fitlife-hub-csdlnc/pull/92), merge lúc 15:00:39 UTC+07 ngày 22/12/2026. PR #91 đã đóng vì PR #93 thay thế và kế thừa nội dung; PR #93 vẫn Draft. Lượt nghiệm thu #80 trên nhánh từ main kế thừa bản báo cáo `e13c484` của PR #91; kết quả mới và bảng PASS/FAIL/BLOCKED/NOT VERIFIED nằm tại [báo cáo nghiệm thu](../gd2/a/bao-cao-nghiem-thu.md). **Thực nghiệm hiệu năng #63 chưa thực hiện do chờ dữ liệu Module C; các ô TODO ở mục 7 không phải kết quả đo.** Issue #71 chưa đủ điều kiện đóng khi phần đánh giá thực nghiệm còn thiếu.
 
 ## 1. Tổng quan Module A
 
@@ -209,14 +209,14 @@ Các role này không tự giới hạn CN theo danh tính người dùng; lớp
 
 ### 6.1. Phạm vi bằng chứng
 
-Bằng chứng gồm các kết quả trước đã lưu trên repository và kết quả chạy lại trong lượt nghiệm thu #80 ngày 22/12/2026. [Bảng nghiệm thu và expected/actual mới](../gd2/a/bao-cao-nghiem-thu.md) ghi nguồn, DB và giới hạn cho từng nhóm. Bằng chứng #59 lấy từ PR #92 chưa merge, không coi là các file đã có trên main. Merge code không tương đương nghiệm thu scheduler, tích hợp C hoặc đo hiệu năng.
+Bằng chứng gồm các kết quả trước đã lưu trên repository và kết quả chạy lại trong lượt nghiệm thu #80 ngày 22/12/2026. [Bảng nghiệm thu và expected/actual mới](../gd2/a/bao-cao-nghiem-thu.md) ghi nguồn, DB và giới hạn cho từng nhóm. Bằng chứng #59 lấy từ commit `d52cb6c`, đã merge vào main qua `49c8d8e`; đối chiếu blob xác nhận nguồn SQL không đổi sau merge. Merge code không tương đương nghiệm thu scheduler, tích hợp C hoặc đo hiệu năng.
 
 | Issue | Bằng chứng | Kết quả đã ghi nhận | Giới hạn |
 |---|---|---|---|
 | #43 | [Test DDL](../../sql/tests/01_tables_a.test.sql), [thiết kế vật lý](../gd2/a/thiet-ke-vat-ly.md) | Chạy lại DDL/metadata trên DB riêng đạt; 25 ca từ chối đúng kỳ vọng | Bao gồm kiểm tra miền BIGINT, PK/FK/UNIQUE/CHECK, không chứng minh mọi quy tắc thời gian |
 | #51 | [Mục kiểm thử baseline](../gd2/a/phan-tich-truy-van.md) | 29 PASS gốc; 29 ca baseline cũng đạt trong bộ #55 chạy lại | Mock C sáu thuộc tính; kiểm tra baseline, chưa là tích hợp gói/lịch C |
 | #55 | [Test chức năng](../../sql/tests/02_solutions_a.test.ps1), [expected/actual](../gd2/a/ket-qua-kiem-thu-55.md) | 69 PASS, 0 FAIL chạy lại tại FitLife_A55_Test_14e7b352 | Gồm 29 ca baseline kế thừa; không cộng thành 29+69 ca độc lập |
-| #59 | [Generator](../../sql/06_seed_a.sql), [validation](../../sql/tests/03_seed_a.test.sql), [kết quả kiểm thử](../gd2/a/sinh-du-lieu.md) trong PR #92 | Log gốc 21 PASS; lần timeout trước không hoàn tất; nghiệm thu #80 mới đạt 21 PASS, 0 FAIL | Đã commit, chờ review/merge PR #92; chưa có trên main |
+| #59 | [Generator](../../sql/06_seed_a.sql), [validation](../../sql/tests/03_seed_a.test.sql), [kết quả kiểm thử](../gd2/a/sinh-du-lieu.md) trong PR #92 | Log gốc 21 PASS; lần timeout trước không hoàn tất; nghiệm thu #80 mới đạt 21 PASS, 0 FAIL | Đã merge PR #92 vào main; trạng thái chức năng vẫn tách khỏi tích hợp C và xác nhận phân bố |
 
 ### 6.2. Các kết quả chức năng tiêu biểu
 
@@ -237,9 +237,9 @@ Bằng chứng gồm các kết quả trước đã lưu trên repository và k�
 
 Các giá trị 620.000, 320.000 và 640.000 thuộc những fixture khác nhau, không phải doanh thu/hoa hồng đo được của chuỗi. Mock C không có MaGHV, kiểm tra gói, trừ buổi, unique/trigger hoặc đường ghi chính thức C. Retry dùng lỗi tiêm và delay giả lập; log thành công có gọi SQL thật qua harness, chưa nghiệm thu kết nối TLS/service account hoặc task hoạt động thực tế.
 
-### 6.3. Dữ liệu #59 — bằng chứng trong PR #92 chờ review
+### 6.3. Dữ liệu #59 — bằng chứng đã merge vào main
 
-**Phụ thuộc ghép báo cáo:** PR #92 cung cấp ba file #59 được dẫn bằng đường dẫn tương đối trong báo cáo này. Các đường dẫn trỏ tới đúng vị trí dự kiến sau khi PR dữ liệu merge vào main; chúng chưa tồn tại trên main hoặc branch báo cáo hiện tại. Cần merge PR #92 trước khi ghép PR #91 để các dẫn chiếu hoạt động trong cùng cây repository. Trong thời gian chờ, dùng [bộ file tại commit dữ liệu](https://github.com/nhaajtdajt/fitlife-hub-csdlnc/tree/d52cb6ceae1f99e4b47d89b2d2a498bf63bad38c) để review; không chép hoặc gộp ba file dữ liệu vào PR báo cáo.
+**Trạng thái ghép:** ba file #59 đã có trên main sau merge #92 (`49c8d8e`) và được đồng bộ vào nhánh nghiệm thu; mọi dẫn chiếu tương đối tới generator/validation/tài liệu seed hiện có đích thật. [Commit nguồn đã kiểm thử](https://github.com/nhaajtdajt/fitlife-hub-csdlnc/tree/d52cb6ceae1f99e4b47d89b2d2a498bf63bad38c) được giữ nguyên qua merge. PR #91 đã đóng, PR #93 kế thừa báo cáo và tiếp tục ở trạng thái Draft; diff #93 không chứa thay đổi SQL/dữ liệu.
 
 Generator T-SQL set-based dùng tally số và CROSS JOIN tối đa ba giai đoạn/NV, transaction ghi theo thứ tự FK. Nhận dataset, seed và ngày tham chiếu qua session context; chỉ chấp nhận DB kiểm thử FitLife_A59_* được xác nhận, từ chối bảng có dữ liệu. PK được cấp xác định trên bảng trống, không tắt constraint hoặc xóa dữ liệu dự án. Tên, địa chỉ và liên hệ đều mô phỏng.
 
@@ -268,7 +268,7 @@ Với seed 20261222, ngày tham chiếu 2026-12-22, ngày tiếp nhận là 2025
 
 Khi chuẩn bị PR #92 ngày 22/12/2026, đã đối chiếu log gốc đủ 21 PASS/0 FAIL và giữ nguyên hai file SQL. Lần chạy lại trên DB mới `FitLife_A59_Realistic1_cec47483` timeout client sau 180 giây khi chờ `RESOURCE_SEMAPHORE`: memory grant yêu cầu 9.704 KiB, semaphore khả dụng 8.160 KiB và SQL Server báo thiếu bộ nhớ vật lý cho tiến trình. Chưa có ca hoàn tất trong lần thử đó; không ghi nhận PASS mới. Sau hủy lệnh, bốn bảng đều có 0 dòng. Đây là lần thử trước, không được gọi 21 PASS gốc là kết quả của lần timeout. Chi tiết lịch sử nằm tại [tài liệu dữ liệu #59](../gd2/a/sinh-du-lieu.md) trong PR #92.
 
-Sau preflight xác nhận bộ nhớ phục hồi, lượt nghiệm thu #80 thực hiện một lượt sinh mới hai bộ, mỗi bộ hai bản, trên DB riêng và **đạt lại 21 PASS, 0 FAIL**. Generator/validation dùng đúng nội dung `d52cb6c`; không tắt constraint hoặc sửa SQL. Các DB, số dòng và expected/actual mới được ghi tại [mục 4 và phụ lục B nghiệm thu](../gd2/a/bao-cao-nghiem-thu.md). PR #92 vẫn chờ owner review; ghi chú timeout trong PR chưa bị thay bằng tuyên bố đã merge hoặc đã được owner nghiệm thu. Thời gian sinh mới chỉ mô tả thực thi chức năng, không dùng làm so sánh hiệu năng #63.
+Sau preflight xác nhận bộ nhớ phục hồi, lượt nghiệm thu #80 thực hiện một lượt sinh mới hai bộ, mỗi bộ hai bản, trên DB riêng và **đạt lại 21 PASS, 0 FAIL**. Generator/validation dùng đúng nội dung `d52cb6c`; không tắt constraint hoặc sửa SQL. Các DB, số dòng và expected/actual mới được ghi tại [mục 4 và phụ lục B nghiệm thu](../gd2/a/bao-cao-nghiem-thu.md). PR #92 hiện đã merge; ghi chú timeout là bằng chứng của lần thử trước, không thay kết quả tái kiểm thử và không tự xác nhận mọi giả định phân bố đã được owner duyệt. Thời gian sinh mới chỉ mô tả thực thi chức năng, không dùng làm so sánh hiệu năng #63.
 
 ## 7. Thực nghiệm và đánh giá hiệu năng — chờ #63
 
@@ -332,12 +332,14 @@ Kết quả nghiệm thu chi tiết theo từng tiêu chí và giới hạn nằ
 | #43 thiết kế vật lý và toàn vẹn cấp bảng | DDL/metadata chạy lại; 25 ca từ chối đúng kỳ vọng | PASS cấp bảng, không tự chống mọi khoảng chồng |
 | #47/#51 kịch bản, ma trận và baseline | Ba kịch bản, I/R/U/D; 29 baseline trong bộ 69 mới | PASS phạm vi tài liệu và mock; giữ nhãn KB-A1 hoa hồng/KB-A2 điều chuyển dù #80 đảo nhãn |
 | #55 giải pháp/script/lý do/PR/review B | Ba procedure, index ứng viên, role, protocol; 69 PASS mới, code đã merge | Chức năng đã thử đạt; BLOCKED review B và tích hợp C thật |
-| #59 số dòng và toàn vẹn FK | 21 PASS mới; NV Large 70.000, LSCT 100.000 | PASS chức năng dữ liệu A; chờ review/merge PR #92 |
+| #59 số dòng và toàn vẹn FK | 21 PASS mới; NV Large 70.000, LSCT 100.000 | PASS chức năng dữ liệu A; PR #92 đã merge, không suy thành tích hợp C đã đạt |
 | #63 trước/sau, IO/TIME và actual plan | Chỉ phương pháp, mẫu chuẩn bị và bảng TODO | BLOCKED dữ liệu C; chưa kết luận cải thiện |
-| #80 đầy đủ API quản trị, bảo vệ mọi writer và web | Main chỉ có ba procedure, không có app/ | FAIL về mức hoàn thiện so với yêu cầu; cần bổ sung riêng, không sửa trong nghiệm thu |
+| #80 đầy đủ API quản trị, bảo vệ mọi writer và web | Main chỉ có ba procedure, không có app/ | FAIL về mức hoàn thiện; SQL còn thiếu cần owner phân công, implementation Web thuộc thành viên phụ trách Web, không assign cho Hậu |
 | Scheduler môi trường thật và giới hạn CN tại caller | Có template/log/retry test; chưa có triển khai thật hoặc caller | Vận hành NOT VERIFIED; caller theo CN chưa đáp ứng |
 | #71 báo cáo và đánh giá cá nhân | Có 9 phần và bảng đối chiếu | Bản thảo chưa đủ điều kiện đóng; #63 và owner xác nhận cá nhân còn chờ |
 | #78 ghép ứng dụng và review vòng tròn | Chưa có bằng chứng end-to-end | BLOCKED A/B/C/D |
+
+Trách nhiệm NT24/NT35/NT36/NT37 được tách tại [mục 5 nghiệm thu](../gd2/a/bao-cao-nghiem-thu.md): caller/auth/API/màn hình thuộc thành viên phụ trách Web; owner nhóm chốt người viết SP SQL còn thiếu và quyền/writer liên quan. Không gán implementation mới cho Hậu, đặc biệt không assign Web cho Hậu; Hậu bàn giao thiết kế/SQL và bằng chứng đã có. Blocker B/C có owner, dependency và exit criteria cụ thể; đổi trạng thái cần bằng chứng tương ứng.
 
 Không phát hiện regression trong các bộ chức năng vừa chạy. Các chức năng thiếu so với #80, khoảng trống quyền caller và chưa bảo vệ mọi đường ghi là vấn đề tồn đọng thực tế, không được che bằng tổng số PASS. Khác biệt kiểu dữ liệu khóa/tiền chưa được xác minh với DDL B/C chính thức; nguồn D hiện có dùng INT cho MaCN/MaNV và BIGINT cho tiền, phù hợp A về kiểu nhưng chưa là kiểm thử tích hợp D.
 
@@ -356,7 +358,7 @@ Theo phân công, Nguyễn Phúc Hậu phụ trách Module A. Bảng dưới ghi
 | #47 kịch bản nghiệp vụ | Ba kịch bản liên kết, ví dụ và tần suất | Đã có trên main |
 | #51 ma trận và phân tích truy vấn | Baseline, ước lượng, kiểm thử ghi nhận | Đã có trên main |
 | #55 cài đặt/kiểm thử giải pháp | Procedure, index ứng viên, protocol, role, vận hành; 69 ca chạy lại đạt | Code có trên main; issue còn phần phối hợp/review |
-| #59 dữ liệu | Hai bộ và validation; 21 kiểm tra gốc, một lần timeout, nghiệm thu #80 mới đạt lại 21 PASS | Đã commit trong PR #92; chờ owner review/merge |
+| #59 dữ liệu | Hai bộ và validation; 21 kiểm tra gốc, một lần timeout, nghiệm thu #80 mới đạt lại 21 PASS | Đã merge vào main qua PR #92, commit `49c8d8e` |
 | #63 thực nghiệm | Khung phương pháp và bảng chờ ở mục 7 | Chưa thực hiện; chờ C |
 | #71 báo cáo | Tổng hợp nội dung hiện có, phân biệt bằng chứng và TODO | Bản thảo chờ owner review |
 

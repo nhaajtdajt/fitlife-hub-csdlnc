@@ -1,0 +1,1603 @@
+{
+  "Date": "2026-12-22",
+  "ReviewBaseline": "3d18c3e",
+  "SQLServerVersion": "16.0.1000.6",
+  "Edition": "SQL Server 2022 Express",
+  "NT35": {
+    "Database": "FitLife_A35_Test_d70f713c",
+    "Server": ".\\SQLEXPRESS",
+    "Version": "16.0.1000.6",
+    "Scope": "NT35 administration and history; NT24 and C are test fixtures, not real integration",
+    "Complete": true,
+    "Failure": null,
+    "Checks": [
+      {
+        "Test": "Missing NT24 fails closed",
+        "Expected": "52000;0;0",
+        "Actual": "52000;0;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Create branch persists fields",
+        "Expected": "1;90",
+        "Actual": "1;90",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Invalid branch hours rollback",
+        "Expected": "52005;unchanged=1;tx=0",
+        "Actual": "52005;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Invalid branch capacity rollback",
+        "Expected": "52005;unchanged=1;tx=0",
+        "Actual": "52005;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Oversize name rejected before truncation",
+        "Expected": "52005;unchanged=1;tx=0",
+        "Actual": "52005;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Superadmin cannot read PT",
+        "Expected": "52001;unchanged=1;tx=0",
+        "Actual": "52001;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Update branch fields and preserve id",
+        "Expected": "CN1 NEW;110",
+        "Actual": "CN1 NEW;110",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Update only name and phone",
+        "Expected": "PT1 NEW;TEST-NEW;PT;12000000;1;1",
+        "Actual": "PT1 NEW;TEST-NEW;PT;12000000;1;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "BranchAdmin cannot update unassigned branch",
+        "Expected": "52001;unchanged=1;tx=0",
+        "Actual": "52001;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "BranchAdmin cannot read unassigned PT",
+        "Expected": "52001;unchanged=1;tx=0",
+        "Actual": "52001;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "PT cannot read another PT",
+        "Expected": "52001;unchanged=1;tx=0",
+        "Actual": "52001;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "PT cannot edit own name via admin operation",
+        "Expected": "52001;unchanged=1;tx=0",
+        "Actual": "52001;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Retirement refuses future PT booking",
+        "Expected": "52014;unchanged=1;tx=0",
+        "Actual": "52014;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "New hours cannot invalidate booking",
+        "Expected": "52008;unchanged=1;tx=0",
+        "Actual": "52008;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Non-PT retirement closes D and keeps cache in D",
+        "Expected": "1;1;1",
+        "Actual": "1;1;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Repeated retirement refused unchanged",
+        "Expected": "52013;unchanged=1;tx=0",
+        "Actual": "52013;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Revoked branch assignment is effective immediately",
+        "Expected": "52001;unchanged=1;tx=0",
+        "Actual": "52001;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Untrusted role context ignored by fixture adapter",
+        "Expected": "52001;unchanged=1;tx=0",
+        "Actual": "52001;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "PT execute ownership chain and DML denial",
+        "Expected": "1;229",
+        "Actual": "1;229",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Admin execute ownership chain and salary DML denial",
+        "Expected": "PT1 ROLE;12000000;229",
+        "Actual": "PT1 ROLE;12000000;229",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Migration downstream failure rolls back baseline rows",
+        "Expected": "52912;unchanged=1;tx=0",
+        "Actual": "52912;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Migration invalid salary rolls back all",
+        "Expected": "52103;unchanged=1;tx=0",
+        "Actual": "52103;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Migration baseline uses existing values and conversion day",
+        "Expected": "3;3",
+        "Actual": "3;3",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Migration repeat is idempotent",
+        "Expected": "3;1",
+        "Actual": "3;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Migration refuses a different date",
+        "Expected": "52102;unchanged=1;tx=0",
+        "Actual": "52102;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Reception creates employee work and salary",
+        "Expected": "1;1;1",
+        "Actual": "1;1;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Reception invalid salary leaves no data",
+        "Expected": "52105;unchanged=1;tx=0",
+        "Actual": "52105;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Schedule salary joins boundaries and preserves current salary",
+        "Expected": "2;1;12000000",
+        "Actual": "2;1;12000000",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Second future salary refused",
+        "Expected": "52109;unchanged=1;tx=0",
+        "Actual": "52109;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Salary start today refused",
+        "Expected": "52107;unchanged=1;tx=0",
+        "Actual": "52107;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Cancel salary archives and reopens predecessor",
+        "Expected": "1;1",
+        "Actual": "1;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Effective salary cannot be cancelled",
+        "Expected": "52114;unchanged=1;tx=0",
+        "Actual": "52114;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Salary overlap rejected without repair",
+        "Expected": "52108;unchanged=1;tx=0",
+        "Actual": "52108;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Salary sync follows effective history",
+        "Expected": "16000000;16000000",
+        "Actual": "16000000;16000000",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Salary rerun keeps consistent values",
+        "Expected": "0",
+        "Actual": "0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Commission schedule preserves effective rate",
+        "Expected": "2;100000;150000",
+        "Actual": "2;100000;150000",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Commission duplicate or out of order refused",
+        "Expected": "52111;unchanged=1;tx=0",
+        "Actual": "52111;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Commission audit contains full values and identity",
+        "Expected": "1;1",
+        "Actual": "1;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Effective commission cannot be cancelled",
+        "Expected": "52114;unchanged=1;tx=0",
+        "Actual": "52114;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Audit and cancel roll back after downstream failure",
+        "Expected": "52910;unchanged=1;tx=0",
+        "Actual": "52910;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Reception rolls back employee work and salary",
+        "Expected": "52911;unchanged=1;tx=0",
+        "Actual": "52911;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Service EXEC succeeds salary DML denied",
+        "Expected": "229",
+        "Actual": "229",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Admin history EXEC succeeds audit DELETE denied",
+        "Expected": "229",
+        "Actual": "229",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Sync refuses salary overlap without partial cache writes",
+        "Expected": "52106;unchanged=1;tx=0",
+        "Actual": "52106;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Salary two Admins serialized and rechecked",
+        "Expected": "52109;2;1",
+        "Actual": "52109;2;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Commission two Admins serialized and rechecked",
+        "Expected": "52111;2;1",
+        "Actual": "52111;2;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Effective salary read identifies stale cache",
+        "Expected": "16000000;1;False",
+        "Actual": "16000000;1;False",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Salary synchronization only changes stale rows and reruns safely",
+        "Expected": "1;0",
+        "Actual": "1;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Legacy commission report uses effective rate and excludes cancelled session",
+        "Expected": "2;270000;False;2",
+        "Actual": "2;270000;False;2",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Salary extension DDL rerun preserves data",
+        "Expected": "5",
+        "Actual": "5",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Salary lock timeout leaves all data unchanged",
+        "Expected": "52003;unchanged=1;tx=0",
+        "Actual": "52003;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Employee lock released after holder rollback",
+        "Expected": "True",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Cancel middle future commission preserves successor and contiguous coverage",
+        "Expected": "3;1",
+        "Actual": "3;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R04 valid rerun accepts unchanged managed baseline",
+        "Expected": "1;1",
+        "Actual": "1;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R04 no effective salary rejected unchanged",
+        "Expected": "52103;unchanged=1;tx=0",
+        "Actual": "52103;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R04 two effective salaries rejected unchanged",
+        "Expected": "52103;unchanged=1;tx=0",
+        "Actual": "52103;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R04 missing employee history rejected unchanged",
+        "Expected": "52103;unchanged=1;tx=0",
+        "Actual": "52103;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R04 future gap rejected unchanged",
+        "Expected": "52103;unchanged=1;tx=0",
+        "Actual": "52103;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R04 wrong baseline date rejected unchanged",
+        "Expected": "52103;unchanged=1;tx=0",
+        "Actual": "52103;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R04 NULL employee salary rejected unchanged",
+        "Expected": "52103;unchanged=1;tx=0",
+        "Actual": "52103;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R04 NULL history amount rejected unchanged",
+        "Expected": "52103;unchanged=1;tx=0",
+        "Actual": "52103;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R05 synced salary contracts agree",
+        "Expected": "16000000;16000000;1;VALID;1",
+        "Actual": "16000000;16000000;1;VALID;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R05 stale cache never masquerades as effective salary",
+        "Expected": "16000000;1;0;VALID;1",
+        "Actual": "16000000;1;0;VALID;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R05 missing history returns NULL effective amount and warning",
+        "Expected": "NULL;16000000;0;MISSING;1",
+        "Actual": "NULL;16000000;0;MISSING;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R05 overlap returns NULL effective amount and warning",
+        "Expected": "NULL;16000000;0;OVERLAP;1",
+        "Actual": "NULL;16000000;0;OVERLAP;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R06 salary before planned retirement permitted",
+        "Expected": "1",
+        "Actual": "1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R06 salary on retirement effective day refused",
+        "Expected": "52118;unchanged=1;tx=0",
+        "Actual": "52118;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R06 salary after retirement refused",
+        "Expected": "52118;unchanged=1;tx=0",
+        "Actual": "52118;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R06 pending salary blocks retirement without auto cancel",
+        "Expected": "52119;unchanged=1;tx=0",
+        "Actual": "52119;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R06 explicit salary cancel enables D+1 retirement",
+        "Expected": "1;1",
+        "Actual": "1;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R06 retirement first blocks new future salary",
+        "Expected": "52118;unchanged=1;tx=0",
+        "Actual": "52118;unchanged=1;tx=0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 sync vs employee writer trial 1",
+        "Expected": "0;0;0",
+        "Actual": "0;0;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 sync writer trial 1 persisted",
+        "Expected": "R94 writer",
+        "Actual": "R94 writer",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 migration vs employee writer trial 1",
+        "Expected": "0;0;0",
+        "Actual": "0;0;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 migration writer trial 1 persisted",
+        "Expected": "R94 writer",
+        "Actual": "R94 writer",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 sync vs employee writer trial 2",
+        "Expected": "0;0;0",
+        "Actual": "0;0;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 sync writer trial 2 persisted",
+        "Expected": "R94 writer",
+        "Actual": "R94 writer",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 migration vs employee writer trial 2",
+        "Expected": "0;0;0",
+        "Actual": "0;0;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 migration writer trial 2 persisted",
+        "Expected": "R94 writer",
+        "Actual": "R94 writer",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 sync vs employee writer trial 3",
+        "Expected": "0;0;0",
+        "Actual": "0;0;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 sync writer trial 3 persisted",
+        "Expected": "R94 writer",
+        "Actual": "R94 writer",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 migration vs employee writer trial 3",
+        "Expected": "0;0;0",
+        "Actual": "0;0;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 migration writer trial 3 persisted",
+        "Expected": "R94 writer",
+        "Actual": "R94 writer",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 two batches sync and migration",
+        "Expected": "0;0;0",
+        "Actual": "0;0;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 two migrations idempotent concurrently",
+        "Expected": "0;0;0",
+        "Actual": "0;0;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 two writers same employee",
+        "Expected": "0;0;0",
+        "Actual": "0;0;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 same employee second writer persisted",
+        "Expected": "R94 second",
+        "Actual": "R94 second",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 two writers different employees",
+        "Expected": "0;0;0",
+        "Actual": "0;0;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 two writers different employees no unnecessary cross-employee serialization",
+        "Expected": "True",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 different employee writers both persisted",
+        "Expected": "R94 writer;R94 other",
+        "Actual": "R94 writer;R94 other",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 branch sync and employee writer keep legacy protocol",
+        "Expected": "0;0;0",
+        "Actual": "0;0;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 legacy PT transfer and salary sync",
+        "Expected": "0;0;0",
+        "Actual": "0;0;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 batch and transfer preserve salary cache and D+1 history",
+        "Expected": "0;1;1",
+        "Actual": "0;1;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 Salary.Sync revalidates employee set after reception",
+        "Expected": "52003",
+        "Actual": "52003",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 Salary.Sync retry includes newly received employee",
+        "Expected": "0",
+        "Actual": "0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 Salary.Migrate revalidates employee set after reception",
+        "Expected": "52003",
+        "Actual": "52003",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R02 Salary.Migrate retry includes newly received employee",
+        "Expected": "0",
+        "Actual": "0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R06 salary first=True trial 1",
+        "Expected": "0;52119;0",
+        "Actual": "0;52119;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R06 salary first=True trial 1 final state",
+        "Expected": "1;1",
+        "Actual": "1;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R06 salary first=False trial 1",
+        "Expected": "0;52118;0",
+        "Actual": "0;52118;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R06 salary first=False trial 1 final state",
+        "Expected": "0;0",
+        "Actual": "0;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R06 salary first=True trial 2",
+        "Expected": "0;52119;0",
+        "Actual": "0;52119;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R06 salary first=True trial 2 final state",
+        "Expected": "1;1",
+        "Actual": "1;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R06 salary first=False trial 2",
+        "Expected": "0;52118;0",
+        "Actual": "0;52118;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R06 salary first=False trial 2 final state",
+        "Expected": "0;0",
+        "Actual": "0;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R06 salary first=True trial 3",
+        "Expected": "0;52119;0",
+        "Actual": "0;52119;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R06 salary first=True trial 3 final state",
+        "Expected": "1;1",
+        "Actual": "1;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R06 salary first=False trial 3",
+        "Expected": "0;52118;0",
+        "Actual": "0;52118;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R06 salary first=False trial 3 final state",
+        "Expected": "0;0",
+        "Actual": "0;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R01/R03 real entry TransientThenSuccess exit attempts SQLcalls delays args logs",
+        "Expected": "0;2;2;1;True;True;True",
+        "Actual": "0;2;2;1;True;True;True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R03 real entry TransientThenSuccess SQL error classification",
+        "Expected": "52003,",
+        "Actual": "52003,",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R01/R03 real entry TransientExhaustion exit attempts SQLcalls delays args logs",
+        "Expected": "1;3;3;2;True;True;True",
+        "Actual": "1;3;3;2;True;True;True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R03 real entry TransientExhaustion SQL error classification",
+        "Expected": "52003,52003,52003",
+        "Actual": "52003,52003,52003",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R01/R03 real entry BusinessNotRetried exit attempts SQLcalls delays args logs",
+        "Expected": "1;1;1;0;True;True;True",
+        "Actual": "1;1;1;0;True;True;True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R03 real entry BusinessNotRetried SQL error classification",
+        "Expected": "52103",
+        "Actual": "52103",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R01/R03 real entry PermissionNotRetried exit attempts SQLcalls delays args logs",
+        "Expected": "1;1;1;0;True;True;True",
+        "Actual": "1;1;1;0;True;True;True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R03 real entry PermissionNotRetried SQL error classification",
+        "Expected": "229",
+        "Actual": "229",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R01 real entry missing parameter exits nonzero without SQL/log",
+        "Expected": "True;False",
+        "Actual": "True;False",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R01 default entry preserves args and fails safely at SQL/TLS dependency",
+        "Expected": "1;True;True",
+        "Actual": "1;True;True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "R01 default entry real connection failure exits with bounded attempts",
+        "Expected": "1;True;True",
+        "Actual": "1;True;True",
+        "Result": "PASS"
+      }
+    ],
+    "ReviewConcurrency": [
+      {
+        "Test": "R02 sync vs employee writer trial 1",
+        "FirstError": 0,
+        "SecondError": 0,
+        "OpenTransactions": 0,
+        "IndependentFinishedEarly": null
+      },
+      {
+        "Test": "R02 migration vs employee writer trial 1",
+        "FirstError": 0,
+        "SecondError": 0,
+        "OpenTransactions": 0,
+        "IndependentFinishedEarly": null
+      },
+      {
+        "Test": "R02 sync vs employee writer trial 2",
+        "FirstError": 0,
+        "SecondError": 0,
+        "OpenTransactions": 0,
+        "IndependentFinishedEarly": null
+      },
+      {
+        "Test": "R02 migration vs employee writer trial 2",
+        "FirstError": 0,
+        "SecondError": 0,
+        "OpenTransactions": 0,
+        "IndependentFinishedEarly": null
+      },
+      {
+        "Test": "R02 sync vs employee writer trial 3",
+        "FirstError": 0,
+        "SecondError": 0,
+        "OpenTransactions": 0,
+        "IndependentFinishedEarly": null
+      },
+      {
+        "Test": "R02 migration vs employee writer trial 3",
+        "FirstError": 0,
+        "SecondError": 0,
+        "OpenTransactions": 0,
+        "IndependentFinishedEarly": null
+      },
+      {
+        "Test": "R02 two batches sync and migration",
+        "FirstError": 0,
+        "SecondError": 0,
+        "OpenTransactions": 0,
+        "IndependentFinishedEarly": null
+      },
+      {
+        "Test": "R02 two migrations idempotent concurrently",
+        "FirstError": 0,
+        "SecondError": 0,
+        "OpenTransactions": 0,
+        "IndependentFinishedEarly": null
+      },
+      {
+        "Test": "R02 two writers same employee",
+        "FirstError": 0,
+        "SecondError": 0,
+        "OpenTransactions": 0,
+        "IndependentFinishedEarly": null
+      },
+      {
+        "Test": "R02 two writers different employees",
+        "FirstError": 0,
+        "SecondError": 0,
+        "OpenTransactions": 0,
+        "IndependentFinishedEarly": true
+      },
+      {
+        "Test": "R02 branch sync and employee writer keep legacy protocol",
+        "FirstError": 0,
+        "SecondError": 0,
+        "OpenTransactions": 0,
+        "IndependentFinishedEarly": null
+      },
+      {
+        "Test": "R02 legacy PT transfer and salary sync",
+        "FirstError": 0,
+        "SecondError": 0,
+        "OpenTransactions": 0,
+        "IndependentFinishedEarly": null
+      },
+      {
+        "Test": "R06 salary first=True trial 1",
+        "FirstError": 0,
+        "SecondError": 52119,
+        "OpenTransactions": 0,
+        "IndependentFinishedEarly": null
+      },
+      {
+        "Test": "R06 salary first=False trial 1",
+        "FirstError": 0,
+        "SecondError": 52118,
+        "OpenTransactions": 0,
+        "IndependentFinishedEarly": null
+      },
+      {
+        "Test": "R06 salary first=True trial 2",
+        "FirstError": 0,
+        "SecondError": 52119,
+        "OpenTransactions": 0,
+        "IndependentFinishedEarly": null
+      },
+      {
+        "Test": "R06 salary first=False trial 2",
+        "FirstError": 0,
+        "SecondError": 52118,
+        "OpenTransactions": 0,
+        "IndependentFinishedEarly": null
+      },
+      {
+        "Test": "R06 salary first=True trial 3",
+        "FirstError": 0,
+        "SecondError": 52119,
+        "OpenTransactions": 0,
+        "IndependentFinishedEarly": null
+      },
+      {
+        "Test": "R06 salary first=False trial 3",
+        "FirstError": 0,
+        "SecondError": 52118,
+        "OpenTransactions": 0,
+        "IndependentFinishedEarly": null
+      }
+    ],
+    "NotVerifiedIntegrations": [
+      "Production NT24 identity/mapping and trusted salary-service initializer/TLS account are not provisioned.",
+      "Real Module C booking API and its shared locking protocol are not integrated."
+    ]
+  },
+  "Regression55": {
+    "Database": "FitLife_A55_Test_9500ac94",
+    "Server": ".\\SQLEXPRESS",
+    "Version": "16.0.1000.6",
+    "Edition": "Express Edition (64-bit)",
+    "Results": [
+      {
+        "Test": "A1 transfer and rate change",
+        "Expected": "5 rows; CN1 200000; CN2 420000; total 620000; 0 abnormal",
+        "Actual": "5;200000;420000;620000;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A1 ordinary branch",
+        "Expected": "2 sessions; 200000",
+        "Actual": "2;200000",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A1 missing rate",
+        "Expected": "5 rows; abnormal 2; partial 320000; incomplete",
+        "Actual": "5;2;320000;Chưa đầy đủ - kết quả một phần",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A1 overlapping rate",
+        "Expected": "5 rows; abnormal 1; partial 470000; incomplete",
+        "Actual": "5;1;470000;Chưa đầy đủ - kết quả một phần",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A1 cross-branch history overlap",
+        "Expected": "5 rows; abnormal 1; partial 470000; incomplete",
+        "Actual": "5;1;470000;Chưa đầy đủ - kết quả một phần",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A1 missing history",
+        "Expected": "5 rows; abnormal 3; partial 200000; incomplete",
+        "Actual": "5;3;200000;Chưa đầy đủ - kết quả một phần",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A1 wrong branch",
+        "Expected": "5 rows; abnormal 1; partial 500000; incomplete",
+        "Actual": "5;1;500000;Chưa đầy đủ - kết quả một phần",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A1 all abnormal",
+        "Expected": "5 abnormal; money NULL; incomplete",
+        "Actual": "5;;Chưa đầy đủ - kết quả một phần",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A1 empty report",
+        "Expected": "0 groups",
+        "Actual": "0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A1 overdue 2026-10-27T17:59:59",
+        "Expected": "count 0; provisional True",
+        "Actual": "0;True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A1 overdue 2026-10-27T18:00:00",
+        "Expected": "count 1; provisional True",
+        "Actual": "1;True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A1 overdue 2026-10-27T18:30:00",
+        "Expected": "count 1; provisional True",
+        "Actual": "1;True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A1 overdue 2026-10-27T19:00:00",
+        "Expected": "count 1; provisional True",
+        "Actual": "1;True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A1 overdue 2026-10-28T00:00:00",
+        "Expected": "count 1; provisional True",
+        "Actual": "1;True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A1 closed month no pending",
+        "Expected": "0; provisional False",
+        "Actual": "0;False",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A2 prerequisites",
+        "Expected": "PT; target2; one open interval; zero conflicts",
+        "Actual": "PT;2;1;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A2 successful transfer",
+        "Expected": "old ends15; new starts16 CN2; cache1",
+        "Actual": "2026-10-15;2026-10-16;2;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A2 pending transfer",
+        "Expected": "2 rows; pending",
+        "Actual": "2;Chờ hiệu lực",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A2 conflict rejects before writes",
+        "Expected": "507; one open interval",
+        "Actual": "507;1;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A2 rollback failed insert",
+        "Expected": "error547; one original open interval",
+        "Actual": "True;1;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A2 stale update",
+        "Expected": "error51000",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A3 Oct15 equal",
+        "Expected": "CN1 exists; both 101,102,103",
+        "Actual": "1;101,102,103;101,102,103",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A3 stale cache detected",
+        "Expected": "cache101,102,103; history103",
+        "Actual": "101,102,103;103",
+        "Result": "PASS"
+      },
+      {
+        "Test": "J proposal",
+        "Expected": "4 rows;101->2;102->NULL",
+        "Actual": "4;2;",
+        "Result": "PASS"
+      },
+      {
+        "Test": "J sync",
+        "Expected": "2 updated",
+        "Actual": "2",
+        "Result": "PASS"
+      },
+      {
+        "Test": "J rerun",
+        "Expected": "0 updated",
+        "Actual": "0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A3 after sync CN1",
+        "Expected": "both 103",
+        "Actual": "103;103",
+        "Result": "PASS"
+      },
+      {
+        "Test": "A3 after sync CN2",
+        "Expected": "both 101,104",
+        "Actual": "101,104;101,104",
+        "Result": "PASS"
+      },
+      {
+        "Test": "J overlap guard",
+        "Expected": "NV101 count2; error;0 updated",
+        "Actual": "2;Chồng giai đoạn;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "SP report",
+        "Expected": "620000;5 rows",
+        "Actual": "620000",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Index equivalence",
+        "Expected": "identical details;620000",
+        "Actual": "True;620000",
+        "Result": "PASS"
+      },
+      {
+        "Test": "SP missing rate",
+        "Expected": "320000;incomplete;5rows",
+        "Actual": "320000;True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "SP overlapping rate",
+        "Expected": "470000;incomplete;5rows",
+        "Actual": "470000;True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "SP transfer",
+        "Expected": "CN2;D+1;cache1",
+        "Actual": "2",
+        "Result": "PASS"
+      },
+      {
+        "Test": "SP pending guard",
+        "Expected": "51205",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "SP rollback",
+        "Expected": "547;one original open interval",
+        "Actual": "True;1;1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "SP sync rerun",
+        "Expected": "2 then0",
+        "Actual": "2;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "SP sync overlap",
+        "Expected": "51302",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Two sessions lock exclusion",
+        "Expected": "51201",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Recheck committed booking",
+        "Expected": "51208",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Different PT application locks independent",
+        "Expected": "RC>=0",
+        "Actual": "0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Same PT application lock blocked",
+        "Expected": "-1",
+        "Actual": "-1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Rollback releases PT lock",
+        "Expected": "1",
+        "Actual": "1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Commit releases PT lock",
+        "Expected": "1",
+        "Actual": "1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Role report execute ownership chain",
+        "Expected": "3 result sets",
+        "Actual": "3",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Role transfer execute ownership chain",
+        "Expected": "CN2",
+        "Actual": "2",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Role denies INSERT NHAN_VIEN",
+        "Expected": "229",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Role denies UPDATE NHAN_VIEN",
+        "Expected": "229",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Role denies DELETE NHAN_VIEN",
+        "Expected": "229",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Role denies INSERT LICH_SU_CONG_TAC",
+        "Expected": "229",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Role denies UPDATE LICH_SU_CONG_TAC",
+        "Expected": "229",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Role denies DELETE LICH_SU_CONG_TAC",
+        "Expected": "229",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Role denies INSERT HOA_HONG_CHI_NHANH",
+        "Expected": "229",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Role denies UPDATE HOA_HONG_CHI_NHANH",
+        "Expected": "229",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Role denies DELETE HOA_HONG_CHI_NHANH",
+        "Expected": "229",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Role denies INSERT CHI_NHANH",
+        "Expected": "229",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Role denies UPDATE CHI_NHANH",
+        "Expected": "229",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Role denies DELETE CHI_NHANH",
+        "Expected": "229",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Personnel role cannot run service sync",
+        "Expected": "229",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Sync role ownership chain",
+        "Expected": "one status row",
+        "Actual": "1",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Sync role direct write denied",
+        "Expected": "229",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Clustered PK avoids redundant MaNV include",
+        "Expected": "clusteredPK=1;explicit include=0",
+        "Actual": "1;0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Report consistent with concurrent rate commit",
+        "Expected": "waited;header=detail=640000",
+        "Actual": "True;640000;640000",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Operations SQL success logged",
+        "Expected": "Succeeded with Changed and time",
+        "Actual": "Succeeded;2",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Operations three retries 60s each (simulated)",
+        "Expected": "4 calls;3 delays of60",
+        "Actual": "4;60,60,60",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Operations data error not retried",
+        "Expected": "one call;failed;51302",
+        "Actual": "1;Failed;51302",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Operations retry exhaustion fails",
+        "Expected": "4 calls then failure",
+        "Actual": "4;True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Scheduled current end D+0 rejected unchanged",
+        "Expected": "51205 open-interval error; identical history/employee/bookings; no transaction",
+        "Actual": "True;unchanged=True;tx=0/0",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Scheduled current end D+7 rejected unchanged",
+        "Expected": "51205 open-interval error; identical history/employee/bookings; no transaction",
+        "Actual": "True;unchanged=True;tx=0/0",
+        "Result": "PASS"
+      }
+    ]
+  },
+  "Regression59": {
+    "Runs": [
+      {
+        "Dataset": "Realistic",
+        "Copy": 1,
+        "Database": "FitLife_A59_Realistic1_5e7d1c9b",
+        "Seed": 20261222,
+        "ReferenceDate": "2026-12-22",
+        "Milliseconds": 153,
+        "Counts": {
+          "NHAN_VIEN": 700,
+          "CHI_NHANH": 12,
+          "HOA_HONG_CHI_NHANH": 24,
+          "LICH_SU_CONG_TAC": 1000
+        },
+        "DataMB": 8.0,
+        "LogMB": 8.0,
+        "DataUsedMB": 3.5625,
+        "Roles": [
+          {
+            "Count": 90,
+            "Role": "Lễ tân"
+          },
+          {
+            "Count": 60,
+            "Role": "Nhân viên bán hàng"
+          },
+          {
+            "Count": 520,
+            "Role": "PT"
+          },
+          {
+            "Count": 30,
+            "Role": "Quản lý chi nhánh"
+          }
+        ]
+      },
+      {
+        "Dataset": "Realistic",
+        "Copy": 2,
+        "Database": "FitLife_A59_Realistic2_6a84d578",
+        "Seed": 20261222,
+        "ReferenceDate": "2026-12-22",
+        "Milliseconds": 150,
+        "Counts": {
+          "NHAN_VIEN": 700,
+          "CHI_NHANH": 12,
+          "HOA_HONG_CHI_NHANH": 24,
+          "LICH_SU_CONG_TAC": 1000
+        },
+        "DataMB": 8.0,
+        "LogMB": 8.0,
+        "DataUsedMB": 3.5625,
+        "Roles": [
+          {
+            "Count": 90,
+            "Role": "Lễ tân"
+          },
+          {
+            "Count": 60,
+            "Role": "Nhân viên bán hàng"
+          },
+          {
+            "Count": 520,
+            "Role": "PT"
+          },
+          {
+            "Count": 30,
+            "Role": "Quản lý chi nhánh"
+          }
+        ]
+      },
+      {
+        "Dataset": "Large",
+        "Copy": 1,
+        "Database": "FitLife_A59_Large1_2e3430e6",
+        "Seed": 20261222,
+        "ReferenceDate": "2026-12-22",
+        "Milliseconds": 1157,
+        "Counts": {
+          "NHAN_VIEN": 70000,
+          "CHI_NHANH": 12,
+          "HOA_HONG_CHI_NHANH": 24,
+          "LICH_SU_CONG_TAC": 100000
+        },
+        "DataMB": 72.0,
+        "LogMB": 72.0,
+        "DataUsedMB": 15.5,
+        "Roles": [
+          {
+            "Count": 6000,
+            "Role": "Nhân viên bán hàng"
+          },
+          {
+            "Count": 3000,
+            "Role": "Quản lý chi nhánh"
+          },
+          {
+            "Count": 52000,
+            "Role": "PT"
+          },
+          {
+            "Count": 9000,
+            "Role": "Lễ tân"
+          }
+        ]
+      },
+      {
+        "Dataset": "Large",
+        "Copy": 2,
+        "Database": "FitLife_A59_Large2_bfde80ba",
+        "Seed": 20261222,
+        "ReferenceDate": "2026-12-22",
+        "Milliseconds": 1202,
+        "Counts": {
+          "NHAN_VIEN": 70000,
+          "CHI_NHANH": 12,
+          "HOA_HONG_CHI_NHANH": 24,
+          "LICH_SU_CONG_TAC": 100000
+        },
+        "DataMB": 72.0,
+        "LogMB": 72.0,
+        "DataUsedMB": 15.5,
+        "Roles": [
+          {
+            "Count": 6000,
+            "Role": "Nhân viên bán hàng"
+          },
+          {
+            "Count": 3000,
+            "Role": "Quản lý chi nhánh"
+          },
+          {
+            "Count": 52000,
+            "Role": "PT"
+          },
+          {
+            "Count": 9000,
+            "Role": "Lễ tân"
+          }
+        ]
+      }
+    ],
+    "Checks": [
+      {
+        "Test": "Realistic copy1 counts and validation",
+        "Expected": "12,700,1000,24;PASS",
+        "Actual": "12,700,1000,24;PASS",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Realistic copy1 refuses populated DB",
+        "Expected": "51905;rows unchanged",
+        "Actual": "True;1000/1000",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Realistic copy2 counts and validation",
+        "Expected": "12,700,1000,24;PASS",
+        "Actual": "12,700,1000,24;PASS",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Realistic same seed exact reproduction",
+        "Expected": "all four tables equal both directions",
+        "Actual": "PASS",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Realistic copy2 refuses populated DB",
+        "Expected": "51905;rows unchanged",
+        "Actual": "True;1000/1000",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Large copy1 counts and validation",
+        "Expected": "12,70000,100000,24;PASS",
+        "Actual": "12,70000,100000,24;PASS",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Large copy1 refuses populated DB",
+        "Expected": "51905;rows unchanged",
+        "Actual": "True;100000/100000",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Large copy2 counts and validation",
+        "Expected": "12,70000,100000,24;PASS",
+        "Actual": "12,70000,100000,24;PASS",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Large same seed exact reproduction",
+        "Expected": "all four tables equal both directions",
+        "Actual": "PASS",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Large copy2 refuses populated DB",
+        "Expected": "51905;rows unchanged",
+        "Actual": "True;100000/100000",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Validation rejects stale cache",
+        "Expected": "51928",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Validation rejects overlap",
+        "Expected": "51926",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Validation rejects rate overlap",
+        "Expected": "51927",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Validation rejects disabled constraints",
+        "Expected": "51923",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Different seed changes values",
+        "Expected": "CN or salary differs",
+        "Actual": "6/5;12000000/11500000",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Reproduction comparison detects different seed",
+        "Expected": "51935",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Explicit target mismatch rejected",
+        "Expected": "51901",
+        "Actual": "True",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Realistic copy1 final clean validation",
+        "Expected": "PASS after fault-fixture rollback",
+        "Actual": "PASS",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Realistic copy2 final clean validation",
+        "Expected": "PASS after fault-fixture rollback",
+        "Actual": "PASS",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Large copy1 final clean validation",
+        "Expected": "PASS after fault-fixture rollback",
+        "Actual": "PASS",
+        "Result": "PASS"
+      },
+      {
+        "Test": "Large copy2 final clean validation",
+        "Expected": "PASS after fault-fixture rollback",
+        "Actual": "PASS",
+        "Result": "PASS"
+      }
+    ]
+  },
+  "PowerShellEntry": [
+    {
+      "Case": "TransientThenSuccess",
+      "Exit": 0
+    },
+    {
+      "Case": "TransientExhaustion",
+      "Exit": 1
+    },
+    {
+      "Case": "BusinessNotRetried",
+      "Exit": 1
+    },
+    {
+      "Case": "PermissionNotRetried",
+      "Exit": 1
+    },
+    {
+      "Case": "MissingDatabase",
+      "Exit": 1
+    },
+    {
+      "Case": "DefaultStrictTLS",
+      "Exit": 1
+    },
+    {
+      "Case": "ConnectionFailure",
+      "Exit": 1
+    }
+  ],
+  "Unexecuted": [
+    "Production NT24 authorization/service initializer/identity and trusted TLS successful connection",
+    "Real Module C integration",
+    "Installed Task Scheduler, boot/missed-run, real 60-second sleep"
+  ],
+  "Notes": [
+    "Database test only. NT24/C provider fixtures are not production integration.",
+    "SqlCall uses actual isolated SQL Server errors; Delay is observed, not slept.",
+    "NT35 original 53 Test/Expected/Actual/Result values exactly match saved baseline evidence.",
+    "The earlier two failed harness runs were not accepted: wrapper exit-code propagation and mandatory-error handling were corrected before the successful full rerun."
+  ]
+}

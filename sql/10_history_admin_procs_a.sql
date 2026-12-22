@@ -7,13 +7,16 @@ AS
 BEGIN
  SET NOCOUNT ON; SET XACT_ABORT ON;
  IF @@TRANCOUNT<>0 THROW 52100,N'Use an independent transaction.',1;
+ IF (2 & @@OPTIONS)=2 THROW 52004,N'Batch discovery requires IMPLICIT_TRANSACTIONS OFF.',1;
+ SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+ EXEC dbo.a_AdminRequireAccess N'Salary.Migrate';
+ SELECT MaNV INTO #A35EmployeeSet FROM dbo.NHAN_VIEN;
  SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
  BEGIN TRY
   BEGIN TRANSACTION;
   DECLARE @rc INT;
   EXEC @rc=sys.sp_getapplock @Resource=N'FitLife:A:SalaryMigration',@LockMode='Exclusive',@LockOwner='Transaction',@LockTimeout=5000,@DbPrincipal='public';
   IF @rc<0 THROW 52101,N'Salary migration lock unavailable.',1;
-  EXEC dbo.a_AdminRequireAccess N'Salary.Migrate';
   DECLARE @D DATE=CONVERT(DATE,SYSDATETIMEOFFSET() AT TIME ZONE 'SE Asia Standard Time');
   IF @NgayChuyenDoi IS NULL OR @NgayChuyenDoi>@D THROW 52102,N'Invalid conversion date.',1;
   IF EXISTS(SELECT 1 FROM dbo.A_LUONG_CHUYEN_DOI WHERE NgayChuyenDoi<>@NgayChuyenDoi)
@@ -21,7 +24,7 @@ BEGIN
   IF NOT EXISTS(SELECT 1 FROM dbo.A_LUONG_CHUYEN_DOI) AND @NgayChuyenDoi<>@D
    THROW 52102,N'First migration must use today; do not infer past salaries.',1;
   DECLARE @Id INT;
-  DECLARE EmployeeLocks CURSOR LOCAL STATIC READ_ONLY FOR SELECT MaNV FROM dbo.NHAN_VIEN ORDER BY MaNV;
+  DECLARE EmployeeLocks CURSOR LOCAL STATIC READ_ONLY FOR SELECT MaNV FROM #A35EmployeeSet ORDER BY MaNV;
   OPEN EmployeeLocks; FETCH NEXT FROM EmployeeLocks INTO @Id;
   WHILE @@FETCH_STATUS=0
   BEGIN
@@ -29,6 +32,10 @@ BEGIN
    FETCH NEXT FROM EmployeeLocks INTO @Id;
   END;
   CLOSE EmployeeLocks; DEALLOCATE EmployeeLocks;
+  IF EXISTS(SELECT MaNV FROM dbo.NHAN_VIEN EXCEPT SELECT MaNV FROM #A35EmployeeSet)
+   OR EXISTS(SELECT MaNV FROM #A35EmployeeSet EXCEPT SELECT MaNV FROM dbo.NHAN_VIEN)
+   THROW 52003,N'Employee set changed; retry the entire batch.',1;
+  EXEC dbo.a_AdminRequireAccess N'Salary.Migrate';
   IF EXISTS(SELECT 1 FROM dbo.NHAN_VIEN WHERE LuongCoBan IS NULL OR LuongCoBan<0)
    THROW 52103,N'Invalid salary; entire migration rolled back.',1;
   -- A recorded migration is verification-only; newly received staff must use reception.
@@ -44,6 +51,27 @@ BEGIN
     SELECT MaNV,LuongCoBan,@NgayChuyenDoi,NULL FROM dbo.NHAN_VIEN;
    INSERT dbo.A_LUONG_CHUYEN_DOI VALUES(1,@NgayChuyenDoi);
   END;
+  IF EXISTS(SELECT 1 FROM dbo.LICH_SU_LUONG WHERE MucLuong IS NULL OR MucLuong<0
+    OR NgayBatDau IS NULL OR (NgayKetThuc IS NOT NULL AND NgayKetThuc<NgayBatDau))
+   THROW 52103,N'Invalid managed salary data; verification failed.',1;
+  IF EXISTS(SELECT 1 FROM dbo.NHAN_VIEN n OUTER APPLY
+    (SELECT COUNT_BIG(*) AS Cnt FROM dbo.LICH_SU_LUONG s WHERE s.MaNV=n.MaNV
+     AND s.NgayBatDau<=@D AND (s.NgayKetThuc IS NULL OR s.NgayKetThuc>=@D))g WHERE g.Cnt<>1)
+   THROW 52103,N'Missing or overlapping current salary; verification failed.',1;
+  IF EXISTS(SELECT 1 FROM dbo.NHAN_VIEN n OUTER APPLY
+    (SELECT MIN(NgayBatDau) AS HireDate FROM dbo.LICH_SU_CONG_TAC w WHERE w.MaNV=n.MaNV)w
+    OUTER APPLY(SELECT MIN(NgayBatDau) AS FirstSalary FROM dbo.LICH_SU_LUONG l WHERE l.MaNV=n.MaNV)l
+    WHERE w.HireDate IS NULL OR l.FirstSalary IS NULL
+     OR l.FirstSalary<>CASE WHEN w.HireDate>@NgayChuyenDoi THEN w.HireDate ELSE @NgayChuyenDoi END)
+   THROW 52103,N'Salary baseline date differs from conversion/reception date.',1;
+  ;WITH Chain AS
+   (SELECT MaNV,NgayBatDau,ROW_NUMBER() OVER(PARTITION BY MaNV ORDER BY NgayBatDau) AS Rn,
+     LAG(NgayKetThuc) OVER(PARTITION BY MaNV ORDER BY NgayBatDau) AS PreviousEnd
+    FROM dbo.LICH_SU_LUONG)
+  SELECT MaNV INTO #BadSalaryChain FROM Chain
+   WHERE Rn>1 AND (PreviousEnd IS NULL OR DATEDIFF(day,PreviousEnd,NgayBatDau)<>1);
+  IF EXISTS(SELECT 1 FROM #BadSalaryChain)
+   THROW 52103,N'Gap or overlap in managed salary chain; verification failed.',1;
   COMMIT;
   SELECT @NgayChuyenDoi AS NgayChuyenDoi;
  END TRY
@@ -91,12 +119,15 @@ AS
 BEGIN
  SET NOCOUNT ON; SET XACT_ABORT ON;
  IF @@TRANCOUNT<>0 THROW 52100,N'Use an independent transaction.',1;
+ IF (2 & @@OPTIONS)=2 THROW 52004,N'Batch discovery requires IMPLICIT_TRANSACTIONS OFF.',1;
+ SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+ EXEC dbo.a_AdminRequireAccess N'Salary.Sync';
+ SELECT MaNV INTO #A35EmployeeSet FROM dbo.NHAN_VIEN;
  SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
  BEGIN TRY
   BEGIN TRANSACTION;
-  EXEC dbo.a_AdminRequireAccess N'Salary.Sync';
   DECLARE @Id INT;
-  DECLARE EmployeeLocks CURSOR LOCAL STATIC READ_ONLY FOR SELECT MaNV FROM dbo.NHAN_VIEN ORDER BY MaNV;
+  DECLARE EmployeeLocks CURSOR LOCAL STATIC READ_ONLY FOR SELECT MaNV FROM #A35EmployeeSet ORDER BY MaNV;
   OPEN EmployeeLocks; FETCH NEXT FROM EmployeeLocks INTO @Id;
   WHILE @@FETCH_STATUS=0
   BEGIN
@@ -104,6 +135,10 @@ BEGIN
    FETCH NEXT FROM EmployeeLocks INTO @Id;
   END;
   CLOSE EmployeeLocks; DEALLOCATE EmployeeLocks;
+  IF EXISTS(SELECT MaNV FROM dbo.NHAN_VIEN EXCEPT SELECT MaNV FROM #A35EmployeeSet)
+   OR EXISTS(SELECT MaNV FROM #A35EmployeeSet EXCEPT SELECT MaNV FROM dbo.NHAN_VIEN)
+   THROW 52003,N'Employee set changed; retry the entire batch.',1;
+  EXEC dbo.a_AdminRequireAccess N'Salary.Sync';
   DECLARE @D DATE=CONVERT(DATE,SYSDATETIMEOFFSET() AT TIME ZONE 'SE Asia Standard Time'),@Changed INT;
   SELECT n.MaNV,g.Cnt,g.MucLuong INTO #Salary FROM dbo.NHAN_VIEN n
    OUTER APPLY(SELECT COUNT_BIG(*) AS Cnt,MIN(s.MucLuong) AS MucLuong FROM dbo.LICH_SU_LUONG s
@@ -149,6 +184,9 @@ BEGIN
    THROW 52109,N'One future salary change is already pending.',1;
   IF (SELECT COUNT_BIG(*) FROM dbo.LICH_SU_CONG_TAC WHERE MaNV=@MaNV AND NgayBatDau<=@D AND (NgayKetThuc IS NULL OR NgayKetThuc>=@D))<>1
    THROW 52110,N'Employee is not uniquely active today.',1;
+  IF (SELECT COUNT_BIG(*) FROM dbo.LICH_SU_CONG_TAC WHERE MaNV=@MaNV AND NgayBatDau<=@NgayBatDau
+    AND (NgayKetThuc IS NULL OR NgayKetThuc>=@NgayBatDau))<>1
+   THROW 52118,N'Salary date is on or after planned retirement, or employment is ambiguous.',1;
   IF (SELECT COUNT_BIG(*) FROM dbo.LICH_SU_LUONG WHERE MaNV=@MaNV AND NgayBatDau<=@D AND (NgayKetThuc IS NULL OR NgayKetThuc>=@D))<>1
    THROW 52106,N'Expected exactly one effective history interval.',1;
   SELECT @Prev=MaLSL,@Start=NgayBatDau FROM dbo.LICH_SU_LUONG WHERE MaNV=@MaNV AND NgayKetThuc IS NULL;
@@ -292,12 +330,13 @@ BEGIN
  SET NOCOUNT ON;
  EXEC dbo.a_AdminRequireAccess N'Salary.Read',@MaNV=@MaNV;
  DECLARE @D DATE=CONVERT(DATE,SYSDATETIMEOFFSET() AT TIME ZONE 'SE Asia Standard Time');
- IF (SELECT COUNT_BIG(*) FROM dbo.LICH_SU_LUONG WHERE MaNV=@MaNV AND NgayBatDau<=@D
-   AND (NgayKetThuc IS NULL OR NgayKetThuc>=@D))<>1
-  THROW 52106,N'Expected exactly one effective salary interval.',1;
- SELECT s.MaNV,s.MucLuong AS LuongHieuLuc,n.LuongCoBan AS LuongLuuSan,@D AS NgayNghiepVu,
-  CONVERT(BIT,CASE WHEN s.MucLuong=n.LuongCoBan THEN 1 ELSE 0 END) AS DaDongBo
- FROM dbo.LICH_SU_LUONG s JOIN dbo.NHAN_VIEN n ON n.MaNV=s.MaNV
- WHERE s.MaNV=@MaNV AND s.NgayBatDau<=@D AND (s.NgayKetThuc IS NULL OR s.NgayKetThuc>=@D);
+ SELECT n.MaNV,CASE WHEN g.Cnt=1 THEN g.MucLuong END AS LuongHieuLuc,
+  n.LuongCoBan AS LuongLuuSan,@D AS NgayNghiepVu,
+  CONVERT(BIT,CASE WHEN g.Cnt=1 AND g.MucLuong=n.LuongCoBan THEN 1 ELSE 0 END) AS DaDongBo,
+  CONVERT(VARCHAR(8),CASE WHEN g.Cnt=0 THEN 'MISSING' WHEN g.Cnt>1 THEN 'OVERLAP' ELSE 'VALID' END) AS TrangThaiLuong
+ FROM dbo.NHAN_VIEN n OUTER APPLY
+  (SELECT COUNT_BIG(*) AS Cnt,MIN(s.MucLuong) AS MucLuong FROM dbo.LICH_SU_LUONG s
+   WHERE s.MaNV=n.MaNV AND s.NgayBatDau<=@D AND (s.NgayKetThuc IS NULL OR s.NgayKetThuc>=@D))g
+ WHERE n.MaNV=@MaNV;
 END;
 GO

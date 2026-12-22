@@ -127,8 +127,15 @@ AS
 BEGIN
  SET NOCOUNT ON;
  EXEC dbo.a_AdminRequireAccess N'Employee.Read',@MaNV=@MaNV;
- SELECT MaNV,HoTen,SDT,ChucVu,MaCNHienTai,LuongCoBan
- FROM dbo.NHAN_VIEN WHERE MaNV=@MaNV;
+ DECLARE @D DATE=CONVERT(DATE,SYSDATETIMEOFFSET() AT TIME ZONE 'SE Asia Standard Time');
+ SELECT n.MaNV,n.HoTen,n.SDT,n.ChucVu,n.MaCNHienTai,
+  CASE WHEN g.Cnt=1 THEN g.MucLuong END AS LuongHieuLuc,n.LuongCoBan AS LuongLuuSan,
+  @D AS NgayNghiepVu,CONVERT(BIT,CASE WHEN g.Cnt=1 AND g.MucLuong=n.LuongCoBan THEN 1 ELSE 0 END) AS DaDongBo,
+  CONVERT(VARCHAR(8),CASE WHEN g.Cnt=0 THEN 'MISSING' WHEN g.Cnt>1 THEN 'OVERLAP' ELSE 'VALID' END) AS TrangThaiLuong
+ FROM dbo.NHAN_VIEN n OUTER APPLY
+  (SELECT COUNT_BIG(*) AS Cnt,MIN(s.MucLuong) AS MucLuong FROM dbo.LICH_SU_LUONG s
+   WHERE s.MaNV=n.MaNV AND s.NgayBatDau<=@D AND (s.NgayKetThuc IS NULL OR s.NgayKetThuc>=@D))g
+ WHERE n.MaNV=@MaNV;
 END;
 GO
 CREATE OR ALTER PROCEDURE dbo.a_CapNhatThongTinNhanVien
@@ -212,6 +219,8 @@ BEGIN
     THROW 52014,N'Future PT bookings prevent retirement.',1;
    END;
   END;
+  IF EXISTS(SELECT 1 FROM dbo.LICH_SU_LUONG WHERE MaNV=@MaNV AND NgayBatDau>=@D1)
+   THROW 52119,N'Cancel pending salary changes explicitly before scheduling retirement.',1;
   UPDATE dbo.LICH_SU_CONG_TAC SET NgayKetThuc=@D WHERE MaLSCT=@MaLSCT AND NgayKetThuc IS NULL;
   IF @@ROWCOUNT<>1 THROW 52015,N'Work history changed.',1;
   COMMIT;

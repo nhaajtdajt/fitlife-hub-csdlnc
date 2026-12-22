@@ -46,6 +46,11 @@ SELECT process_physical_memory_low FROM sys.dm_os_process_memory;
   }
  }
  . (Join-Path $PSScriptRoot '05_history_concurrency_a.ps1')
+ foreach($batch in [regex]::Split((Get-Content -Raw -Encoding utf8 (Join-Path $PSScriptRoot '06_review_fixes_a.test.sql')),'(?im)^GO\s*$')){
+  if($batch.Trim()){Invoke-TestSql $batch}
+ }
+ . (Join-Path $PSScriptRoot '06_review_fixes_concurrency_a.ps1')
+ . (Join-Path $PSScriptRoot '06_salary_ops_entry_a.ps1')
  $complete=$true
 }catch{
  $failure=$_.Exception.Message
@@ -66,7 +71,10 @@ SELECT process_physical_memory_low FROM sys.dm_os_process_memory;
  if($checks.Count -eq 0 -or $failed){$complete=$false}
  [pscustomobject]@{Database=$db;Server=$Server;Version=$version;
   Scope='NT35 administration and history; NT24 and C are test fixtures, not real integration';
-  Complete=$complete;Failure=$failure;Checks=$checks} |
+  Complete=$complete;Failure=$failure;Checks=$checks;
+  ReviewConcurrency=@($script:R94Concurrency);
+  NotVerifiedIntegrations=@('Production NT24 identity/mapping and trusted salary-service initializer/TLS account are not provisioned.',
+                           'Real Module C booking API and its shared locking protocol are not integrated.')} |
   ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $OutputPath -Encoding utf8
 }
 Write-Output "Database=$db; Tests=$($checks.Count); Failed=$failed; Complete=$complete"

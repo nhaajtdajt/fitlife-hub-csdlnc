@@ -66,14 +66,16 @@ AS
 BEGIN
  SET NOCOUNT ON; SET XACT_ABORT ON;
  IF @@TRANCOUNT<>0 THROW 51300,N'Call without an ambient transaction.',1;
+ IF (2 & @@OPTIONS)=2 THROW 52004,N'Batch discovery requires IMPLICIT_TRANSACTIONS OFF.',1;
+ SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+ SELECT MaNV INTO #A35BranchEmployeeSet FROM dbo.NHAN_VIEN;
  SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
  DECLARE @rc INT,@D DATE,@U INT,@MaNV INT,@Resource NVARCHAR(255);
  BEGIN TRY
   BEGIN TRANSACTION;
-  -- Enumerate identifiers only; acquire all locks in ascending order before checking history.
-  -- SERIALIZABLE protects the employee set from concurrent insertion during this batch.
+  -- Discovery was autocommit. No NHAN_VIEN KEY locks are held while waiting for PT locks.
   DECLARE PTLocks CURSOR LOCAL STATIC READ_ONLY FOR
-    SELECT MaNV FROM dbo.NHAN_VIEN ORDER BY MaNV;
+    SELECT MaNV FROM #A35BranchEmployeeSet ORDER BY MaNV;
   OPEN PTLocks;
   FETCH NEXT FROM PTLocks INTO @MaNV;
   WHILE @@FETCH_STATUS=0
@@ -86,6 +88,9 @@ BEGIN
   END;
   CLOSE PTLocks;
   DEALLOCATE PTLocks;
+  IF EXISTS(SELECT MaNV FROM dbo.NHAN_VIEN EXCEPT SELECT MaNV FROM #A35BranchEmployeeSet)
+   OR EXISTS(SELECT MaNV FROM #A35BranchEmployeeSet EXCEPT SELECT MaNV FROM dbo.NHAN_VIEN)
+   THROW 51301,N'Employee set changed; retry entire branch synchronization.',1;
   SET @D=CONVERT(DATE,SYSDATETIMEOFFSET() AT TIME ZONE 'SE Asia Standard Time');
   SELECT n.MaNV,g.Cnt,CASE WHEN g.Cnt=1 THEN g.MaCN ELSE NULL END AS MaCNMoi
   INTO #DeXuat FROM dbo.NHAN_VIEN n

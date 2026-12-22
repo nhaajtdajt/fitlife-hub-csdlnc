@@ -2,13 +2,18 @@
 param(
  [Parameter(Mandatory)][string]$Server,
  [Parameter(Mandatory)][string]$Database,
- [Parameter(Mandatory)][string]$LogPath
+ [Parameter(Mandatory)][string]$LogPath,
+ # Optional operator/test hooks; scheduled production invocation uses neither.
+ [scriptblock]$SqlCall,
+ [scriptblock]$Delay={param($Seconds) Start-Sleep -Seconds $Seconds},
+ [ValidateRange(1,3)][int]$MaxAttempts=3
 )
 $ErrorActionPreference='Stop'
 # Reuse reviewed log/retry code. No fake identity or branch assignment is installed.
-. (Join-Path $PSScriptRoot 'Invoke-AChiNhanhSync.ps1') -FunctionsOnly
-$salaryCall={
+Import-Module (Join-Path $PSScriptRoot 'AChiNhanhSync.Functions.psm1') -Force
+$salaryCall=if($SqlCall){$SqlCall}else{{
  param($Instance,$Catalog)
+ Add-Type -AssemblyName System.Data
  $b=[System.Data.SqlClient.SqlConnectionStringBuilder]::new()
  $b['Data Source']=$Instance;$b['Initial Catalog']=$Catalog
  $b['Integrated Security']=$true;$b['Encrypt']=$true;$b['TrustServerCertificate']=$false
@@ -24,8 +29,8 @@ $salaryCall={
    [pscustomobject]@{Date=$reader.GetDateTime(0).ToString('yyyy-MM-dd');Changed=$reader.GetInt32(1)}
   }finally{$reader.Dispose();$cmd.Dispose()}
  }finally{$c.Dispose()}
-}
+}}
 try{
- Invoke-AChiNhanhSync -Server $Server -Database $Database -LogPath $LogPath -SqlCall $salaryCall |
+ Invoke-AChiNhanhSync -Server $Server -Database $Database -LogPath $LogPath -SqlCall $salaryCall -Delay $Delay -MaxAttempts $MaxAttempts |
   Write-Output
 }catch{Write-Error $_ -ErrorAction Continue;exit 1}

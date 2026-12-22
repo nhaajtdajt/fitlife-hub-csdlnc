@@ -43,7 +43,7 @@ Không lưu bảng chốt kỳ. Nếu tất cả lỗi thì tiền NULL, ChuaDay
 
 ## 4. Điều chuyển, transaction và protocol A–C
 
-API: `dbo.a_DieuChuyenPT @MaNV, @MaCNDich`. Không có tham số ngày hồi tố. Sau khi có khóa, lấy ngày Asia/Saigon D; hiệu lực D+1. Procedure kiểm tra PT/CN, đúng một giai đoạn hiện tại, không giai đoạn tương lai hoặc ngày kết thúc đã hẹn; kiểm tra cả chồng khoảng lịch sử của PT; đích khác hiện tại; không lịch Đã đặt từ D+1 sai CN đích. Có lịch vướng thì trả danh sách rồi THROW 51208. Caller phải xử lý exception, không coi result set trước lỗi là thành công.
+API: `dbo.a_DieuChuyenPT @MaNV, @MaCNDich`. Không có tham số ngày hồi tố. Sau khi có khóa, lấy ngày Asia/Saigon D; hiệu lực D+1. Procedure kiểm tra PT/CN, đếm và lấy cùng một giai đoạn bao phủ D bằng điều kiện hai biên giống nhau. Giai đoạn đó bắt buộc mở (NgayKetThuc IS NULL); nếu đã hẹn kết thúc hôm nay hoặc tương lai thì trả lỗi nghiệp vụ 51205 trước UPDATE, không thay thế yêu cầu nghỉ/điều chuyển đã hẹn theo QT-A03/QT-A09 và #47. Tiếp tục kiểm tra không có giai đoạn tương lai; kiểm tra cả chồng khoảng lịch sử của PT; đích khác hiện tại; không lịch Đã đặt từ D+1 sai CN đích. Có lịch vướng thì trả danh sách rồi THROW 51208. Caller phải xử lý exception, không coi result set trước lỗi là thành công.
 
 UPDATE cũ kết thúc D và INSERT mới từ D+1 trong một transaction SERIALIZABLE, XACT_ABORT + TRY/CATCH rollback toàn bộ. MaCNHienTai không đổi trong D, không sửa lương/chức vụ/lịch PT. Procedure từ chối transaction ngoài để không vô tình rollback giao tác không thuộc quyền của nó. Khi lỗi/deadlock/timeout, retry toàn yêu cầu với kiểm tra/ngày mới, không chạy riêng INSERT.
 
@@ -62,8 +62,9 @@ Chọn procedure cho luồng có điều kiện, trả danh sách lỗi và ghi 
 
 API: `dbo.a_DongBoChiNhanh`, không nhận ngày quá khứ. Lấy hôm nay sau khi giữ khóa, dùng #DeXuat để đếm giai đoạn cho toàn NV trong cùng transaction SERIALIZABLE. Bất kỳ NV có nhiều giai đoạn hôm nay thì THROW 51302, không UPDATE ai và không chọn MIN làm vị trí. Không giai đoạn thì đề xuất NULL; một thì CN tương ứng. UPDATE chỉ các giá trị khác, so NULL tường minh; output NgayDongBo,SoDongThayDoi. Chạy lại cùng ngày/dữ liệu cho 0 thay đổi, nhưng vẫn có chi phí đọc/kiểm tra và khóa.
 
-Thay thế: tính lại ở mọi SELECT tránh dữ liệu cũ nhưng tăng tra lịch sử và trái lựa chọn giữ bản lưu #43; trigger trên INSERT lịch sử không tự chạy lúc ngày chuyển sang D+1; SQL Server Agent không phù hợp Express. Đề xuất Windows Task Scheduler kích hoạt sqlcmd lúc 00:00 Asia/Saigon và khi khởi động máy, dùng tài khoản riêng, `-b` để lấy exit code, ghi stdout/stderr/ngày chạy, giám sát thiếu lần thành công và cho chạy lại sau sửa lỗi. Không cài task/service ở issue này; không dùng vòng WAITFOR thường trú trong CSDL. Ví dụ câu gọi ở giai đoạn cấu hình: `sqlcmd -S <instance> -d <database> -E -b -Q "EXEC dbo.a_DongBoChiNhanh;"`.
+Phương án vận hành chính là Windows Task Scheduler gọi `sql/ops/Invoke-AChiNhanhSync.ps1` bằng pwsh lúc 00:00 Asia/Ho_Chi_Minh (UTC+07:00) và khi khởi động máy. Script gọi procedure qua System.Data.SqlClient với Windows Integrated Security, kiểm tra TLS, ghi JSONL trạng thái/thời điểm/số dòng/lỗi và retry lỗi tạm thời tối đa 3 lần cách 60 giây. Cấu hình StartWhenAvailable để chạy bù và IgnoreNew tránh task trùng; chưa cài task trên máy owner. Xem [hướng dẫn vận hành](van-hanh-dong-bo.md) và template đi kèm. sqlcmd chỉ dùng cài các script SQL hoặc gọi thủ công khi quản trị, không phải luồng vận hành chính và không thay thế log/retry của PowerShell.
 
+Thay thế: tính lại ở mọi SELECT tăng tra lịch sử và trái lựa chọn bản lưu #43; trigger trên ghi lịch sử không tự chạy lúc ngày chuyển D+1; Agent không phù hợp Express. Không dùng vòng WAITFOR thường trú trong CSDL.
 Schema không có bảng log job; không tự thêm để lưu trạng thái. Giai đoạn triển khai phải chốt nơi giám sát ngoài CSDL, cảnh báo lỗi/trễ và retry tránh trùng task. Sau lỗi chồng khoảng phải sửa dữ liệu bằng đường quản trị kiểm soát, không retry vô hạn. Chạy bù sau nhiều ngày lấy ngày hiện tại, không ghi đè bản hiện tại bằng snapshot ngày cũ. #63 tính cả SELECT + temp + UPDATE + log/khóa/retry thực tế của phương án lưu sẵn.
 
 Script vận hành và hướng dẫn đã được chuẩn bị tại [van-hanh-dong-bo.md](van-hanh-dong-bo.md): log thời gian/trạng thái/số dòng/lỗi, tối đa 3 retry ngoài lần đầu với khoảng chờ 60 giây chỉ cho lỗi tạm thời, chạy bù StartWhenAvailable + boot và khóa task IgnoreNew. Không cài task, không hardcode credential. Script yêu cầu Windows Integrated Security và certificate SQL Server đáng tin cậy; chưa nghiệm thu TLS/service account ở môi trường owner.
@@ -72,7 +73,7 @@ Script vận hành và hướng dẫn đã được chuẩn bị tại [van-hanh
 
 Chạy từ root repo: `pwsh -File sql/tests/02_solutions_a.test.ps1`. Cần quyền tạo CSDL kiểm thử trên `.\SQLEXPRESS`; script tạo tên mới FitLife_A55_Test_<suffix>, không chạm CSDL dự án và giữ DB để đối chiếu. SQL được cài nguyên từ script repo, baseline trích từ #51. Dùng mock sáu cột hợp đồng C, không giả định đã có MaGHV hay ràng buộc chính thức C. Các fixture và CHECK chèn lỗi chỉ có ở DB test, không thay schema repo.
 
-Lần thực thi cuối: SQL Server 2022 Express 16.0.1000.6, DB `FitLife_A55_Test_ac43e8ee`: **67 PASS, 0 FAIL**, gồm 40 ca cũ giữ nguyên ý nghĩa và 27 ca mới. Expected/actual đầy đủ tại [ket-qua-kiem-thu-55.md](ket-qua-kiem-thu-55.md); JSON cục bộ tại `%TEMP%/fitlife-a55-results.json`.
+Lần thực thi cuối: SQL Server 2022 Express 16.0.1000.6, DB `FitLife_A55_Test_e37e8acf`: **69 PASS, 0 FAIL**, gồm 67 ca trước review bổ sung và 2 ca mới (ngày kết thúc D, D+7). Expected/actual đầy đủ tại [ket-qua-kiem-thu-55.md](ket-qua-kiem-thu-55.md); JSON cục bộ tại `%TEMP%/fitlife-a55-results.json`.
 
 | Nhóm | Expected | Actual |
 |---|---|---|
@@ -81,6 +82,7 @@ Lần thực thi cuối: SQL Server 2022 Express 16.0.1000.6, DB `FitLife_A55_Te
 | Có/không index A3 | Các ô chi tiết report, tổng và danh sách A3 tương đương | Đúng; chưa đo tốc độ hoặc chứng minh A3 dùng index |
 | Thiếu mức / chồng mức SP | 320.000 / 470.000 một phần, 5 dòng chi tiết, chưa đầy đủ | Đúng |
 | Điều chuyển / chờ hiệu lực | Sang CN2, yêu cầu kế tiếp lỗi 51205 | Đúng |
+| Một khoảng hiện tại đã hẹn kết thúc D hoặc D+7 | Lỗi 51205 trước ghi; lịch sử/NV/lịch hẹn không đổi, transaction đóng | Cả hai ca PASS |
 | INSERT lỗi sau UPDATE | CHECK test gây lỗi 547, rollback còn đúng một khoảng gốc mở | Đúng |
 | Sync / chạy lại | 2 rồi 0 dòng đổi | Đúng |
 | Sync chồng khoảng | Lỗi 51302, không tự chọn CN | Đúng |
@@ -97,7 +99,7 @@ Lần thực thi cuối: SQL Server 2022 Express 16.0.1000.6, DB `FitLife_A55_Te
 | KB-A2 | API transaction, kiểm tra lịch/overlap/pending, rollback; protocol chung C cần tích hợp |
 | KB-A3 | Giữ hai SELECT #51, index ứng viên riêng, API đồng bộ idempotent và kế hoạch kích hoạt Express |
 | Đề xuất giải pháp + script + giải thích | Các mục 2–5 và bốn script mới, không partition hoặc trigger dư |
-| Kiểm thử | Script riêng, 67 ca thực thi, giới hạn mock/hai session nêu ở mục 6 |
+| Kiểm thử | Script riêng, 69 ca thực thi, giới hạn mock/hai session nêu ở mục 6 |
 | Mở PR | Tạo PR từ branch solutions, base #88 trong khi ba PR nền còn mở; không merge tự động |
 | Review PR Module B | Không có PR B trong danh sách PR toàn trạng thái kiểm tra được; chưa thể review. Không coi tiêu chí này đã hoàn tất |
 

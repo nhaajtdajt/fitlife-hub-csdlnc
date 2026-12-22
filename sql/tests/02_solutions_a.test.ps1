@@ -269,6 +269,20 @@ UPDATE dbo.LICH_SU_CONG_TAC SET NgayKetThuc=DATEADD(day,-1,@today) WHERE MaNV=10
  $caught=$false;try{[void](Invoke-AChiNhanhSync -Server test -Database test -LogPath $opsLog -SqlCall $exhaust -Delay {param($n) })}catch{$caught=$true}
  Check 'Operations retry exhaustion fails' '4 calls then failure' "$script:tries;$caught" ($caught -and $script:tries -eq 4)
 
+# Review #89: one current interval with a scheduled end is not transferable.
+ foreach($days in @(0,7)){
+  Reset;[void](E $current)
+  [void](E "UPDATE dbo.LICH_SU_CONG_TAC SET NgayKetThuc=DATEADD(day,$days,CONVERT(DATE,SYSDATETIMEOFFSET() AT TIME ZONE 'SE Asia Standard Time')) WHERE MaLSCT=1001")
+  $stateSql='SELECT * FROM dbo.LICH_SU_CONG_TAC ORDER BY MaLSCT;SELECT * FROM dbo.NHAN_VIEN ORDER BY MaNV;SELECT * FROM dbo.LICH_HEN_PT ORDER BY MaLH;'
+  $beforeState=(Qry $stateSql).GetXml()
+  $caught=$false;$message=''
+  try{[void](Qry 'EXEC dbo.a_DieuChuyenPT 101,2')}
+  catch [System.Data.SqlClient.SqlException]{$message=$_.Exception.Message;$caught=$_.Exception.Number -eq 51205 -and $message -like '*must be open*'}
+  $afterState=(Qry $stateSql).GetXml()
+  $tx=(Qry 'SELECT @@TRANCOUNT AS C,XACT_STATE() AS S').Tables[0].Rows[0]
+  Check "Scheduled current end D+$days rejected unchanged" '51205 open-interval error; identical history/employee/bookings; no transaction' "$caught;unchanged=$($beforeState -eq $afterState);tx=$($tx.C)/$($tx.S)" ($caught -and $beforeState -eq $afterState -and $tx.C -eq 0 -and $tx.S -eq 0)
+ }
+
 }finally{
  try{[void](E 'IF XACT_STATE()<>0 ROLLBACK TRANSACTION')}catch{}
  $out=[pscustomobject]@{Database=$db;Server='.\SQLEXPRESS';Version=$v.Version;Edition=$v.Edition;Results=@($r.ToArray())}

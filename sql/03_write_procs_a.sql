@@ -8,7 +8,7 @@ BEGIN
  IF @@TRANCOUNT<>0 THROW 51200,N'Call without an ambient transaction.',1;
  SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
  IF @MaNV IS NULL THROW 51202,N'MaNV is required.',1;
- DECLARE @rc INT,@D DATE,@D1 DATE,@Id INT,@Old INT,
+ DECLARE @rc INT,@D DATE,@D1 DATE,@Id INT,@Old INT,@ScheduledEnd DATE,
   @Resource NVARCHAR(255)=CONCAT(N'FitLife:PT:',CONVERT(NVARCHAR(11),@MaNV));
  BEGIN TRY
   BEGIN TRANSACTION;
@@ -24,6 +24,13 @@ BEGIN
   IF (SELECT COUNT_BIG(*) FROM dbo.LICH_SU_CONG_TAC WHERE MaNV=@MaNV
       AND NgayBatDau<=@D AND (NgayKetThuc IS NULL OR NgayKetThuc>=@D))<>1
    THROW 51204,N'Expected exactly one current interval.',1;
+  -- Use the same inclusive coverage predicate as the cardinality check above.
+  SELECT @Id=MaLSCT,@Old=MaCN,@ScheduledEnd=NgayKetThuc
+   FROM dbo.LICH_SU_CONG_TAC WHERE MaNV=@MaNV AND NgayBatDau<=@D
+    AND (NgayKetThuc IS NULL OR NgayKetThuc>=@D);
+  -- QT-A03/A09: do not replace a previously scheduled transfer/resignation.
+  IF @ScheduledEnd IS NOT NULL
+   THROW 51205,N'Current interval must be open; a scheduled end already exists.',1;
   IF EXISTS(SELECT 1 FROM dbo.LICH_SU_CONG_TAC WHERE MaNV=@MaNV
        AND (NgayBatDau>@D OR (NgayKetThuc IS NOT NULL AND NgayKetThuc>=@D)))
    THROW 51205,N'Pending change exists.',1;
@@ -32,8 +39,8 @@ BEGIN
      AND (a.NgayKetThuc IS NULL OR b.NgayBatDau<=a.NgayKetThuc)
      AND (b.NgayKetThuc IS NULL OR a.NgayBatDau<=b.NgayKetThuc)
      WHERE a.MaNV=@MaNV) THROW 51206,N'Overlapping history.',1;
-  SELECT @Id=MaLSCT,@Old=MaCN FROM dbo.LICH_SU_CONG_TAC
-   WHERE MaNV=@MaNV AND NgayBatDau<=@D AND NgayKetThuc IS NULL;
+  IF @Id IS NULL OR @Old IS NULL
+   THROW 51204,N'Current interval could not be resolved.',1;
   IF @Old=@MaCNDich THROW 51207,N'Destination equals current branch.',1;
   IF EXISTS(SELECT 1 FROM dbo.LICH_HEN_PT WHERE MaNV=@MaNV AND TrangThai=0
       AND NgayTap>=@D1 AND MaCN<>@MaCNDich)

@@ -1,8 +1,8 @@
 # Issue #55 — Kết quả kiểm thử chức năng
 
-SQL Server 2022 Express 16.0.1000.6; CSDL riêng `FitLife_A55_Test_ac43e8ee`.
+SQL Server 2022 Express 16.0.1000.6; CSDL riêng `FitLife_A55_Test_e37e8acf`.
 
-Chạy `pwsh -File sql/tests/02_solutions_a.test.ps1` từ repo root. Mock C đúng sáu thuộc tính hợp đồng, không phải tích hợp C thật. Không benchmark. 40 ca cũ và 27 ca mới, tổng 67 PASS / 0 FAIL. Các ca lỗi có chủ đích đạt khi lỗi bị phát hiện và trạng thái đúng. Retry/lỗi vận hành dùng injection và delay giả lập; ca log thành công gọi procedure SQL thật qua connection harness, chưa kiểm tra TLS/account/task thực tế.
+Chạy `pwsh -File sql/tests/02_solutions_a.test.ps1` từ repo root. Mock C đúng sáu thuộc tính hợp đồng, không phải tích hợp C thật. Không benchmark. 67 ca trước review và 2 ca bổ sung (kết thúc D / D+7), tổng 69 PASS / 0 FAIL. Các ca lỗi có chủ đích đạt khi lỗi bị phát hiện và trạng thái đúng. Retry/lỗi vận hành dùng injection và delay giả lập; ca log thành công gọi procedure SQL thật qua connection harness, chưa kiểm tra TLS/account/task thực tế.
 
 | # | Test | Expected | Actual | Result |
 |---|---|---|---|---|
@@ -73,3 +73,5 @@ Chạy `pwsh -File sql/tests/02_solutions_a.test.ps1` từ repo root. Mock C đ�
 | 65 | Operations three retries 60s each (simulated) | 4 calls;3 delays of60 | 4;60,60,60 | PASS |
 | 66 | Operations data error not retried | one call;failed;51302 | 1;Failed;51302 | PASS |
 | 67 | Operations retry exhaustion fails | 4 calls then failure | 4;True | PASS |
+| 68 | Scheduled current end D+0 rejected unchanged | 51205 open-interval error; identical history/employee/bookings; no transaction | True;unchanged=True;tx=0/0 | PASS |
+| 69 | Scheduled current end D+7 rejected unchanged | 51205 open-interval error; identical history/employee/bookings; no transaction | True;unchanged=True;tx=0/0 | PASS |

@@ -17,7 +17,7 @@ BEGIN TRY
         MaCN        INT IDENTITY(1, 1) NOT NULL,
         TenCN       NVARCHAR(100) NOT NULL,
         DiaChi      NVARCHAR(255) NOT NULL,
-        SDT         VARCHAR(20) NOT NULL,
+        SDT         CHAR(10) NOT NULL,
         GioMoCua    TIME(0) NOT NULL,
         GioDongCua  TIME(0) NOT NULL,
         SucChua     INT NOT NULL,
@@ -32,7 +32,7 @@ BEGIN TRY
     (
         MaNV          INT IDENTITY(1, 1) NOT NULL,
         HoTen         NVARCHAR(100) NOT NULL,
-        SDT           VARCHAR(20) NOT NULL,
+        SDT           CHAR(10) NOT NULL,
         ChucVu        NVARCHAR(30) NOT NULL,
         MaCNHienTai   INT NULL,
         LuongCoBan    BIGINT NOT NULL,

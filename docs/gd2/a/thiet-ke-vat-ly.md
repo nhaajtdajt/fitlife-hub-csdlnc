@@ -25,7 +25,7 @@ Cả bốn quan hệ đạt BCNF theo thiết kế GĐ1. Các ràng buộc UNIQU
 | Bốn PK mã | `INT IDENTITY(1,1)` | Mã nội bộ tự sinh, 4 byte, đủ 2.147.483.647 giá trị dương, dư so với khối lượng A. IDENTITY sinh mã, PK mới bảo đảm duy nhất; mã có thể có khoảng trống, không mang ý nghĩa thứ tự nghiệp vụ |
 | FK mã | `INT`, không IDENTITY | Trùng kiểu PK đích; các cột tham chiếu MaCN/MaNV của B/C/D cần thống nhất kiểu theo D01 |
 | Tên và địa chỉ | `NVARCHAR(100)` / `NVARCHAR(255)` | Unicode tiếng Việt, độ dài biến thiên; 100 cho tên chi nhánh/họ tên, 255 cho địa chỉ. Không dùng MAX vì dữ liệu ngắn, có cấu trúc |
-| SĐT | `VARCHAR(20)` | Giữ số 0 đầu và dấu +, không dùng số để tính toán. Dự kiến ký tự ASCII, cho cả mã quốc gia và dấu phân cách; GĐ1 chưa có mẫu số/độ dài nên không CHECK 10 chữ số hoặc UNIQUE |
+| SĐT | `CHAR(10)` | Số Việt Nam 10 chữ số, giữ số 0 đầu, thống nhất với `HOI_VIEN`. Không chứa được mã quốc gia `+84`, dấu phân cách hay số máy bàn 11 chữ số; GĐ1 không yêu cầu CHECK hoặc UNIQUE |
 | Chức vụ | `NVARCHAR(30)` | Đủ chuỗi dài nhất `Nhân viên bán hàng`, có dấu; CHECK bốn giá trị GĐ1, hằng chuỗi có tiền tố N |
 | Tiền | `BIGINT` | Số nguyên đồng Việt Nam, 8 byte; CHECK không âm, cho phép 0. Giới hạn kiểu không phải trần tiền nghiệp vụ |
 | Ngày | `DATE` | GĐ1 quy định ngày, không có điều chuyển giữa ngày; 3 byte. Hai biên đều bao gồm, không thay bằng khoảng nửa mở hay ngày sentinel |
@@ -68,7 +68,7 @@ Các nhánh remote B và tài liệu logic hiện có chưa cung cấp DDL GĐ2 
 | MaCN | INT IDENTITY(1,1) | Không | PK_CHI_NHANH | — | Mã nội bộ, không dùng TINYINT dù hiện chỉ 12 dòng; thống nhất mã tham chiếu |
 | TenCN | NVARCHAR(100) | Không | — | — | Tên có dấu; không giả định duy nhất |
 | DiaChi | NVARCHAR(255) | Không | — | — | Địa chỉ có dấu, dài hơn tên |
-| SDT | VARCHAR(20) | Không | — | — | Chuỗi liên hệ, giữ 0 đầu; không giả định duy nhất |
+| SDT | CHAR(10) | Không | — | — | Chuỗi liên hệ, giữ 0 đầu; không giả định duy nhất |
 | GioMoCua | TIME(0) | Không | CK_CHI_NHANH_GioHoatDong | — | Giờ mở trong ngày |
 | GioDongCua | TIME(0) | Không | Cùng CHECK: GioMoCua < GioDongCua | — | Không nhận bằng giờ mở hoặc qua đêm theo QT-A01 |
 | SucChua | INT | Không | CK_CHI_NHANH_SucChua: SucChua > 0 | — | Không mặc định 0/100 vì phải nhập sức chứa thật |
@@ -79,7 +79,7 @@ Các nhánh remote B và tài liệu logic hiện có chưa cung cấp DDL GĐ2 
 |---|---|---|---|---|---|
 | MaNV | INT IDENTITY(1,1) | Không | PK_NHAN_VIEN | — | Mã nội bộ, đổi chức vụ ngoài phạm vi phải tiếp nhận với mã mới |
 | HoTen | NVARCHAR(100) | Không | — | — | Họ tên Unicode |
-| SDT | VARCHAR(20) | Không | — | — | SĐT nhân viên; GĐ1 không yêu cầu UNIQUE |
+| SDT | CHAR(10) | Không | — | — | SĐT nhân viên; GĐ1 không yêu cầu UNIQUE |
 | ChucVu | NVARCHAR(30) | Không | CK_NHAN_VIEN_ChucVu: IN (N'PT', N'Lễ tân', N'Quản lý chi nhánh', N'Nhân viên bán hàng') | — | Nhập rõ chức vụ khi tiếp nhận, không mặc định PT |
 | MaCNHienTai | INT | Có | FK_NHAN_VIEN_CHI_NHANH_MaCNHienTai | — | Bản lưu sẵn từ lịch sử, NULL khi nghỉ việc theo R07; không dùng mã 0 |
 | LuongCoBan | BIGINT | Không | CK_NHAN_VIEN_LuongCoBan: LuongCoBan >= 0 | — | Lương hiện tại nguyên VNĐ; không mặc định 0 để che thiếu thông tin |
@@ -163,7 +163,7 @@ Các lựa chọn thiết kế của Module A:
 | D01 | Giữ INT IDENTITY(1,1) cho cả bốn PK; FK tương ứng dùng INT | Mã nội bộ tự sinh, phù hợp khối lượng A và kiểu khóa trong DDL D. Mã có thể có khoảng trống, không biểu diễn mã nghiệp vụ có tiền tố |
 | D02 | Chống chồng khoảng bằng ràng buộc nghiệp vụ và transaction tại [Issue #55](https://github.com/nhaajtdajt/fitlife-hub-csdlnc/issues/55) | Giữ đúng R08/R09 mà không đổi mô hình logic. UNIQUE ngày bắt đầu chỉ bảo vệ AK; DDL #43 vẫn có thể nhận khoảng chồng. #55 phải kiểm tra cả trường hợp ghi đồng thời |
 | D03 | Giữ MaCNHienTai và đồng bộ bằng scheduled job ở giai đoạn triển khai sau | Giữ bản lưu sẵn theo R07 và quyết định GĐ1 #13 để đọc hiện tại. Đổi lại cần đồng bộ đầu ngày; nghiệp vụ cần vị trí chính xác phải tra lịch sử khi job trễ |
-| D04 | Giữ kiểu/độ dài chuỗi và CHECK chức vụ hiện tại | Unicode cho tên/địa chỉ/chức vụ, VARCHAR(20) cho SĐT, danh mục chức vụ đúng GĐ1. Giới hạn chuỗi là giới hạn lưu trữ của A; CHECK chức vụ không bảo đảm chức vụ bất biến qua UPDATE, NOT NULL không cấm chuỗi trắng |
+| D04 | Giữ kiểu/độ dài chuỗi và CHECK chức vụ hiện tại | Unicode cho tên/địa chỉ/chức vụ, CHAR(10) cho SĐT, danh mục chức vụ đúng GĐ1. Giới hạn chuỗi là giới hạn lưu trữ của A; CHECK chức vụ không bảo đảm chức vụ bất biến qua UPDATE, NOT NULL không cấm chuỗi trắng |
 | D05 | Dùng BIGINT cho LuongCoBan và MucHoaHongMoiBuoi, giữ NOT NULL và CHECK >= 0 | Biểu diễn nguyên đồng Việt Nam; không lưu phần lẻ. Trade-off với INT/DECIMAL(18,0) ở mục 2; không dựa vào tuyên bố tăng hiệu năng |
 | D06 | Mọi FK giữ ON DELETE NO ACTION, ON UPDATE NO ACTION | Chặn thao tác cha làm mất tham chiếu, giữ dữ liệu lịch sử. Cần xử lý nghiệp vụ nghỉ việc thay vì DELETE; NO ACTION không tự cấm xóa dòng lịch sử hoặc cha chưa có con |
 

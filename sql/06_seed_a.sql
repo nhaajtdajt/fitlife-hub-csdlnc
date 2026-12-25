@@ -68,7 +68,7 @@ BEGIN TRY
  SET IDENTITY_INSERT dbo.CHI_NHANH OFF;
  SET IDENTITY_INSERT dbo.NHAN_VIEN ON;
  INSERT dbo.NHAN_VIEN(MaNV,HoTen,SDT,ChucVu,MaCNHienTai,LuongCoBan)
- SELECT e.n,CONCAT(N'Nhân viên mô phỏng ',e.n),CONCAT('TEST-NV-',e.n),e.ChucVu,h.MaCN,
+ SELECT e.n,CONCAT(N'Nhân viên mô phỏng ',e.n),CONCAT('TEST',RIGHT(CONCAT('000000',e.n),6)),e.ChucVu,h.MaCN,
   CONVERT(BIGINT,CASE e.ChucVu WHEN N'PT' THEN 9000000 WHEN N'Lễ tân' THEN 7000000
     WHEN N'Nhân viên bán hàng' THEN 7500000 ELSE 18000000 END)+((CONVERT(BIGINT,e.n)*48271+@Seed)%8)*500000
  FROM #A59_Employees e LEFT JOIN #A59_History h ON h.MaNV=e.n AND h.NgayBatDau<=@Ref

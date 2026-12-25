@@ -33,7 +33,7 @@ Cột mỗi module công bố cho module khác dùng. Đổi tên/kiểu hoặc 
 | `CHECK_IN` (C) | `MaCN`, `ThoiGianVao`, `ThoiGianRa` | B: lâu ngày chưa quay lại; D: báo cáo lấp đầy |
 | `HOA_DON`, `CHI_TIET_HOA_DON` (D) | `MaHD`, `MaHV`, `NgayLap`, `TongTien`; `MaHM`, `SoLuong` | B: tạo gói, cộng điểm/hạng trong cùng giao dịch thanh toán |
 
-Chữ ký thủ tục B công bố để D gọi (chốt ở bước 2.3): `sp_CapNhatDiemHang(@MaHV, @MaHD, @TongTien, @NgayLap)`.
+Chữ ký thủ tục B công bố để D gọi (đã chốt 24/12/2026): `sp_CapNhatDiemHang(@MaHD BIGINT)`. D gọi trong giao dịch thanh toán, sau khi ghi `HOA_DON` và `CHI_TIET_HOA_DON`. Thủ tục B tự đọc `MaHV`, `TongTien`, `NgayLap` và các dòng gói, tạo `GOI_HOI_VIEN`, cộng điểm/hạng; trả về 0 khi thành công, không tự `COMMIT`/`ROLLBACK` giao dịch của D.
 
 Khóa chung: `MaCN`, `MaNV` (A) · `MaHV`, `MaHM`, `MaGHV` (B) · `MaHD` (D).
 

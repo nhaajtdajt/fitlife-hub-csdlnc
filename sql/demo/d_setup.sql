@@ -10,7 +10,7 @@ CREATE TABLE dbo.CHI_NHANH(MaCN int PRIMARY KEY, SucChua int NOT NULL CHECK(SucC
 CREATE TABLE dbo.NHAN_VIEN(MaNV int PRIMARY KEY, MaCNHienTai int REFERENCES dbo.CHI_NHANH);
 CREATE TABLE dbo.LICH_SU_CONG_TAC(MaNV int REFERENCES dbo.NHAN_VIEN, MaCN int REFERENCES dbo.CHI_NHANH,
     NgayBatDau date, NgayKetThuc date, PRIMARY KEY(MaNV,NgayBatDau));
-CREATE TABLE dbo.HOI_VIEN(MaHV int PRIMARY KEY,TongChiTieu bigint DEFAULT 0,DiemTichLuy bigint DEFAULT 0,Hang varchar(10) DEFAULT 'Silver');
+CREATE TABLE dbo.HOI_VIEN(MaHV int PRIMARY KEY,TongChiTieu bigint DEFAULT 0,DiemTichLuy bigint DEFAULT 0,Hang char(10) DEFAULT 'Silver');
 CREATE TABLE dbo.HANG_MUC_CUNG_CAP(
     MaHM int IDENTITY PRIMARY KEY, TenSanPham nvarchar(150) NOT NULL, LoaiHangMuc nvarchar(30) NOT NULL,
     Gia bigint NOT NULL CHECK(Gia>0), ThoiHanThang int, SoBuoiBanDau int, DangKinhDoanh bit NOT NULL);
@@ -26,7 +26,7 @@ INSERT dbo.HANG_MUC_CUNG_CAP VALUES
 (N'Bình nước',N'Sản phẩm',85000,NULL,NULL,1),
 (N'Thảm yoga',N'Sản phẩm',320000,NULL,NULL,1),
 (N'Gym 1 tháng',N'Gym',550000,1,NULL,1),
-(N'PT 8 buổi',N'PT',2400000,2,8,1);
+(N'PT 3 tháng 8 buổi',N'PT',2400000,3,8,1);
 GO
 :r sql/01_tables_d.sql
 GO

@@ -43,6 +43,19 @@ BEGIN
     GROUP BY h.MaCN,d.MaHM,m.TenSanPham ORDER BY DaBan DESC OPTION(RECOMPILE);
 END;
 GO
+-- QT-D6: doanh thu thực thu theo ngày, tháng, quý hoặc năm. Ky trả về ngày đầu kỳ.
+CREATE OR ALTER PROCEDURE dbo.d_DoanhThuTheoKy @Tu date,@Den date,@Ky varchar(10),@MaCN int=NULL AS
+BEGIN
+    SET NOCOUNT ON;
+    IF @Tu>@Den OR ISNULL(@Ky,'') NOT IN('ngay','thang','quy','nam') THROW 51014,N'Khoảng ngày hoặc kỳ không hợp lệ',1;
+    SELECT k.Ky,t.MaCN,SUM(t.ThucThu) ThucThu,SUM(t.SoDon) SoDon
+    FROM dbo.d_TheoNgay t WITH(NOEXPAND)
+    CROSS APPLY(SELECT CASE @Ky WHEN 'ngay' THEN t.Ngay WHEN 'thang' THEN DATETRUNC(month,t.Ngay)
+                       WHEN 'quy' THEN DATETRUNC(quarter,t.Ngay) ELSE DATETRUNC(year,t.Ngay) END) k(Ky)
+    WHERE t.Ngay>=@Tu AND t.Ngay<=@Den AND (@MaCN IS NULL OR t.MaCN=@MaCN)
+    GROUP BY k.Ky,t.MaCN ORDER BY k.Ky,t.MaCN OPTION(RECOMPILE);
+END;
+GO
 CREATE OR ALTER PROCEDURE dbo.d_LapDay @Ngay date,@MaCN int=NULL AS
 BEGIN
     SET NOCOUNT ON;
@@ -60,5 +73,6 @@ END;
 GO
 GRANT EXECUTE ON dbo.d_HoaDon TO fitlife_d;
 GRANT EXECUTE ON dbo.d_DoanhThu TO fitlife_d;
+GRANT EXECUTE ON dbo.d_DoanhThuTheoKy TO fitlife_d;
 GRANT EXECUTE ON dbo.d_LapDay TO fitlife_d;
 GRANT EXECUTE ON dbo.d_DanhMuc TO fitlife_d;

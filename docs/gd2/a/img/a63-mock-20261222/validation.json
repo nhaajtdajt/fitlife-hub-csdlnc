@@ -1,0 +1,282 @@
+{
+  "Failure": null,
+  "Checks": [
+    {
+      "Test": "Complete measurement run",
+      "Expected": "True; no failed comparisons",
+      "Actual": "True;0",
+      "Result": "PASS"
+    },
+    {
+      "Test": "Large, A63_AT_DATE, With repetitions",
+      "Expected": 10,
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Large, A63_AT_DATE, Without repetitions",
+      "Expected": 10,
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Large, A63_CURRENT, With repetitions",
+      "Expected": 10,
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Large, A63_CURRENT, Without repetitions",
+      "Expected": 10,
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Large, A63_MONTH_ALL, With repetitions",
+      "Expected": 10,
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Large, A63_MONTH_ALL, Without repetitions",
+      "Expected": 10,
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Large, A63_MONTH_PT, With repetitions",
+      "Expected": 10,
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Large, A63_MONTH_PT, Without repetitions",
+      "Expected": 10,
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Large, W_CLOSE_HISTORY, With repetitions",
+      "Expected": 10,
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Large, W_CLOSE_HISTORY, Without repetitions",
+      "Expected": 10,
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Realistic, A63_AT_DATE, With repetitions",
+      "Expected": 10,
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Realistic, A63_AT_DATE, Without repetitions",
+      "Expected": 10,
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Realistic, A63_CURRENT, With repetitions",
+      "Expected": 10,
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Realistic, A63_CURRENT, Without repetitions",
+      "Expected": 10,
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Realistic, A63_MONTH_ALL, With repetitions",
+      "Expected": 10,
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Realistic, A63_MONTH_ALL, Without repetitions",
+      "Expected": 10,
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Realistic, A63_MONTH_PT, With repetitions",
+      "Expected": 10,
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Realistic, A63_MONTH_PT, Without repetitions",
+      "Expected": 10,
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Realistic, W_CLOSE_HISTORY, With repetitions",
+      "Expected": 10,
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Realistic, W_CLOSE_HISTORY, Without repetitions",
+      "Expected": 10,
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Realistic final integrity",
+      "Expected": "valid",
+      "Actual": "valid",
+      "Result": "PASS"
+    },
+    {
+      "Test": "Realistic approved UQs retained and candidate removed",
+      "Expected": "2;0;0",
+      "Actual": "2;0;0",
+      "Result": "PASS"
+    },
+    {
+      "Test": "Realistic actual plans for all variants/workloads",
+      "Expected": "10 groups",
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Realistic selected PT report spans two branches",
+      "Expected": "2 groups; no abnormal sessions",
+      "Actual": "2;0",
+      "Result": "PASS"
+    },
+    {
+      "Test": "Realistic validator refuses wrong historical branch",
+      "Expected": "56308",
+      "Actual": 56308,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Realistic fault fixture rolled back",
+      "Expected": "valid; tx=0",
+      "Actual": "valid; tx=0",
+      "Result": "PASS"
+    },
+    {
+      "Test": "Large final integrity",
+      "Expected": "valid",
+      "Actual": "valid",
+      "Result": "PASS"
+    },
+    {
+      "Test": "Large approved UQs retained and candidate removed",
+      "Expected": "2;0;0",
+      "Actual": "2;0;0",
+      "Result": "PASS"
+    },
+    {
+      "Test": "Large actual plans for all variants/workloads",
+      "Expected": "10 groups",
+      "Actual": 10,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Large selected PT report spans two branches",
+      "Expected": "2 groups; no abnormal sessions",
+      "Actual": "2;0",
+      "Result": "PASS"
+    },
+    {
+      "Test": "Large validator refuses wrong historical branch",
+      "Expected": "56308",
+      "Actual": 56308,
+      "Result": "PASS"
+    },
+    {
+      "Test": "Large fault fixture rolled back",
+      "Expected": "valid; tx=0",
+      "Actual": "valid; tx=0",
+      "Result": "PASS"
+    },
+    {
+      "Test": "Existing evidence cannot be overwritten",
+      "Expected": "exit nonzero; evidence is never overwritten",
+      "Actual": "exit=1; expected error=True",
+      "Result": "PASS"
+    },
+    {
+      "Test": "Evidence preserved after refusal",
+      "Expected": "identical",
+      "Actual": "identical",
+      "Result": "PASS"
+    },
+    {
+      "Test": "C mode refuses project DB and missing provenance before SQL",
+      "Expected": "exit nonzero; C mode requires a prepared isolated",
+      "Actual": "exit=1; expected error=True",
+      "Result": "PASS"
+    },
+    {
+      "Test": "C gate creates no output/database artifacts",
+      "Expected": "False",
+      "Actual": false,
+      "Result": "PASS"
+    }
+  ],
+  "SelectedPTReports": [
+    {
+      "Dataset": "Realistic",
+      "MaNV": 1,
+      "Sessions": 180,
+      "Money": 22500000.0,
+      "Pending": 0,
+      "Provisional": false,
+      "Incomplete": false,
+      "History": [
+        {
+          "MaCN": 3,
+          "Start": "2025-12-01",
+          "End": "2026-10-15"
+        },
+        {
+          "MaCN": 4,
+          "Start": "2026-10-16",
+          "End": "2026-11-15"
+        },
+        {
+          "MaCN": 5,
+          "Start": "2026-11-16",
+          "End": null
+        }
+      ]
+    },
+    {
+      "Dataset": "Large",
+      "MaNV": 1,
+      "Sessions": 30,
+      "Money": 3750000.0,
+      "Pending": 0,
+      "Provisional": false,
+      "Incomplete": false,
+      "History": [
+        {
+          "MaCN": 3,
+          "Start": "2025-12-01",
+          "End": "2026-10-15"
+        },
+        {
+          "MaCN": 4,
+          "Start": "2026-10-16",
+          "End": "2026-11-15"
+        },
+        {
+          "MaCN": 5,
+          "Start": "2026-11-16",
+          "End": null
+        }
+      ]
+    }
+  ],
+  "CIntegration": "BLOCKED: no official C handoff"
+}

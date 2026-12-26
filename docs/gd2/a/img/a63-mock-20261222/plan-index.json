@@ -1,0 +1,3900 @@
+[
+  {
+    "Dataset": "Realistic",
+    "Query": "A63_CURRENT",
+    "Variant": "Without",
+    "DominantPlanFile": "Realistic-Without-A63_CURRENT-plan-1.sqlplan",
+    "AllPlanFiles": [
+      "Realistic-Without-A63_CURRENT-plan-1.sqlplan"
+    ],
+    "Image": "Realistic-Without-A63_CURRENT-actual.png",
+    "StatementText": "SELECT MaLSCT,MaNV,MaCN,NgayBatDau,NgayKetThuc\nFROM dbo.LICH_SU_CONG_TAC\nWHERE MaNV=@MaNV AND NgayBatDau<=@ReferenceDate\n AND(NgayKetThuc IS NULL OR NgayKetThuc>=@ReferenceDate)",
+    "Operators": [
+      {
+        "NodeId": "0",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[PK_LICH_SU_CONG_TAC]",
+        "HasRuntimeCounters": true
+      }
+    ],
+    "Warnings": [],
+    "Statements": [
+      {
+        "File": "Realistic-Without-A63_CURRENT-plan-1.sqlplan",
+        "Text": "SELECT MaLSCT,MaNV,MaCN,NgayBatDau,NgayKetThuc\nFROM dbo.LICH_SU_CONG_TAC\nWHERE MaNV=@MaNV AND NgayBatDau<=@ReferenceDate\n AND(NgayKetThuc IS NULL OR NgayKetThuc>=@ReferenceDate)",
+        "Operators": {
+          "Clustered Index Scan": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@ReferenceDate",
+            "ParameterDataType": "date",
+            "ParameterCompiledValue": "'2026-12-22'",
+            "ParameterRuntimeValue": "'2026-12-22'"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "(1)"
+          }
+        ],
+        "Warnings": []
+      }
+    ]
+  },
+  {
+    "Dataset": "Realistic",
+    "Query": "A63_AT_DATE",
+    "Variant": "Without",
+    "DominantPlanFile": "Realistic-Without-A63_AT_DATE-plan-1.sqlplan",
+    "AllPlanFiles": [
+      "Realistic-Without-A63_AT_DATE-plan-1.sqlplan"
+    ],
+    "Image": "Realistic-Without-A63_AT_DATE-actual.png",
+    "StatementText": "SELECT d.NgayTap,g.SoGiaiDoan,g.MaCN\nFROM(VALUES(DATEADD(day,9,@MonthStart)),(DATEADD(day,19,@MonthStart)))d(NgayTap)\nOUTER APPLY(SELECT COUNT_BIG(*) AS SoGiaiDoan,MIN(s.MaCN) AS MaCN\n FROM dbo.LICH_SU_CONG_TAC s WHERE s.MaNV=@MaNV AND s.NgayBatDau<=d.NgayTap\n AND(s.NgayKetThuc IS NULL OR s.NgayKetThuc>=d.NgayTap))g\nORDER BY d.NgayTap",
+    "Operators": [
+      {
+        "NodeId": "0",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 2.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "1",
+        "PhysicalOp": "Sort",
+        "LogicalOp": "Sort",
+        "ActualRows": 2.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "2",
+        "PhysicalOp": "Constant Scan",
+        "LogicalOp": "Constant Scan",
+        "ActualRows": 2.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "3",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "4",
+        "PhysicalOp": "Stream Aggregate",
+        "LogicalOp": "Aggregate",
+        "ActualRows": 2.0,
+        "ActualExecutions": 2.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "5",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Inner Join",
+        "ActualRows": 2.0,
+        "ActualExecutions": 2.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "6",
+        "PhysicalOp": "Index Seek",
+        "LogicalOp": "Index Seek",
+        "ActualRows": 5.0,
+        "ActualExecutions": 2.0,
+        "KeyLookup": false,
+        "Targets": "[UQ_LICH_SU_CONG_TAC_MaNV_NgayBatDau]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "8",
+        "PhysicalOp": "Clustered Index Seek",
+        "LogicalOp": "Clustered Index Seek",
+        "ActualRows": 2.0,
+        "ActualExecutions": 5.0,
+        "KeyLookup": true,
+        "Targets": "[PK_LICH_SU_CONG_TAC]",
+        "HasRuntimeCounters": true
+      }
+    ],
+    "Warnings": [],
+    "Statements": [
+      {
+        "File": "Realistic-Without-A63_AT_DATE-plan-1.sqlplan",
+        "Text": "SELECT d.NgayTap,g.SoGiaiDoan,g.MaCN\nFROM(VALUES(DATEADD(day,9,@MonthStart)),(DATEADD(day,19,@MonthStart)))d(NgayTap)\nOUTER APPLY(SELECT COUNT_BIG(*) AS SoGiaiDoan,MIN(s.MaCN) AS MaCN\n FROM dbo.LICH_SU_CONG_TAC s WHERE s.MaNV=@MaNV AND s.NgayBatDau<=d.NgayTap\n AND(s.NgayKetThuc IS NULL OR s.NgayKetThuc>=d.NgayTap))g\nORDER BY d.NgayTap",
+        "Operators": {
+          "Nested Loops": 2,
+          "Sort": 1,
+          "Constant Scan": 1,
+          "Compute Scalar": 1,
+          "Stream Aggregate": 1,
+          "Index Seek": 1,
+          "Clustered Index Seek": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "(1)"
+          },
+          {
+            "Column": "@MonthStart",
+            "ParameterDataType": "date",
+            "ParameterCompiledValue": "'2026-11-01'",
+            "ParameterRuntimeValue": "'2026-11-01'"
+          }
+        ],
+        "Warnings": []
+      }
+    ]
+  },
+  {
+    "Dataset": "Realistic",
+    "Query": "A63_MONTH_PT",
+    "Variant": "Without",
+    "DominantPlanFile": "Realistic-Without-A63_MONTH_PT-plan-2.sqlplan",
+    "AllPlanFiles": [
+      "Realistic-Without-A63_MONTH_PT-plan-1.sqlplan",
+      "Realistic-Without-A63_MONTH_PT-plan-2.sqlplan",
+      "Realistic-Without-A63_MONTH_PT-plan-3.sqlplan",
+      "Realistic-Without-A63_MONTH_PT-plan-4.sqlplan",
+      "Realistic-Without-A63_MONTH_PT-plan-5.sqlplan",
+      "Realistic-Without-A63_MONTH_PT-plan-6.sqlplan"
+    ],
+    "Image": "Realistic-Without-A63_MONTH_PT-actual.png",
+    "StatementText": "WITH Nguon AS\r\n(\r\n    SELECT l.MaLH, l.MaNV, l.MaCN, l.NgayTap, l.ThoiGianBatDau,\r\n           n.HoTen, n.ChucVu, n.MaNV AS MaNVTimThay,\r\n           cn.TenCN, cn.MaCN AS MaCNTimThay,\r\n           g.SoGiaiDoan, g.MaCNCongTac,\r\n           h.SoKhoangMuc, h.MucHoaHongMoiBuoi\r\n    FROM dbo.LICH_HEN_PT AS l\r\n    LEFT JOIN dbo.NHAN_VIEN AS n ON n.MaNV = l.MaNV\r\n    LEFT JOIN dbo.CHI_NHANH AS cn ON cn.MaCN = l.MaCN\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoGiaiDoan, MIN(s.MaCN) AS MaCNCongTac\r\n        FROM dbo.LICH_SU_CONG_TAC AS s\r\n        WHERE s.MaNV = l.MaNV\r\n          AND s.NgayBatDau <= l.NgayTap\r\n          AND (s.NgayKetThuc IS NULL OR s.NgayKetThuc >= l.NgayTap)\r\n    ) AS g\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoKhoangMuc,\r\n               MIN(hh.MucHoaHongMoiBuoi) AS MucHoaHongMoiBuoi\r\n        FROM dbo.HOA_HONG_CHI_NHANH AS hh\r\n        WHERE g.SoGiaiDoan = 1\r\n          AND hh.MaCN = g.MaCNCongTac\r\n          AND hh.NgayBatDau <= l.NgayTap\r\n          AND (hh.NgayKetThuc IS NULL OR hh.NgayKetThuc >= l.NgayTap)\r\n    ) AS h\r\n    WHERE l.TrangThai = 2\r\n      AND l.NgayTap >= @TuNgay AND l.NgayTap < @DenNgay\r\n      AND (@MaNV IS NULL OR l.MaNV = @MaNV)\r\n      AND (@MaCN IS NULL OR l.MaCN = @MaCN)\r\n), DanhGia AS\r\n(\r\n    SELECT *,\r\n           CASE\r\n             WHEN MaNVTimThay IS NULL THEN N'Thiếu nhân viên'\r\n             WHEN ChucVu <> N'PT' THEN N'Nhân viên không phải PT'\r\n             WHEN MaCNTimThay IS NULL THEN N'Thiếu chi nhánh của lịch'\r\n             WHEN SoGiaiDoan = 0 THEN N'Thiếu giai đoạn công tác'\r\n             WHEN SoGiaiDoan > 1 THEN N'Chồng giai đoạn công tác'\r\n             WHEN MaCNCongTac <> MaCN THEN N'Sai chi nhánh'\r\n             WHEN SoKhoangMuc = 0 THEN N'Thiếu mức hoa hồng'\r\n             WHEN SoKhoangMuc > 1 THEN N'Chồng khoảng mức hoa hồng'\r\n             ELSE NULL\r\n           END AS LyDoBatThuong\r\n    FROM Nguon\r\n), PhanLoai AS\r\n(\r\n    SELECT *,\r\n           CASE WHEN LyDoBatThuong IS NULL\r\n                THEN CONVERT(DECIMAL(38,0), MucHoaHongMoiBuoi)\r\n                ELSE NULL END AS TienHopLe\r\n    FROM DanhGia\r\n)\r\nSELECT * INTO #PhanLoai FROM PhanLoai",
+    "Operators": [
+      {
+        "NodeId": "0",
+        "PhysicalOp": "Table Insert",
+        "LogicalOp": "Insert",
+        "ActualRows": 180.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[#PhanLoai]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "1",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "2",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 180.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "3",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 180.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "4",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 180.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "5",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 180.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "6",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 180.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[PK_A63_MOCK_LICH_HEN_PT]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "7",
+        "PhysicalOp": "Clustered Index Seek",
+        "LogicalOp": "Clustered Index Seek",
+        "ActualRows": 180.0,
+        "ActualExecutions": 180.0,
+        "KeyLookup": false,
+        "Targets": "[PK_NHAN_VIEN]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "8",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 2160.0,
+        "ActualExecutions": 180.0,
+        "KeyLookup": false,
+        "Targets": "[PK_CHI_NHANH]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "9",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "10",
+        "PhysicalOp": "Stream Aggregate",
+        "LogicalOp": "Aggregate",
+        "ActualRows": 180.0,
+        "ActualExecutions": 180.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "11",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Inner Join",
+        "ActualRows": 180.0,
+        "ActualExecutions": 180.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "12",
+        "PhysicalOp": "Index Seek",
+        "LogicalOp": "Index Seek",
+        "ActualRows": 450.0,
+        "ActualExecutions": 180.0,
+        "KeyLookup": false,
+        "Targets": "[UQ_LICH_SU_CONG_TAC_MaNV_NgayBatDau]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "14",
+        "PhysicalOp": "Clustered Index Seek",
+        "LogicalOp": "Clustered Index Seek",
+        "ActualRows": 180.0,
+        "ActualExecutions": 450.0,
+        "KeyLookup": true,
+        "Targets": "[PK_LICH_SU_CONG_TAC]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "15",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "16",
+        "PhysicalOp": "Stream Aggregate",
+        "LogicalOp": "Aggregate",
+        "ActualRows": 180.0,
+        "ActualExecutions": 180.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "17",
+        "PhysicalOp": "Filter",
+        "LogicalOp": "Filter",
+        "ActualRows": 180.0,
+        "ActualExecutions": 180.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "18",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 180.0,
+        "ActualExecutions": 180.0,
+        "KeyLookup": false,
+        "Targets": "[PK_HOA_HONG_CHI_NHANH]",
+        "HasRuntimeCounters": true
+      }
+    ],
+    "Warnings": [],
+    "Statements": [
+      {
+        "File": "Realistic-Without-A63_MONTH_PT-plan-1.sqlplan",
+        "Text": "IF @MaCN IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.CHI_NHANH WHERE MaCN=@MaCN)",
+        "Operators": {
+          "Compute Scalar": 1,
+          "Nested Loops": 1,
+          "Constant Scan": 1,
+          "Clustered Index Seek": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-Without-A63_MONTH_PT-plan-2.sqlplan",
+        "Text": "WITH Nguon AS\r\n(\r\n    SELECT l.MaLH, l.MaNV, l.MaCN, l.NgayTap, l.ThoiGianBatDau,\r\n           n.HoTen, n.ChucVu, n.MaNV AS MaNVTimThay,\r\n           cn.TenCN, cn.MaCN AS MaCNTimThay,\r\n           g.SoGiaiDoan, g.MaCNCongTac,\r\n           h.SoKhoangMuc, h.MucHoaHongMoiBuoi\r\n    FROM dbo.LICH_HEN_PT AS l\r\n    LEFT JOIN dbo.NHAN_VIEN AS n ON n.MaNV = l.MaNV\r\n    LEFT JOIN dbo.CHI_NHANH AS cn ON cn.MaCN = l.MaCN\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoGiaiDoan, MIN(s.MaCN) AS MaCNCongTac\r\n        FROM dbo.LICH_SU_CONG_TAC AS s\r\n        WHERE s.MaNV = l.MaNV\r\n          AND s.NgayBatDau <= l.NgayTap\r\n          AND (s.NgayKetThuc IS NULL OR s.NgayKetThuc >= l.NgayTap)\r\n    ) AS g\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoKhoangMuc,\r\n               MIN(hh.MucHoaHongMoiBuoi) AS MucHoaHongMoiBuoi\r\n        FROM dbo.HOA_HONG_CHI_NHANH AS hh\r\n        WHERE g.SoGiaiDoan = 1\r\n          AND hh.MaCN = g.MaCNCongTac\r\n          AND hh.NgayBatDau <= l.NgayTap\r\n          AND (hh.NgayKetThuc IS NULL OR hh.NgayKetThuc >= l.NgayTap)\r\n    ) AS h\r\n    WHERE l.TrangThai = 2\r\n      AND l.NgayTap >= @TuNgay AND l.NgayTap < @DenNgay\r\n      AND (@MaNV IS NULL OR l.MaNV = @MaNV)\r\n      AND (@MaCN IS NULL OR l.MaCN = @MaCN)\r\n), DanhGia AS\r\n(\r\n    SELECT *,\r\n           CASE\r\n             WHEN MaNVTimThay IS NULL THEN N'Thiếu nhân viên'\r\n             WHEN ChucVu <> N'PT' THEN N'Nhân viên không phải PT'\r\n             WHEN MaCNTimThay IS NULL THEN N'Thiếu chi nhánh của lịch'\r\n             WHEN SoGiaiDoan = 0 THEN N'Thiếu giai đoạn công tác'\r\n             WHEN SoGiaiDoan > 1 THEN N'Chồng giai đoạn công tác'\r\n             WHEN MaCNCongTac <> MaCN THEN N'Sai chi nhánh'\r\n             WHEN SoKhoangMuc = 0 THEN N'Thiếu mức hoa hồng'\r\n             WHEN SoKhoangMuc > 1 THEN N'Chồng khoảng mức hoa hồng'\r\n             ELSE NULL\r\n           END AS LyDoBatThuong\r\n    FROM Nguon\r\n), PhanLoai AS\r\n(\r\n    SELECT *,\r\n           CASE WHEN LyDoBatThuong IS NULL\r\n                THEN CONVERT(DECIMAL(38,0), MucHoaHongMoiBuoi)\r\n                ELSE NULL END AS TienHopLe\r\n    FROM DanhGia\r\n)\r\nSELECT * INTO #PhanLoai FROM PhanLoai",
+        "Operators": {
+          "Table Insert": 1,
+          "Compute Scalar": 3,
+          "Nested Loops": 5,
+          "Clustered Index Scan": 3,
+          "Clustered Index Seek": 2,
+          "Stream Aggregate": 2,
+          "Index Seek": 1,
+          "Filter": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "(1)"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@TuNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-11-01'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-Without-A63_MONTH_PT-plan-3.sqlplan",
+        "Text": "SELECT @Pending=COUNT_BIG(*) FROM dbo.LICH_HEN_PT\r\n WHERE TrangThai=0 AND NgayTap>=@TuNgay AND NgayTap<@DenNgay\r\n AND (@MaNV IS NULL OR MaNV=@MaNV) AND (@MaCN IS NULL OR MaCN=@MaCN)\r\n AND (NgayTap<CONVERT(DATE,@ThoiDiem) OR (NgayTap=CONVERT(DATE,@ThoiDiem)\r\n AND ThoiGianBatDau<=CONVERT(TIME(0),@ThoiDiem)))",
+        "Operators": {
+          "Stream Aggregate": 1,
+          "Clustered Index Scan": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@Pending",
+            "ParameterDataType": "bigint",
+            "ParameterRuntimeValue": "(0)"
+          },
+          {
+            "Column": "@ThoiDiem",
+            "ParameterDataType": "datetime2(0)",
+            "ParameterRuntimeValue": "'2026-12-22 20:33:37'"
+          },
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "(1)"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@TuNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-11-01'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-Without-A63_MONTH_PT-plan-4.sqlplan",
+        "Text": "SELECT @ThoiDiem AS ThoiDiemBaoCao, COUNT_BIG(*) AS SoBuoi,\r\n SUM(CONVERT(BIGINT,CASE WHEN LyDoBatThuong IS NOT NULL THEN 1 ELSE 0 END)) AS SoBatThuong,\r\n CONVERT(BIT,CASE WHEN EXISTS(SELECT 1 FROM #PhanLoai WHERE LyDoBatThuong IS NOT NULL) THEN 1 ELSE 0 END) AS ChuaDayDu,\r\n CONVERT(BIT,CASE WHEN CONVERT(DATE,@ThoiDiem)<@DenNgay OR @Pending>0 THEN 1 ELSE 0 END) AS TamTinh,\r\n @Pending AS SoLichCho, SUM(TienHopLe) AS TienTuBuoiHopLe\r\n FROM #PhanLoai",
+        "Operators": {
+          "Compute Scalar": 3,
+          "Nested Loops": 1,
+          "Stream Aggregate": 1,
+          "Table Scan": 2
+        },
+        "Parameters": [
+          {
+            "Column": "@Pending",
+            "ParameterDataType": "bigint",
+            "ParameterRuntimeValue": "(0)"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@ThoiDiem",
+            "ParameterDataType": "datetime2(0)",
+            "ParameterRuntimeValue": "'2026-12-22 20:33:37'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-Without-A63_MONTH_PT-plan-5.sqlplan",
+        "Text": "SELECT MaNV,HoTen,MaCN,TenCN,COUNT_BIG(*) AS SoBuoi,\r\n SUM(CONVERT(BIGINT,CASE WHEN LyDoBatThuong IS NOT NULL THEN 1 ELSE 0 END)) AS SoBatThuong,\r\n SUM(TienHopLe) AS TienTuBuoiHopLe\r\n FROM #PhanLoai GROUP BY MaNV,HoTen,MaCN,TenCN ORDER BY MaNV,MaCN",
+        "Operators": {
+          "Compute Scalar": 2,
+          "Stream Aggregate": 1,
+          "Sort": 1,
+          "Table Scan": 1
+        },
+        "Parameters": [],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-Without-A63_MONTH_PT-plan-6.sqlplan",
+        "Text": "SELECT MaLH,MaNV,MaCN,NgayTap,SoGiaiDoan,SoKhoangMuc,LyDoBatThuong,TienHopLe\r\n FROM #PhanLoai ORDER BY MaNV,NgayTap,MaLH",
+        "Operators": {
+          "Sort": 1,
+          "Table Scan": 1
+        },
+        "Parameters": [],
+        "Warnings": []
+      }
+    ]
+  },
+  {
+    "Dataset": "Realistic",
+    "Query": "A63_MONTH_ALL",
+    "Variant": "Without",
+    "DominantPlanFile": "Realistic-Without-A63_MONTH_ALL-plan-2.sqlplan",
+    "AllPlanFiles": [
+      "Realistic-Without-A63_MONTH_ALL-plan-1.sqlplan",
+      "Realistic-Without-A63_MONTH_ALL-plan-2.sqlplan",
+      "Realistic-Without-A63_MONTH_ALL-plan-3.sqlplan",
+      "Realistic-Without-A63_MONTH_ALL-plan-4.sqlplan",
+      "Realistic-Without-A63_MONTH_ALL-plan-5.sqlplan",
+      "Realistic-Without-A63_MONTH_ALL-plan-6.sqlplan"
+    ],
+    "Image": "Realistic-Without-A63_MONTH_ALL-actual.png",
+    "StatementText": "WITH Nguon AS\r\n(\r\n    SELECT l.MaLH, l.MaNV, l.MaCN, l.NgayTap, l.ThoiGianBatDau,\r\n           n.HoTen, n.ChucVu, n.MaNV AS MaNVTimThay,\r\n           cn.TenCN, cn.MaCN AS MaCNTimThay,\r\n           g.SoGiaiDoan, g.MaCNCongTac,\r\n           h.SoKhoangMuc, h.MucHoaHongMoiBuoi\r\n    FROM dbo.LICH_HEN_PT AS l\r\n    LEFT JOIN dbo.NHAN_VIEN AS n ON n.MaNV = l.MaNV\r\n    LEFT JOIN dbo.CHI_NHANH AS cn ON cn.MaCN = l.MaCN\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoGiaiDoan, MIN(s.MaCN) AS MaCNCongTac\r\n        FROM dbo.LICH_SU_CONG_TAC AS s\r\n        WHERE s.MaNV = l.MaNV\r\n          AND s.NgayBatDau <= l.NgayTap\r\n          AND (s.NgayKetThuc IS NULL OR s.NgayKetThuc >= l.NgayTap)\r\n    ) AS g\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoKhoangMuc,\r\n               MIN(hh.MucHoaHongMoiBuoi) AS MucHoaHongMoiBuoi\r\n        FROM dbo.HOA_HONG_CHI_NHANH AS hh\r\n        WHERE g.SoGiaiDoan = 1\r\n          AND hh.MaCN = g.MaCNCongTac\r\n          AND hh.NgayBatDau <= l.NgayTap\r\n          AND (hh.NgayKetThuc IS NULL OR hh.NgayKetThuc >= l.NgayTap)\r\n    ) AS h\r\n    WHERE l.TrangThai = 2\r\n      AND l.NgayTap >= @TuNgay AND l.NgayTap < @DenNgay\r\n      AND (@MaNV IS NULL OR l.MaNV = @MaNV)\r\n      AND (@MaCN IS NULL OR l.MaCN = @MaCN)\r\n), DanhGia AS\r\n(\r\n    SELECT *,\r\n           CASE\r\n             WHEN MaNVTimThay IS NULL THEN N'Thiếu nhân viên'\r\n             WHEN ChucVu <> N'PT' THEN N'Nhân viên không phải PT'\r\n             WHEN MaCNTimThay IS NULL THEN N'Thiếu chi nhánh của lịch'\r\n             WHEN SoGiaiDoan = 0 THEN N'Thiếu giai đoạn công tác'\r\n             WHEN SoGiaiDoan > 1 THEN N'Chồng giai đoạn công tác'\r\n             WHEN MaCNCongTac <> MaCN THEN N'Sai chi nhánh'\r\n             WHEN SoKhoangMuc = 0 THEN N'Thiếu mức hoa hồng'\r\n             WHEN SoKhoangMuc > 1 THEN N'Chồng khoảng mức hoa hồng'\r\n             ELSE NULL\r\n           END AS LyDoBatThuong\r\n    FROM Nguon\r\n), PhanLoai AS\r\n(\r\n    SELECT *,\r\n           CASE WHEN LyDoBatThuong IS NULL\r\n                THEN CONVERT(DECIMAL(38,0), MucHoaHongMoiBuoi)\r\n                ELSE NULL END AS TienHopLe\r\n    FROM DanhGia\r\n)\r\nSELECT * INTO #PhanLoai FROM PhanLoai",
+    "Operators": [
+      {
+        "NodeId": "0",
+        "PhysicalOp": "Table Insert",
+        "LogicalOp": "Insert",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[#PhanLoai]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "1",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "2",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "3",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "4",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "5",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "6",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[PK_A63_MOCK_LICH_HEN_PT]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "7",
+        "PhysicalOp": "Clustered Index Seek",
+        "LogicalOp": "Clustered Index Seek",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "[PK_NHAN_VIEN]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "8",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 939600.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "[PK_CHI_NHANH]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "9",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "10",
+        "PhysicalOp": "Stream Aggregate",
+        "LogicalOp": "Aggregate",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "11",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Inner Join",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "12",
+        "PhysicalOp": "Index Seek",
+        "LogicalOp": "Index Seek",
+        "ActualRows": 108490.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "[UQ_LICH_SU_CONG_TAC_MaNV_NgayBatDau]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "14",
+        "PhysicalOp": "Clustered Index Seek",
+        "LogicalOp": "Clustered Index Seek",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 108490.0,
+        "KeyLookup": true,
+        "Targets": "[PK_LICH_SU_CONG_TAC]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "15",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "16",
+        "PhysicalOp": "Stream Aggregate",
+        "LogicalOp": "Aggregate",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "17",
+        "PhysicalOp": "Filter",
+        "LogicalOp": "Filter",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "18",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "[PK_HOA_HONG_CHI_NHANH]",
+        "HasRuntimeCounters": true
+      }
+    ],
+    "Warnings": [],
+    "Statements": [
+      {
+        "File": "Realistic-Without-A63_MONTH_ALL-plan-1.sqlplan",
+        "Text": "IF @MaCN IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.CHI_NHANH WHERE MaCN=@MaCN)",
+        "Operators": {
+          "Compute Scalar": 1,
+          "Nested Loops": 1,
+          "Constant Scan": 1,
+          "Clustered Index Seek": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-Without-A63_MONTH_ALL-plan-2.sqlplan",
+        "Text": "WITH Nguon AS\r\n(\r\n    SELECT l.MaLH, l.MaNV, l.MaCN, l.NgayTap, l.ThoiGianBatDau,\r\n           n.HoTen, n.ChucVu, n.MaNV AS MaNVTimThay,\r\n           cn.TenCN, cn.MaCN AS MaCNTimThay,\r\n           g.SoGiaiDoan, g.MaCNCongTac,\r\n           h.SoKhoangMuc, h.MucHoaHongMoiBuoi\r\n    FROM dbo.LICH_HEN_PT AS l\r\n    LEFT JOIN dbo.NHAN_VIEN AS n ON n.MaNV = l.MaNV\r\n    LEFT JOIN dbo.CHI_NHANH AS cn ON cn.MaCN = l.MaCN\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoGiaiDoan, MIN(s.MaCN) AS MaCNCongTac\r\n        FROM dbo.LICH_SU_CONG_TAC AS s\r\n        WHERE s.MaNV = l.MaNV\r\n          AND s.NgayBatDau <= l.NgayTap\r\n          AND (s.NgayKetThuc IS NULL OR s.NgayKetThuc >= l.NgayTap)\r\n    ) AS g\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoKhoangMuc,\r\n               MIN(hh.MucHoaHongMoiBuoi) AS MucHoaHongMoiBuoi\r\n        FROM dbo.HOA_HONG_CHI_NHANH AS hh\r\n        WHERE g.SoGiaiDoan = 1\r\n          AND hh.MaCN = g.MaCNCongTac\r\n          AND hh.NgayBatDau <= l.NgayTap\r\n          AND (hh.NgayKetThuc IS NULL OR hh.NgayKetThuc >= l.NgayTap)\r\n    ) AS h\r\n    WHERE l.TrangThai = 2\r\n      AND l.NgayTap >= @TuNgay AND l.NgayTap < @DenNgay\r\n      AND (@MaNV IS NULL OR l.MaNV = @MaNV)\r\n      AND (@MaCN IS NULL OR l.MaCN = @MaCN)\r\n), DanhGia AS\r\n(\r\n    SELECT *,\r\n           CASE\r\n             WHEN MaNVTimThay IS NULL THEN N'Thiếu nhân viên'\r\n             WHEN ChucVu <> N'PT' THEN N'Nhân viên không phải PT'\r\n             WHEN MaCNTimThay IS NULL THEN N'Thiếu chi nhánh của lịch'\r\n             WHEN SoGiaiDoan = 0 THEN N'Thiếu giai đoạn công tác'\r\n             WHEN SoGiaiDoan > 1 THEN N'Chồng giai đoạn công tác'\r\n             WHEN MaCNCongTac <> MaCN THEN N'Sai chi nhánh'\r\n             WHEN SoKhoangMuc = 0 THEN N'Thiếu mức hoa hồng'\r\n             WHEN SoKhoangMuc > 1 THEN N'Chồng khoảng mức hoa hồng'\r\n             ELSE NULL\r\n           END AS LyDoBatThuong\r\n    FROM Nguon\r\n), PhanLoai AS\r\n(\r\n    SELECT *,\r\n           CASE WHEN LyDoBatThuong IS NULL\r\n                THEN CONVERT(DECIMAL(38,0), MucHoaHongMoiBuoi)\r\n                ELSE NULL END AS TienHopLe\r\n    FROM DanhGia\r\n)\r\nSELECT * INTO #PhanLoai FROM PhanLoai",
+        "Operators": {
+          "Table Insert": 1,
+          "Compute Scalar": 3,
+          "Nested Loops": 5,
+          "Clustered Index Scan": 3,
+          "Clustered Index Seek": 2,
+          "Stream Aggregate": 2,
+          "Index Seek": 1,
+          "Filter": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@TuNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-11-01'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-Without-A63_MONTH_ALL-plan-3.sqlplan",
+        "Text": "SELECT @Pending=COUNT_BIG(*) FROM dbo.LICH_HEN_PT\r\n WHERE TrangThai=0 AND NgayTap>=@TuNgay AND NgayTap<@DenNgay\r\n AND (@MaNV IS NULL OR MaNV=@MaNV) AND (@MaCN IS NULL OR MaCN=@MaCN)\r\n AND (NgayTap<CONVERT(DATE,@ThoiDiem) OR (NgayTap=CONVERT(DATE,@ThoiDiem)\r\n AND ThoiGianBatDau<=CONVERT(TIME(0),@ThoiDiem)))",
+        "Operators": {
+          "Stream Aggregate": 1,
+          "Clustered Index Scan": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@Pending",
+            "ParameterDataType": "bigint",
+            "ParameterRuntimeValue": "(2610)"
+          },
+          {
+            "Column": "@ThoiDiem",
+            "ParameterDataType": "datetime2(0)",
+            "ParameterRuntimeValue": "'2026-12-22 20:34:01'"
+          },
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@TuNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-11-01'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-Without-A63_MONTH_ALL-plan-4.sqlplan",
+        "Text": "SELECT @ThoiDiem AS ThoiDiemBaoCao, COUNT_BIG(*) AS SoBuoi,\r\n SUM(CONVERT(BIGINT,CASE WHEN LyDoBatThuong IS NOT NULL THEN 1 ELSE 0 END)) AS SoBatThuong,\r\n CONVERT(BIT,CASE WHEN EXISTS(SELECT 1 FROM #PhanLoai WHERE LyDoBatThuong IS NOT NULL) THEN 1 ELSE 0 END) AS ChuaDayDu,\r\n CONVERT(BIT,CASE WHEN CONVERT(DATE,@ThoiDiem)<@DenNgay OR @Pending>0 THEN 1 ELSE 0 END) AS TamTinh,\r\n @Pending AS SoLichCho, SUM(TienHopLe) AS TienTuBuoiHopLe\r\n FROM #PhanLoai",
+        "Operators": {
+          "Compute Scalar": 3,
+          "Nested Loops": 1,
+          "Stream Aggregate": 1,
+          "Table Scan": 2
+        },
+        "Parameters": [
+          {
+            "Column": "@Pending",
+            "ParameterDataType": "bigint",
+            "ParameterRuntimeValue": "(2610)"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@ThoiDiem",
+            "ParameterDataType": "datetime2(0)",
+            "ParameterRuntimeValue": "'2026-12-22 20:34:01'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-Without-A63_MONTH_ALL-plan-5.sqlplan",
+        "Text": "SELECT MaNV,HoTen,MaCN,TenCN,COUNT_BIG(*) AS SoBuoi,\r\n SUM(CONVERT(BIGINT,CASE WHEN LyDoBatThuong IS NOT NULL THEN 1 ELSE 0 END)) AS SoBatThuong,\r\n SUM(TienHopLe) AS TienTuBuoiHopLe\r\n FROM #PhanLoai GROUP BY MaNV,HoTen,MaCN,TenCN ORDER BY MaNV,MaCN",
+        "Operators": {
+          "Compute Scalar": 2,
+          "Stream Aggregate": 1,
+          "Sort": 1,
+          "Table Scan": 1
+        },
+        "Parameters": [],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-Without-A63_MONTH_ALL-plan-6.sqlplan",
+        "Text": "SELECT MaLH,MaNV,MaCN,NgayTap,SoGiaiDoan,SoKhoangMuc,LyDoBatThuong,TienHopLe\r\n FROM #PhanLoai ORDER BY MaNV,NgayTap,MaLH",
+        "Operators": {
+          "Sort": 1,
+          "Table Scan": 1
+        },
+        "Parameters": [],
+        "Warnings": [
+          "<ns0:Warnings xmlns:ns0=\"http://schemas.microsoft.com/sqlserver/2004/07/showplan\"><ns0:SpillToTempDb SpillLevel=\"2\" SpilledThreadCount=\"1\" /><ns0:SortSpillDetails GrantedMemoryKb=\"1024\" UsedMemoryKb=\"1024\" WritesToTempDb=\"662\" ReadsFromTempDb=\"662\" /></ns0:Warnings>"
+        ]
+      }
+    ],
+    "SortSpillImage": "Realistic-Without-detail-sort-spill.png"
+  },
+  {
+    "Dataset": "Realistic",
+    "Query": "W_CLOSE_HISTORY",
+    "Variant": "Without",
+    "DominantPlanFile": "Realistic-Without-W_CLOSE_HISTORY-plan-2.sqlplan",
+    "AllPlanFiles": [
+      "Realistic-Without-W_CLOSE_HISTORY-plan-1.sqlplan",
+      "Realistic-Without-W_CLOSE_HISTORY-plan-2.sqlplan"
+    ],
+    "Image": "Realistic-Without-W_CLOSE_HISTORY-actual.png",
+    "StatementText": "SELECT @Bytes=database_transaction_log_bytes_used FROM sys.dm_tran_database_transactions d\n JOIN sys.dm_tran_current_transaction t ON d.transaction_id=t.transaction_id\n WHERE d.database_id=DB_ID()",
+    "Operators": [
+      {
+        "NodeId": "0",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Inner Join",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "1",
+        "PhysicalOp": "Filter",
+        "LogicalOp": "Filter",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "2",
+        "PhysicalOp": "Table-valued function",
+        "LogicalOp": "Table-valued function",
+        "ActualRows": 9.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[DATABASE_TRANSACTIONS]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "3",
+        "PhysicalOp": "Row Count Spool",
+        "LogicalOp": "Lazy Spool",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "4",
+        "PhysicalOp": "Filter",
+        "LogicalOp": "Filter",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "5",
+        "PhysicalOp": "Table-valued function",
+        "LogicalOp": "Table-valued function",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[DM_TRAN_CURRENT_TRANSACTION]",
+        "HasRuntimeCounters": true
+      }
+    ],
+    "Warnings": [],
+    "Statements": [
+      {
+        "File": "Realistic-Without-W_CLOSE_HISTORY-plan-1.sqlplan",
+        "Text": "UPDATE dbo.LICH_SU_CONG_TAC SET NgayKetThuc=@ReferenceDate\n WHERE MaNV=@MaNV AND NgayKetThuc IS NULL AND NgayBatDau<=@ReferenceDate",
+        "Operators": {
+          "Assert": 1,
+          "Compute Scalar": 1,
+          "Clustered Index Update": 1,
+          "Clustered Index Scan": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@ReferenceDate",
+            "ParameterDataType": "date",
+            "ParameterCompiledValue": "'2026-12-22'",
+            "ParameterRuntimeValue": "'2026-12-22'"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "(1)"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-Without-W_CLOSE_HISTORY-plan-2.sqlplan",
+        "Text": "SELECT @Bytes=database_transaction_log_bytes_used FROM sys.dm_tran_database_transactions d\n JOIN sys.dm_tran_current_transaction t ON d.transaction_id=t.transaction_id\n WHERE d.database_id=DB_ID()",
+        "Operators": {
+          "Nested Loops": 1,
+          "Filter": 2,
+          "Table-valued function": 2,
+          "Row Count Spool": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@Bytes",
+            "ParameterDataType": "bigint",
+            "ParameterRuntimeValue": "(272)"
+          }
+        ],
+        "Warnings": []
+      }
+    ]
+  },
+  {
+    "Dataset": "Realistic",
+    "Query": "A63_CURRENT",
+    "Variant": "With",
+    "DominantPlanFile": "Realistic-With-A63_CURRENT-plan-1.sqlplan",
+    "AllPlanFiles": [
+      "Realistic-With-A63_CURRENT-plan-1.sqlplan"
+    ],
+    "Image": "Realistic-With-A63_CURRENT-actual.png",
+    "StatementText": "SELECT MaLSCT,MaNV,MaCN,NgayBatDau,NgayKetThuc\nFROM dbo.LICH_SU_CONG_TAC\nWHERE MaNV=@MaNV AND NgayBatDau<=@ReferenceDate\n AND(NgayKetThuc IS NULL OR NgayKetThuc>=@ReferenceDate)",
+    "Operators": [
+      {
+        "NodeId": "0",
+        "PhysicalOp": "Index Seek",
+        "LogicalOp": "Index Seek",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[IX_A63_LSCT_Coverage]",
+        "HasRuntimeCounters": true
+      }
+    ],
+    "Warnings": [],
+    "Statements": [
+      {
+        "File": "Realistic-With-A63_CURRENT-plan-1.sqlplan",
+        "Text": "SELECT MaLSCT,MaNV,MaCN,NgayBatDau,NgayKetThuc\nFROM dbo.LICH_SU_CONG_TAC\nWHERE MaNV=@MaNV AND NgayBatDau<=@ReferenceDate\n AND(NgayKetThuc IS NULL OR NgayKetThuc>=@ReferenceDate)",
+        "Operators": {
+          "Index Seek": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@ReferenceDate",
+            "ParameterDataType": "date",
+            "ParameterCompiledValue": "'2026-12-22'",
+            "ParameterRuntimeValue": "'2026-12-22'"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "(1)"
+          }
+        ],
+        "Warnings": []
+      }
+    ]
+  },
+  {
+    "Dataset": "Realistic",
+    "Query": "A63_AT_DATE",
+    "Variant": "With",
+    "DominantPlanFile": "Realistic-With-A63_AT_DATE-plan-1.sqlplan",
+    "AllPlanFiles": [
+      "Realistic-With-A63_AT_DATE-plan-1.sqlplan"
+    ],
+    "Image": "Realistic-With-A63_AT_DATE-actual.png",
+    "StatementText": "SELECT d.NgayTap,g.SoGiaiDoan,g.MaCN\nFROM(VALUES(DATEADD(day,9,@MonthStart)),(DATEADD(day,19,@MonthStart)))d(NgayTap)\nOUTER APPLY(SELECT COUNT_BIG(*) AS SoGiaiDoan,MIN(s.MaCN) AS MaCN\n FROM dbo.LICH_SU_CONG_TAC s WHERE s.MaNV=@MaNV AND s.NgayBatDau<=d.NgayTap\n AND(s.NgayKetThuc IS NULL OR s.NgayKetThuc>=d.NgayTap))g\nORDER BY d.NgayTap",
+    "Operators": [
+      {
+        "NodeId": "0",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 2.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "1",
+        "PhysicalOp": "Sort",
+        "LogicalOp": "Sort",
+        "ActualRows": 2.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "2",
+        "PhysicalOp": "Constant Scan",
+        "LogicalOp": "Constant Scan",
+        "ActualRows": 2.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "3",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "4",
+        "PhysicalOp": "Stream Aggregate",
+        "LogicalOp": "Aggregate",
+        "ActualRows": 2.0,
+        "ActualExecutions": 2.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "5",
+        "PhysicalOp": "Index Seek",
+        "LogicalOp": "Index Seek",
+        "ActualRows": 2.0,
+        "ActualExecutions": 2.0,
+        "KeyLookup": false,
+        "Targets": "[IX_A63_LSCT_Coverage]",
+        "HasRuntimeCounters": true
+      }
+    ],
+    "Warnings": [],
+    "Statements": [
+      {
+        "File": "Realistic-With-A63_AT_DATE-plan-1.sqlplan",
+        "Text": "SELECT d.NgayTap,g.SoGiaiDoan,g.MaCN\nFROM(VALUES(DATEADD(day,9,@MonthStart)),(DATEADD(day,19,@MonthStart)))d(NgayTap)\nOUTER APPLY(SELECT COUNT_BIG(*) AS SoGiaiDoan,MIN(s.MaCN) AS MaCN\n FROM dbo.LICH_SU_CONG_TAC s WHERE s.MaNV=@MaNV AND s.NgayBatDau<=d.NgayTap\n AND(s.NgayKetThuc IS NULL OR s.NgayKetThuc>=d.NgayTap))g\nORDER BY d.NgayTap",
+        "Operators": {
+          "Nested Loops": 1,
+          "Sort": 1,
+          "Constant Scan": 1,
+          "Compute Scalar": 1,
+          "Stream Aggregate": 1,
+          "Index Seek": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "(1)"
+          },
+          {
+            "Column": "@MonthStart",
+            "ParameterDataType": "date",
+            "ParameterCompiledValue": "'2026-11-01'",
+            "ParameterRuntimeValue": "'2026-11-01'"
+          }
+        ],
+        "Warnings": []
+      }
+    ]
+  },
+  {
+    "Dataset": "Realistic",
+    "Query": "A63_MONTH_PT",
+    "Variant": "With",
+    "DominantPlanFile": "Realistic-With-A63_MONTH_PT-plan-2.sqlplan",
+    "AllPlanFiles": [
+      "Realistic-With-A63_MONTH_PT-plan-1.sqlplan",
+      "Realistic-With-A63_MONTH_PT-plan-2.sqlplan",
+      "Realistic-With-A63_MONTH_PT-plan-3.sqlplan",
+      "Realistic-With-A63_MONTH_PT-plan-4.sqlplan",
+      "Realistic-With-A63_MONTH_PT-plan-5.sqlplan",
+      "Realistic-With-A63_MONTH_PT-plan-6.sqlplan"
+    ],
+    "Image": "Realistic-With-A63_MONTH_PT-actual.png",
+    "StatementText": "WITH Nguon AS\r\n(\r\n    SELECT l.MaLH, l.MaNV, l.MaCN, l.NgayTap, l.ThoiGianBatDau,\r\n           n.HoTen, n.ChucVu, n.MaNV AS MaNVTimThay,\r\n           cn.TenCN, cn.MaCN AS MaCNTimThay,\r\n           g.SoGiaiDoan, g.MaCNCongTac,\r\n           h.SoKhoangMuc, h.MucHoaHongMoiBuoi\r\n    FROM dbo.LICH_HEN_PT AS l\r\n    LEFT JOIN dbo.NHAN_VIEN AS n ON n.MaNV = l.MaNV\r\n    LEFT JOIN dbo.CHI_NHANH AS cn ON cn.MaCN = l.MaCN\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoGiaiDoan, MIN(s.MaCN) AS MaCNCongTac\r\n        FROM dbo.LICH_SU_CONG_TAC AS s\r\n        WHERE s.MaNV = l.MaNV\r\n          AND s.NgayBatDau <= l.NgayTap\r\n          AND (s.NgayKetThuc IS NULL OR s.NgayKetThuc >= l.NgayTap)\r\n    ) AS g\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoKhoangMuc,\r\n               MIN(hh.MucHoaHongMoiBuoi) AS MucHoaHongMoiBuoi\r\n        FROM dbo.HOA_HONG_CHI_NHANH AS hh\r\n        WHERE g.SoGiaiDoan = 1\r\n          AND hh.MaCN = g.MaCNCongTac\r\n          AND hh.NgayBatDau <= l.NgayTap\r\n          AND (hh.NgayKetThuc IS NULL OR hh.NgayKetThuc >= l.NgayTap)\r\n    ) AS h\r\n    WHERE l.TrangThai = 2\r\n      AND l.NgayTap >= @TuNgay AND l.NgayTap < @DenNgay\r\n      AND (@MaNV IS NULL OR l.MaNV = @MaNV)\r\n      AND (@MaCN IS NULL OR l.MaCN = @MaCN)\r\n), DanhGia AS\r\n(\r\n    SELECT *,\r\n           CASE\r\n             WHEN MaNVTimThay IS NULL THEN N'Thiếu nhân viên'\r\n             WHEN ChucVu <> N'PT' THEN N'Nhân viên không phải PT'\r\n             WHEN MaCNTimThay IS NULL THEN N'Thiếu chi nhánh của lịch'\r\n             WHEN SoGiaiDoan = 0 THEN N'Thiếu giai đoạn công tác'\r\n             WHEN SoGiaiDoan > 1 THEN N'Chồng giai đoạn công tác'\r\n             WHEN MaCNCongTac <> MaCN THEN N'Sai chi nhánh'\r\n             WHEN SoKhoangMuc = 0 THEN N'Thiếu mức hoa hồng'\r\n             WHEN SoKhoangMuc > 1 THEN N'Chồng khoảng mức hoa hồng'\r\n             ELSE NULL\r\n           END AS LyDoBatThuong\r\n    FROM Nguon\r\n), PhanLoai AS\r\n(\r\n    SELECT *,\r\n           CASE WHEN LyDoBatThuong IS NULL\r\n                THEN CONVERT(DECIMAL(38,0), MucHoaHongMoiBuoi)\r\n                ELSE NULL END AS TienHopLe\r\n    FROM DanhGia\r\n)\r\nSELECT * INTO #PhanLoai FROM PhanLoai",
+    "Operators": [
+      {
+        "NodeId": "0",
+        "PhysicalOp": "Table Insert",
+        "LogicalOp": "Insert",
+        "ActualRows": 180.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[#PhanLoai]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "1",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "2",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 180.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "3",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 180.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "4",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 180.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "5",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 180.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "6",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 180.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[PK_A63_MOCK_LICH_HEN_PT]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "7",
+        "PhysicalOp": "Clustered Index Seek",
+        "LogicalOp": "Clustered Index Seek",
+        "ActualRows": 180.0,
+        "ActualExecutions": 180.0,
+        "KeyLookup": false,
+        "Targets": "[PK_NHAN_VIEN]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "8",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 2160.0,
+        "ActualExecutions": 180.0,
+        "KeyLookup": false,
+        "Targets": "[PK_CHI_NHANH]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "9",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "10",
+        "PhysicalOp": "Stream Aggregate",
+        "LogicalOp": "Aggregate",
+        "ActualRows": 180.0,
+        "ActualExecutions": 180.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "11",
+        "PhysicalOp": "Index Seek",
+        "LogicalOp": "Index Seek",
+        "ActualRows": 180.0,
+        "ActualExecutions": 180.0,
+        "KeyLookup": false,
+        "Targets": "[IX_A63_LSCT_Coverage]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "12",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "13",
+        "PhysicalOp": "Stream Aggregate",
+        "LogicalOp": "Aggregate",
+        "ActualRows": 180.0,
+        "ActualExecutions": 180.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "14",
+        "PhysicalOp": "Filter",
+        "LogicalOp": "Filter",
+        "ActualRows": 180.0,
+        "ActualExecutions": 180.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "15",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 180.0,
+        "ActualExecutions": 180.0,
+        "KeyLookup": false,
+        "Targets": "[PK_HOA_HONG_CHI_NHANH]",
+        "HasRuntimeCounters": true
+      }
+    ],
+    "Warnings": [],
+    "Statements": [
+      {
+        "File": "Realistic-With-A63_MONTH_PT-plan-1.sqlplan",
+        "Text": "IF @MaCN IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.CHI_NHANH WHERE MaCN=@MaCN)",
+        "Operators": {
+          "Compute Scalar": 1,
+          "Nested Loops": 1,
+          "Constant Scan": 1,
+          "Clustered Index Seek": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-With-A63_MONTH_PT-plan-2.sqlplan",
+        "Text": "WITH Nguon AS\r\n(\r\n    SELECT l.MaLH, l.MaNV, l.MaCN, l.NgayTap, l.ThoiGianBatDau,\r\n           n.HoTen, n.ChucVu, n.MaNV AS MaNVTimThay,\r\n           cn.TenCN, cn.MaCN AS MaCNTimThay,\r\n           g.SoGiaiDoan, g.MaCNCongTac,\r\n           h.SoKhoangMuc, h.MucHoaHongMoiBuoi\r\n    FROM dbo.LICH_HEN_PT AS l\r\n    LEFT JOIN dbo.NHAN_VIEN AS n ON n.MaNV = l.MaNV\r\n    LEFT JOIN dbo.CHI_NHANH AS cn ON cn.MaCN = l.MaCN\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoGiaiDoan, MIN(s.MaCN) AS MaCNCongTac\r\n        FROM dbo.LICH_SU_CONG_TAC AS s\r\n        WHERE s.MaNV = l.MaNV\r\n          AND s.NgayBatDau <= l.NgayTap\r\n          AND (s.NgayKetThuc IS NULL OR s.NgayKetThuc >= l.NgayTap)\r\n    ) AS g\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoKhoangMuc,\r\n               MIN(hh.MucHoaHongMoiBuoi) AS MucHoaHongMoiBuoi\r\n        FROM dbo.HOA_HONG_CHI_NHANH AS hh\r\n        WHERE g.SoGiaiDoan = 1\r\n          AND hh.MaCN = g.MaCNCongTac\r\n          AND hh.NgayBatDau <= l.NgayTap\r\n          AND (hh.NgayKetThuc IS NULL OR hh.NgayKetThuc >= l.NgayTap)\r\n    ) AS h\r\n    WHERE l.TrangThai = 2\r\n      AND l.NgayTap >= @TuNgay AND l.NgayTap < @DenNgay\r\n      AND (@MaNV IS NULL OR l.MaNV = @MaNV)\r\n      AND (@MaCN IS NULL OR l.MaCN = @MaCN)\r\n), DanhGia AS\r\n(\r\n    SELECT *,\r\n           CASE\r\n             WHEN MaNVTimThay IS NULL THEN N'Thiếu nhân viên'\r\n             WHEN ChucVu <> N'PT' THEN N'Nhân viên không phải PT'\r\n             WHEN MaCNTimThay IS NULL THEN N'Thiếu chi nhánh của lịch'\r\n             WHEN SoGiaiDoan = 0 THEN N'Thiếu giai đoạn công tác'\r\n             WHEN SoGiaiDoan > 1 THEN N'Chồng giai đoạn công tác'\r\n             WHEN MaCNCongTac <> MaCN THEN N'Sai chi nhánh'\r\n             WHEN SoKhoangMuc = 0 THEN N'Thiếu mức hoa hồng'\r\n             WHEN SoKhoangMuc > 1 THEN N'Chồng khoảng mức hoa hồng'\r\n             ELSE NULL\r\n           END AS LyDoBatThuong\r\n    FROM Nguon\r\n), PhanLoai AS\r\n(\r\n    SELECT *,\r\n           CASE WHEN LyDoBatThuong IS NULL\r\n                THEN CONVERT(DECIMAL(38,0), MucHoaHongMoiBuoi)\r\n                ELSE NULL END AS TienHopLe\r\n    FROM DanhGia\r\n)\r\nSELECT * INTO #PhanLoai FROM PhanLoai",
+        "Operators": {
+          "Table Insert": 1,
+          "Compute Scalar": 3,
+          "Nested Loops": 4,
+          "Clustered Index Scan": 3,
+          "Clustered Index Seek": 1,
+          "Stream Aggregate": 2,
+          "Index Seek": 1,
+          "Filter": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "(1)"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@TuNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-11-01'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-With-A63_MONTH_PT-plan-3.sqlplan",
+        "Text": "SELECT @Pending=COUNT_BIG(*) FROM dbo.LICH_HEN_PT\r\n WHERE TrangThai=0 AND NgayTap>=@TuNgay AND NgayTap<@DenNgay\r\n AND (@MaNV IS NULL OR MaNV=@MaNV) AND (@MaCN IS NULL OR MaCN=@MaCN)\r\n AND (NgayTap<CONVERT(DATE,@ThoiDiem) OR (NgayTap=CONVERT(DATE,@ThoiDiem)\r\n AND ThoiGianBatDau<=CONVERT(TIME(0),@ThoiDiem)))",
+        "Operators": {
+          "Stream Aggregate": 1,
+          "Clustered Index Scan": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@Pending",
+            "ParameterDataType": "bigint",
+            "ParameterRuntimeValue": "(0)"
+          },
+          {
+            "Column": "@ThoiDiem",
+            "ParameterDataType": "datetime2(0)",
+            "ParameterRuntimeValue": "'2026-12-22 20:34:05'"
+          },
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "(1)"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@TuNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-11-01'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-With-A63_MONTH_PT-plan-4.sqlplan",
+        "Text": "SELECT @ThoiDiem AS ThoiDiemBaoCao, COUNT_BIG(*) AS SoBuoi,\r\n SUM(CONVERT(BIGINT,CASE WHEN LyDoBatThuong IS NOT NULL THEN 1 ELSE 0 END)) AS SoBatThuong,\r\n CONVERT(BIT,CASE WHEN EXISTS(SELECT 1 FROM #PhanLoai WHERE LyDoBatThuong IS NOT NULL) THEN 1 ELSE 0 END) AS ChuaDayDu,\r\n CONVERT(BIT,CASE WHEN CONVERT(DATE,@ThoiDiem)<@DenNgay OR @Pending>0 THEN 1 ELSE 0 END) AS TamTinh,\r\n @Pending AS SoLichCho, SUM(TienHopLe) AS TienTuBuoiHopLe\r\n FROM #PhanLoai",
+        "Operators": {
+          "Compute Scalar": 3,
+          "Nested Loops": 1,
+          "Stream Aggregate": 1,
+          "Table Scan": 2
+        },
+        "Parameters": [
+          {
+            "Column": "@Pending",
+            "ParameterDataType": "bigint",
+            "ParameterRuntimeValue": "(0)"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@ThoiDiem",
+            "ParameterDataType": "datetime2(0)",
+            "ParameterRuntimeValue": "'2026-12-22 20:34:05'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-With-A63_MONTH_PT-plan-5.sqlplan",
+        "Text": "SELECT MaNV,HoTen,MaCN,TenCN,COUNT_BIG(*) AS SoBuoi,\r\n SUM(CONVERT(BIGINT,CASE WHEN LyDoBatThuong IS NOT NULL THEN 1 ELSE 0 END)) AS SoBatThuong,\r\n SUM(TienHopLe) AS TienTuBuoiHopLe\r\n FROM #PhanLoai GROUP BY MaNV,HoTen,MaCN,TenCN ORDER BY MaNV,MaCN",
+        "Operators": {
+          "Compute Scalar": 2,
+          "Stream Aggregate": 1,
+          "Sort": 1,
+          "Table Scan": 1
+        },
+        "Parameters": [],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-With-A63_MONTH_PT-plan-6.sqlplan",
+        "Text": "SELECT MaLH,MaNV,MaCN,NgayTap,SoGiaiDoan,SoKhoangMuc,LyDoBatThuong,TienHopLe\r\n FROM #PhanLoai ORDER BY MaNV,NgayTap,MaLH",
+        "Operators": {
+          "Sort": 1,
+          "Table Scan": 1
+        },
+        "Parameters": [],
+        "Warnings": []
+      }
+    ]
+  },
+  {
+    "Dataset": "Realistic",
+    "Query": "A63_MONTH_ALL",
+    "Variant": "With",
+    "DominantPlanFile": "Realistic-With-A63_MONTH_ALL-plan-2.sqlplan",
+    "AllPlanFiles": [
+      "Realistic-With-A63_MONTH_ALL-plan-1.sqlplan",
+      "Realistic-With-A63_MONTH_ALL-plan-2.sqlplan",
+      "Realistic-With-A63_MONTH_ALL-plan-3.sqlplan",
+      "Realistic-With-A63_MONTH_ALL-plan-4.sqlplan",
+      "Realistic-With-A63_MONTH_ALL-plan-5.sqlplan",
+      "Realistic-With-A63_MONTH_ALL-plan-6.sqlplan"
+    ],
+    "Image": "Realistic-With-A63_MONTH_ALL-actual.png",
+    "StatementText": "WITH Nguon AS\r\n(\r\n    SELECT l.MaLH, l.MaNV, l.MaCN, l.NgayTap, l.ThoiGianBatDau,\r\n           n.HoTen, n.ChucVu, n.MaNV AS MaNVTimThay,\r\n           cn.TenCN, cn.MaCN AS MaCNTimThay,\r\n           g.SoGiaiDoan, g.MaCNCongTac,\r\n           h.SoKhoangMuc, h.MucHoaHongMoiBuoi\r\n    FROM dbo.LICH_HEN_PT AS l\r\n    LEFT JOIN dbo.NHAN_VIEN AS n ON n.MaNV = l.MaNV\r\n    LEFT JOIN dbo.CHI_NHANH AS cn ON cn.MaCN = l.MaCN\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoGiaiDoan, MIN(s.MaCN) AS MaCNCongTac\r\n        FROM dbo.LICH_SU_CONG_TAC AS s\r\n        WHERE s.MaNV = l.MaNV\r\n          AND s.NgayBatDau <= l.NgayTap\r\n          AND (s.NgayKetThuc IS NULL OR s.NgayKetThuc >= l.NgayTap)\r\n    ) AS g\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoKhoangMuc,\r\n               MIN(hh.MucHoaHongMoiBuoi) AS MucHoaHongMoiBuoi\r\n        FROM dbo.HOA_HONG_CHI_NHANH AS hh\r\n        WHERE g.SoGiaiDoan = 1\r\n          AND hh.MaCN = g.MaCNCongTac\r\n          AND hh.NgayBatDau <= l.NgayTap\r\n          AND (hh.NgayKetThuc IS NULL OR hh.NgayKetThuc >= l.NgayTap)\r\n    ) AS h\r\n    WHERE l.TrangThai = 2\r\n      AND l.NgayTap >= @TuNgay AND l.NgayTap < @DenNgay\r\n      AND (@MaNV IS NULL OR l.MaNV = @MaNV)\r\n      AND (@MaCN IS NULL OR l.MaCN = @MaCN)\r\n), DanhGia AS\r\n(\r\n    SELECT *,\r\n           CASE\r\n             WHEN MaNVTimThay IS NULL THEN N'Thiếu nhân viên'\r\n             WHEN ChucVu <> N'PT' THEN N'Nhân viên không phải PT'\r\n             WHEN MaCNTimThay IS NULL THEN N'Thiếu chi nhánh của lịch'\r\n             WHEN SoGiaiDoan = 0 THEN N'Thiếu giai đoạn công tác'\r\n             WHEN SoGiaiDoan > 1 THEN N'Chồng giai đoạn công tác'\r\n             WHEN MaCNCongTac <> MaCN THEN N'Sai chi nhánh'\r\n             WHEN SoKhoangMuc = 0 THEN N'Thiếu mức hoa hồng'\r\n             WHEN SoKhoangMuc > 1 THEN N'Chồng khoảng mức hoa hồng'\r\n             ELSE NULL\r\n           END AS LyDoBatThuong\r\n    FROM Nguon\r\n), PhanLoai AS\r\n(\r\n    SELECT *,\r\n           CASE WHEN LyDoBatThuong IS NULL\r\n                THEN CONVERT(DECIMAL(38,0), MucHoaHongMoiBuoi)\r\n                ELSE NULL END AS TienHopLe\r\n    FROM DanhGia\r\n)\r\nSELECT * INTO #PhanLoai FROM PhanLoai",
+    "Operators": [
+      {
+        "NodeId": "0",
+        "PhysicalOp": "Table Insert",
+        "LogicalOp": "Insert",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[#PhanLoai]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "1",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "2",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "3",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "4",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "5",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "6",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[PK_A63_MOCK_LICH_HEN_PT]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "7",
+        "PhysicalOp": "Clustered Index Seek",
+        "LogicalOp": "Clustered Index Seek",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "[PK_NHAN_VIEN]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "8",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 939600.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "[PK_CHI_NHANH]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "9",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "10",
+        "PhysicalOp": "Stream Aggregate",
+        "LogicalOp": "Aggregate",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "11",
+        "PhysicalOp": "Index Seek",
+        "LogicalOp": "Index Seek",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "[IX_A63_LSCT_Coverage]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "12",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "13",
+        "PhysicalOp": "Stream Aggregate",
+        "LogicalOp": "Aggregate",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "14",
+        "PhysicalOp": "Filter",
+        "LogicalOp": "Filter",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "15",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "[PK_HOA_HONG_CHI_NHANH]",
+        "HasRuntimeCounters": true
+      }
+    ],
+    "Warnings": [],
+    "Statements": [
+      {
+        "File": "Realistic-With-A63_MONTH_ALL-plan-1.sqlplan",
+        "Text": "IF @MaCN IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.CHI_NHANH WHERE MaCN=@MaCN)",
+        "Operators": {
+          "Compute Scalar": 1,
+          "Nested Loops": 1,
+          "Constant Scan": 1,
+          "Clustered Index Seek": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-With-A63_MONTH_ALL-plan-2.sqlplan",
+        "Text": "WITH Nguon AS\r\n(\r\n    SELECT l.MaLH, l.MaNV, l.MaCN, l.NgayTap, l.ThoiGianBatDau,\r\n           n.HoTen, n.ChucVu, n.MaNV AS MaNVTimThay,\r\n           cn.TenCN, cn.MaCN AS MaCNTimThay,\r\n           g.SoGiaiDoan, g.MaCNCongTac,\r\n           h.SoKhoangMuc, h.MucHoaHongMoiBuoi\r\n    FROM dbo.LICH_HEN_PT AS l\r\n    LEFT JOIN dbo.NHAN_VIEN AS n ON n.MaNV = l.MaNV\r\n    LEFT JOIN dbo.CHI_NHANH AS cn ON cn.MaCN = l.MaCN\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoGiaiDoan, MIN(s.MaCN) AS MaCNCongTac\r\n        FROM dbo.LICH_SU_CONG_TAC AS s\r\n        WHERE s.MaNV = l.MaNV\r\n          AND s.NgayBatDau <= l.NgayTap\r\n          AND (s.NgayKetThuc IS NULL OR s.NgayKetThuc >= l.NgayTap)\r\n    ) AS g\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoKhoangMuc,\r\n               MIN(hh.MucHoaHongMoiBuoi) AS MucHoaHongMoiBuoi\r\n        FROM dbo.HOA_HONG_CHI_NHANH AS hh\r\n        WHERE g.SoGiaiDoan = 1\r\n          AND hh.MaCN = g.MaCNCongTac\r\n          AND hh.NgayBatDau <= l.NgayTap\r\n          AND (hh.NgayKetThuc IS NULL OR hh.NgayKetThuc >= l.NgayTap)\r\n    ) AS h\r\n    WHERE l.TrangThai = 2\r\n      AND l.NgayTap >= @TuNgay AND l.NgayTap < @DenNgay\r\n      AND (@MaNV IS NULL OR l.MaNV = @MaNV)\r\n      AND (@MaCN IS NULL OR l.MaCN = @MaCN)\r\n), DanhGia AS\r\n(\r\n    SELECT *,\r\n           CASE\r\n             WHEN MaNVTimThay IS NULL THEN N'Thiếu nhân viên'\r\n             WHEN ChucVu <> N'PT' THEN N'Nhân viên không phải PT'\r\n             WHEN MaCNTimThay IS NULL THEN N'Thiếu chi nhánh của lịch'\r\n             WHEN SoGiaiDoan = 0 THEN N'Thiếu giai đoạn công tác'\r\n             WHEN SoGiaiDoan > 1 THEN N'Chồng giai đoạn công tác'\r\n             WHEN MaCNCongTac <> MaCN THEN N'Sai chi nhánh'\r\n             WHEN SoKhoangMuc = 0 THEN N'Thiếu mức hoa hồng'\r\n             WHEN SoKhoangMuc > 1 THEN N'Chồng khoảng mức hoa hồng'\r\n             ELSE NULL\r\n           END AS LyDoBatThuong\r\n    FROM Nguon\r\n), PhanLoai AS\r\n(\r\n    SELECT *,\r\n           CASE WHEN LyDoBatThuong IS NULL\r\n                THEN CONVERT(DECIMAL(38,0), MucHoaHongMoiBuoi)\r\n                ELSE NULL END AS TienHopLe\r\n    FROM DanhGia\r\n)\r\nSELECT * INTO #PhanLoai FROM PhanLoai",
+        "Operators": {
+          "Table Insert": 1,
+          "Compute Scalar": 3,
+          "Nested Loops": 4,
+          "Clustered Index Scan": 3,
+          "Clustered Index Seek": 1,
+          "Stream Aggregate": 2,
+          "Index Seek": 1,
+          "Filter": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@TuNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-11-01'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-With-A63_MONTH_ALL-plan-3.sqlplan",
+        "Text": "SELECT @Pending=COUNT_BIG(*) FROM dbo.LICH_HEN_PT\r\n WHERE TrangThai=0 AND NgayTap>=@TuNgay AND NgayTap<@DenNgay\r\n AND (@MaNV IS NULL OR MaNV=@MaNV) AND (@MaCN IS NULL OR MaCN=@MaCN)\r\n AND (NgayTap<CONVERT(DATE,@ThoiDiem) OR (NgayTap=CONVERT(DATE,@ThoiDiem)\r\n AND ThoiGianBatDau<=CONVERT(TIME(0),@ThoiDiem)))",
+        "Operators": {
+          "Stream Aggregate": 1,
+          "Clustered Index Scan": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@Pending",
+            "ParameterDataType": "bigint",
+            "ParameterRuntimeValue": "(2610)"
+          },
+          {
+            "Column": "@ThoiDiem",
+            "ParameterDataType": "datetime2(0)",
+            "ParameterRuntimeValue": "'2026-12-22 20:34:29'"
+          },
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@TuNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-11-01'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-With-A63_MONTH_ALL-plan-4.sqlplan",
+        "Text": "SELECT @ThoiDiem AS ThoiDiemBaoCao, COUNT_BIG(*) AS SoBuoi,\r\n SUM(CONVERT(BIGINT,CASE WHEN LyDoBatThuong IS NOT NULL THEN 1 ELSE 0 END)) AS SoBatThuong,\r\n CONVERT(BIT,CASE WHEN EXISTS(SELECT 1 FROM #PhanLoai WHERE LyDoBatThuong IS NOT NULL) THEN 1 ELSE 0 END) AS ChuaDayDu,\r\n CONVERT(BIT,CASE WHEN CONVERT(DATE,@ThoiDiem)<@DenNgay OR @Pending>0 THEN 1 ELSE 0 END) AS TamTinh,\r\n @Pending AS SoLichCho, SUM(TienHopLe) AS TienTuBuoiHopLe\r\n FROM #PhanLoai",
+        "Operators": {
+          "Compute Scalar": 3,
+          "Nested Loops": 1,
+          "Stream Aggregate": 1,
+          "Table Scan": 2
+        },
+        "Parameters": [
+          {
+            "Column": "@Pending",
+            "ParameterDataType": "bigint",
+            "ParameterRuntimeValue": "(2610)"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@ThoiDiem",
+            "ParameterDataType": "datetime2(0)",
+            "ParameterRuntimeValue": "'2026-12-22 20:34:29'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-With-A63_MONTH_ALL-plan-5.sqlplan",
+        "Text": "SELECT MaNV,HoTen,MaCN,TenCN,COUNT_BIG(*) AS SoBuoi,\r\n SUM(CONVERT(BIGINT,CASE WHEN LyDoBatThuong IS NOT NULL THEN 1 ELSE 0 END)) AS SoBatThuong,\r\n SUM(TienHopLe) AS TienTuBuoiHopLe\r\n FROM #PhanLoai GROUP BY MaNV,HoTen,MaCN,TenCN ORDER BY MaNV,MaCN",
+        "Operators": {
+          "Compute Scalar": 2,
+          "Stream Aggregate": 1,
+          "Sort": 1,
+          "Table Scan": 1
+        },
+        "Parameters": [],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-With-A63_MONTH_ALL-plan-6.sqlplan",
+        "Text": "SELECT MaLH,MaNV,MaCN,NgayTap,SoGiaiDoan,SoKhoangMuc,LyDoBatThuong,TienHopLe\r\n FROM #PhanLoai ORDER BY MaNV,NgayTap,MaLH",
+        "Operators": {
+          "Sort": 1,
+          "Table Scan": 1
+        },
+        "Parameters": [],
+        "Warnings": [
+          "<ns0:Warnings xmlns:ns0=\"http://schemas.microsoft.com/sqlserver/2004/07/showplan\"><ns0:SpillToTempDb SpillLevel=\"2\" SpilledThreadCount=\"1\" /><ns0:SortSpillDetails GrantedMemoryKb=\"1024\" UsedMemoryKb=\"1024\" WritesToTempDb=\"662\" ReadsFromTempDb=\"662\" /></ns0:Warnings>"
+        ]
+      }
+    ],
+    "SortSpillImage": "Realistic-With-detail-sort-spill.png"
+  },
+  {
+    "Dataset": "Realistic",
+    "Query": "W_CLOSE_HISTORY",
+    "Variant": "With",
+    "DominantPlanFile": "Realistic-With-W_CLOSE_HISTORY-plan-2.sqlplan",
+    "AllPlanFiles": [
+      "Realistic-With-W_CLOSE_HISTORY-plan-1.sqlplan",
+      "Realistic-With-W_CLOSE_HISTORY-plan-2.sqlplan"
+    ],
+    "Image": "Realistic-With-W_CLOSE_HISTORY-actual.png",
+    "StatementText": "SELECT @Bytes=database_transaction_log_bytes_used FROM sys.dm_tran_database_transactions d\n JOIN sys.dm_tran_current_transaction t ON d.transaction_id=t.transaction_id\n WHERE d.database_id=DB_ID()",
+    "Operators": [
+      {
+        "NodeId": "0",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Inner Join",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "1",
+        "PhysicalOp": "Filter",
+        "LogicalOp": "Filter",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "2",
+        "PhysicalOp": "Table-valued function",
+        "LogicalOp": "Table-valued function",
+        "ActualRows": 9.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[DATABASE_TRANSACTIONS]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "3",
+        "PhysicalOp": "Row Count Spool",
+        "LogicalOp": "Lazy Spool",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "4",
+        "PhysicalOp": "Filter",
+        "LogicalOp": "Filter",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "5",
+        "PhysicalOp": "Table-valued function",
+        "LogicalOp": "Table-valued function",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[DM_TRAN_CURRENT_TRANSACTION]",
+        "HasRuntimeCounters": true
+      }
+    ],
+    "Warnings": [],
+    "Statements": [
+      {
+        "File": "Realistic-With-W_CLOSE_HISTORY-plan-1.sqlplan",
+        "Text": "UPDATE dbo.LICH_SU_CONG_TAC SET NgayKetThuc=@ReferenceDate\n WHERE MaNV=@MaNV AND NgayKetThuc IS NULL AND NgayBatDau<=@ReferenceDate",
+        "Operators": {
+          "Assert": 1,
+          "Clustered Index Update": 1,
+          "Compute Scalar": 2,
+          "Index Seek": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@ReferenceDate",
+            "ParameterDataType": "date",
+            "ParameterCompiledValue": "'2026-12-22'",
+            "ParameterRuntimeValue": "'2026-12-22'"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "(1)"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Realistic-With-W_CLOSE_HISTORY-plan-2.sqlplan",
+        "Text": "SELECT @Bytes=database_transaction_log_bytes_used FROM sys.dm_tran_database_transactions d\n JOIN sys.dm_tran_current_transaction t ON d.transaction_id=t.transaction_id\n WHERE d.database_id=DB_ID()",
+        "Operators": {
+          "Nested Loops": 1,
+          "Filter": 2,
+          "Table-valued function": 2,
+          "Row Count Spool": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@Bytes",
+            "ParameterDataType": "bigint",
+            "ParameterRuntimeValue": "(440)"
+          }
+        ],
+        "Warnings": []
+      }
+    ]
+  },
+  {
+    "Dataset": "Large",
+    "Query": "A63_CURRENT",
+    "Variant": "Without",
+    "DominantPlanFile": "Large-Without-A63_CURRENT-plan-1.sqlplan",
+    "AllPlanFiles": [
+      "Large-Without-A63_CURRENT-plan-1.sqlplan"
+    ],
+    "Image": "Large-Without-A63_CURRENT-actual.png",
+    "StatementText": "SELECT MaLSCT,MaNV,MaCN,NgayBatDau,NgayKetThuc\nFROM dbo.LICH_SU_CONG_TAC\nWHERE MaNV=@MaNV AND NgayBatDau<=@ReferenceDate\n AND(NgayKetThuc IS NULL OR NgayKetThuc>=@ReferenceDate)",
+    "Operators": [
+      {
+        "NodeId": "0",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Inner Join",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "1",
+        "PhysicalOp": "Index Seek",
+        "LogicalOp": "Index Seek",
+        "ActualRows": 3.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[UQ_LICH_SU_CONG_TAC_MaNV_NgayBatDau]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "3",
+        "PhysicalOp": "Clustered Index Seek",
+        "LogicalOp": "Clustered Index Seek",
+        "ActualRows": 1.0,
+        "ActualExecutions": 3.0,
+        "KeyLookup": true,
+        "Targets": "[PK_LICH_SU_CONG_TAC]",
+        "HasRuntimeCounters": true
+      }
+    ],
+    "Warnings": [],
+    "Statements": [
+      {
+        "File": "Large-Without-A63_CURRENT-plan-1.sqlplan",
+        "Text": "SELECT MaLSCT,MaNV,MaCN,NgayBatDau,NgayKetThuc\nFROM dbo.LICH_SU_CONG_TAC\nWHERE MaNV=@MaNV AND NgayBatDau<=@ReferenceDate\n AND(NgayKetThuc IS NULL OR NgayKetThuc>=@ReferenceDate)",
+        "Operators": {
+          "Nested Loops": 1,
+          "Index Seek": 1,
+          "Clustered Index Seek": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@ReferenceDate",
+            "ParameterDataType": "date",
+            "ParameterCompiledValue": "'2026-12-22'",
+            "ParameterRuntimeValue": "'2026-12-22'"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "(1)"
+          }
+        ],
+        "Warnings": []
+      }
+    ]
+  },
+  {
+    "Dataset": "Large",
+    "Query": "A63_AT_DATE",
+    "Variant": "Without",
+    "DominantPlanFile": "Large-Without-A63_AT_DATE-plan-1.sqlplan",
+    "AllPlanFiles": [
+      "Large-Without-A63_AT_DATE-plan-1.sqlplan"
+    ],
+    "Image": "Large-Without-A63_AT_DATE-actual.png",
+    "StatementText": "SELECT d.NgayTap,g.SoGiaiDoan,g.MaCN\nFROM(VALUES(DATEADD(day,9,@MonthStart)),(DATEADD(day,19,@MonthStart)))d(NgayTap)\nOUTER APPLY(SELECT COUNT_BIG(*) AS SoGiaiDoan,MIN(s.MaCN) AS MaCN\n FROM dbo.LICH_SU_CONG_TAC s WHERE s.MaNV=@MaNV AND s.NgayBatDau<=d.NgayTap\n AND(s.NgayKetThuc IS NULL OR s.NgayKetThuc>=d.NgayTap))g\nORDER BY d.NgayTap",
+    "Operators": [
+      {
+        "NodeId": "0",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 2.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "1",
+        "PhysicalOp": "Sort",
+        "LogicalOp": "Sort",
+        "ActualRows": 2.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "2",
+        "PhysicalOp": "Constant Scan",
+        "LogicalOp": "Constant Scan",
+        "ActualRows": 2.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "3",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "4",
+        "PhysicalOp": "Stream Aggregate",
+        "LogicalOp": "Aggregate",
+        "ActualRows": 2.0,
+        "ActualExecutions": 2.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "5",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Inner Join",
+        "ActualRows": 2.0,
+        "ActualExecutions": 2.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "6",
+        "PhysicalOp": "Index Seek",
+        "LogicalOp": "Index Seek",
+        "ActualRows": 5.0,
+        "ActualExecutions": 2.0,
+        "KeyLookup": false,
+        "Targets": "[UQ_LICH_SU_CONG_TAC_MaNV_NgayBatDau]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "8",
+        "PhysicalOp": "Clustered Index Seek",
+        "LogicalOp": "Clustered Index Seek",
+        "ActualRows": 2.0,
+        "ActualExecutions": 5.0,
+        "KeyLookup": true,
+        "Targets": "[PK_LICH_SU_CONG_TAC]",
+        "HasRuntimeCounters": true
+      }
+    ],
+    "Warnings": [],
+    "Statements": [
+      {
+        "File": "Large-Without-A63_AT_DATE-plan-1.sqlplan",
+        "Text": "SELECT d.NgayTap,g.SoGiaiDoan,g.MaCN\nFROM(VALUES(DATEADD(day,9,@MonthStart)),(DATEADD(day,19,@MonthStart)))d(NgayTap)\nOUTER APPLY(SELECT COUNT_BIG(*) AS SoGiaiDoan,MIN(s.MaCN) AS MaCN\n FROM dbo.LICH_SU_CONG_TAC s WHERE s.MaNV=@MaNV AND s.NgayBatDau<=d.NgayTap\n AND(s.NgayKetThuc IS NULL OR s.NgayKetThuc>=d.NgayTap))g\nORDER BY d.NgayTap",
+        "Operators": {
+          "Nested Loops": 2,
+          "Sort": 1,
+          "Constant Scan": 1,
+          "Compute Scalar": 1,
+          "Stream Aggregate": 1,
+          "Index Seek": 1,
+          "Clustered Index Seek": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "(1)"
+          },
+          {
+            "Column": "@MonthStart",
+            "ParameterDataType": "date",
+            "ParameterCompiledValue": "'2026-11-01'",
+            "ParameterRuntimeValue": "'2026-11-01'"
+          }
+        ],
+        "Warnings": []
+      }
+    ]
+  },
+  {
+    "Dataset": "Large",
+    "Query": "A63_MONTH_PT",
+    "Variant": "Without",
+    "DominantPlanFile": "Large-Without-A63_MONTH_PT-plan-2.sqlplan",
+    "AllPlanFiles": [
+      "Large-Without-A63_MONTH_PT-plan-1.sqlplan",
+      "Large-Without-A63_MONTH_PT-plan-2.sqlplan",
+      "Large-Without-A63_MONTH_PT-plan-3.sqlplan",
+      "Large-Without-A63_MONTH_PT-plan-4.sqlplan",
+      "Large-Without-A63_MONTH_PT-plan-5.sqlplan",
+      "Large-Without-A63_MONTH_PT-plan-6.sqlplan"
+    ],
+    "Image": "Large-Without-A63_MONTH_PT-actual.png",
+    "StatementText": "WITH Nguon AS\r\n(\r\n    SELECT l.MaLH, l.MaNV, l.MaCN, l.NgayTap, l.ThoiGianBatDau,\r\n           n.HoTen, n.ChucVu, n.MaNV AS MaNVTimThay,\r\n           cn.TenCN, cn.MaCN AS MaCNTimThay,\r\n           g.SoGiaiDoan, g.MaCNCongTac,\r\n           h.SoKhoangMuc, h.MucHoaHongMoiBuoi\r\n    FROM dbo.LICH_HEN_PT AS l\r\n    LEFT JOIN dbo.NHAN_VIEN AS n ON n.MaNV = l.MaNV\r\n    LEFT JOIN dbo.CHI_NHANH AS cn ON cn.MaCN = l.MaCN\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoGiaiDoan, MIN(s.MaCN) AS MaCNCongTac\r\n        FROM dbo.LICH_SU_CONG_TAC AS s\r\n        WHERE s.MaNV = l.MaNV\r\n          AND s.NgayBatDau <= l.NgayTap\r\n          AND (s.NgayKetThuc IS NULL OR s.NgayKetThuc >= l.NgayTap)\r\n    ) AS g\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoKhoangMuc,\r\n               MIN(hh.MucHoaHongMoiBuoi) AS MucHoaHongMoiBuoi\r\n        FROM dbo.HOA_HONG_CHI_NHANH AS hh\r\n        WHERE g.SoGiaiDoan = 1\r\n          AND hh.MaCN = g.MaCNCongTac\r\n          AND hh.NgayBatDau <= l.NgayTap\r\n          AND (hh.NgayKetThuc IS NULL OR hh.NgayKetThuc >= l.NgayTap)\r\n    ) AS h\r\n    WHERE l.TrangThai = 2\r\n      AND l.NgayTap >= @TuNgay AND l.NgayTap < @DenNgay\r\n      AND (@MaNV IS NULL OR l.MaNV = @MaNV)\r\n      AND (@MaCN IS NULL OR l.MaCN = @MaCN)\r\n), DanhGia AS\r\n(\r\n    SELECT *,\r\n           CASE\r\n             WHEN MaNVTimThay IS NULL THEN N'Thiếu nhân viên'\r\n             WHEN ChucVu <> N'PT' THEN N'Nhân viên không phải PT'\r\n             WHEN MaCNTimThay IS NULL THEN N'Thiếu chi nhánh của lịch'\r\n             WHEN SoGiaiDoan = 0 THEN N'Thiếu giai đoạn công tác'\r\n             WHEN SoGiaiDoan > 1 THEN N'Chồng giai đoạn công tác'\r\n             WHEN MaCNCongTac <> MaCN THEN N'Sai chi nhánh'\r\n             WHEN SoKhoangMuc = 0 THEN N'Thiếu mức hoa hồng'\r\n             WHEN SoKhoangMuc > 1 THEN N'Chồng khoảng mức hoa hồng'\r\n             ELSE NULL\r\n           END AS LyDoBatThuong\r\n    FROM Nguon\r\n), PhanLoai AS\r\n(\r\n    SELECT *,\r\n           CASE WHEN LyDoBatThuong IS NULL\r\n                THEN CONVERT(DECIMAL(38,0), MucHoaHongMoiBuoi)\r\n                ELSE NULL END AS TienHopLe\r\n    FROM DanhGia\r\n)\r\nSELECT * INTO #PhanLoai FROM PhanLoai",
+    "Operators": [
+      {
+        "NodeId": "0",
+        "PhysicalOp": "Table Insert",
+        "LogicalOp": "Insert",
+        "ActualRows": 30.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[#PhanLoai]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "1",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "2",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 30.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "3",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 30.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "4",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 30.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "5",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 30.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "6",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 30.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[PK_A63_MOCK_LICH_HEN_PT]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "7",
+        "PhysicalOp": "Clustered Index Seek",
+        "LogicalOp": "Clustered Index Seek",
+        "ActualRows": 30.0,
+        "ActualExecutions": 30.0,
+        "KeyLookup": false,
+        "Targets": "[PK_NHAN_VIEN]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "8",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 360.0,
+        "ActualExecutions": 30.0,
+        "KeyLookup": false,
+        "Targets": "[PK_CHI_NHANH]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "9",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "10",
+        "PhysicalOp": "Stream Aggregate",
+        "LogicalOp": "Aggregate",
+        "ActualRows": 30.0,
+        "ActualExecutions": 30.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "11",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Inner Join",
+        "ActualRows": 30.0,
+        "ActualExecutions": 30.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "12",
+        "PhysicalOp": "Index Seek",
+        "LogicalOp": "Index Seek",
+        "ActualRows": 75.0,
+        "ActualExecutions": 30.0,
+        "KeyLookup": false,
+        "Targets": "[UQ_LICH_SU_CONG_TAC_MaNV_NgayBatDau]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "14",
+        "PhysicalOp": "Clustered Index Seek",
+        "LogicalOp": "Clustered Index Seek",
+        "ActualRows": 30.0,
+        "ActualExecutions": 75.0,
+        "KeyLookup": true,
+        "Targets": "[PK_LICH_SU_CONG_TAC]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "15",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "16",
+        "PhysicalOp": "Stream Aggregate",
+        "LogicalOp": "Aggregate",
+        "ActualRows": 30.0,
+        "ActualExecutions": 30.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "17",
+        "PhysicalOp": "Filter",
+        "LogicalOp": "Filter",
+        "ActualRows": 30.0,
+        "ActualExecutions": 30.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "18",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 30.0,
+        "ActualExecutions": 30.0,
+        "KeyLookup": false,
+        "Targets": "[PK_HOA_HONG_CHI_NHANH]",
+        "HasRuntimeCounters": true
+      }
+    ],
+    "Warnings": [],
+    "Statements": [
+      {
+        "File": "Large-Without-A63_MONTH_PT-plan-1.sqlplan",
+        "Text": "IF @MaCN IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.CHI_NHANH WHERE MaCN=@MaCN)",
+        "Operators": {
+          "Compute Scalar": 1,
+          "Nested Loops": 1,
+          "Constant Scan": 1,
+          "Clustered Index Seek": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Large-Without-A63_MONTH_PT-plan-2.sqlplan",
+        "Text": "WITH Nguon AS\r\n(\r\n    SELECT l.MaLH, l.MaNV, l.MaCN, l.NgayTap, l.ThoiGianBatDau,\r\n           n.HoTen, n.ChucVu, n.MaNV AS MaNVTimThay,\r\n           cn.TenCN, cn.MaCN AS MaCNTimThay,\r\n           g.SoGiaiDoan, g.MaCNCongTac,\r\n           h.SoKhoangMuc, h.MucHoaHongMoiBuoi\r\n    FROM dbo.LICH_HEN_PT AS l\r\n    LEFT JOIN dbo.NHAN_VIEN AS n ON n.MaNV = l.MaNV\r\n    LEFT JOIN dbo.CHI_NHANH AS cn ON cn.MaCN = l.MaCN\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoGiaiDoan, MIN(s.MaCN) AS MaCNCongTac\r\n        FROM dbo.LICH_SU_CONG_TAC AS s\r\n        WHERE s.MaNV = l.MaNV\r\n          AND s.NgayBatDau <= l.NgayTap\r\n          AND (s.NgayKetThuc IS NULL OR s.NgayKetThuc >= l.NgayTap)\r\n    ) AS g\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoKhoangMuc,\r\n               MIN(hh.MucHoaHongMoiBuoi) AS MucHoaHongMoiBuoi\r\n        FROM dbo.HOA_HONG_CHI_NHANH AS hh\r\n        WHERE g.SoGiaiDoan = 1\r\n          AND hh.MaCN = g.MaCNCongTac\r\n          AND hh.NgayBatDau <= l.NgayTap\r\n          AND (hh.NgayKetThuc IS NULL OR hh.NgayKetThuc >= l.NgayTap)\r\n    ) AS h\r\n    WHERE l.TrangThai = 2\r\n      AND l.NgayTap >= @TuNgay AND l.NgayTap < @DenNgay\r\n      AND (@MaNV IS NULL OR l.MaNV = @MaNV)\r\n      AND (@MaCN IS NULL OR l.MaCN = @MaCN)\r\n), DanhGia AS\r\n(\r\n    SELECT *,\r\n           CASE\r\n             WHEN MaNVTimThay IS NULL THEN N'Thiếu nhân viên'\r\n             WHEN ChucVu <> N'PT' THEN N'Nhân viên không phải PT'\r\n             WHEN MaCNTimThay IS NULL THEN N'Thiếu chi nhánh của lịch'\r\n             WHEN SoGiaiDoan = 0 THEN N'Thiếu giai đoạn công tác'\r\n             WHEN SoGiaiDoan > 1 THEN N'Chồng giai đoạn công tác'\r\n             WHEN MaCNCongTac <> MaCN THEN N'Sai chi nhánh'\r\n             WHEN SoKhoangMuc = 0 THEN N'Thiếu mức hoa hồng'\r\n             WHEN SoKhoangMuc > 1 THEN N'Chồng khoảng mức hoa hồng'\r\n             ELSE NULL\r\n           END AS LyDoBatThuong\r\n    FROM Nguon\r\n), PhanLoai AS\r\n(\r\n    SELECT *,\r\n           CASE WHEN LyDoBatThuong IS NULL\r\n                THEN CONVERT(DECIMAL(38,0), MucHoaHongMoiBuoi)\r\n                ELSE NULL END AS TienHopLe\r\n    FROM DanhGia\r\n)\r\nSELECT * INTO #PhanLoai FROM PhanLoai",
+        "Operators": {
+          "Table Insert": 1,
+          "Compute Scalar": 3,
+          "Nested Loops": 5,
+          "Clustered Index Scan": 3,
+          "Clustered Index Seek": 2,
+          "Stream Aggregate": 2,
+          "Index Seek": 1,
+          "Filter": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "(1)"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@TuNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-11-01'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Large-Without-A63_MONTH_PT-plan-3.sqlplan",
+        "Text": "SELECT @Pending=COUNT_BIG(*) FROM dbo.LICH_HEN_PT\r\n WHERE TrangThai=0 AND NgayTap>=@TuNgay AND NgayTap<@DenNgay\r\n AND (@MaNV IS NULL OR MaNV=@MaNV) AND (@MaCN IS NULL OR MaCN=@MaCN)\r\n AND (NgayTap<CONVERT(DATE,@ThoiDiem) OR (NgayTap=CONVERT(DATE,@ThoiDiem)\r\n AND ThoiGianBatDau<=CONVERT(TIME(0),@ThoiDiem)))",
+        "Operators": {
+          "Stream Aggregate": 1,
+          "Clustered Index Scan": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@Pending",
+            "ParameterDataType": "bigint",
+            "ParameterRuntimeValue": "(0)"
+          },
+          {
+            "Column": "@ThoiDiem",
+            "ParameterDataType": "datetime2(0)",
+            "ParameterRuntimeValue": "'2026-12-22 20:35:33'"
+          },
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "(1)"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@TuNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-11-01'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Large-Without-A63_MONTH_PT-plan-4.sqlplan",
+        "Text": "SELECT @ThoiDiem AS ThoiDiemBaoCao, COUNT_BIG(*) AS SoBuoi,\r\n SUM(CONVERT(BIGINT,CASE WHEN LyDoBatThuong IS NOT NULL THEN 1 ELSE 0 END)) AS SoBatThuong,\r\n CONVERT(BIT,CASE WHEN EXISTS(SELECT 1 FROM #PhanLoai WHERE LyDoBatThuong IS NOT NULL) THEN 1 ELSE 0 END) AS ChuaDayDu,\r\n CONVERT(BIT,CASE WHEN CONVERT(DATE,@ThoiDiem)<@DenNgay OR @Pending>0 THEN 1 ELSE 0 END) AS TamTinh,\r\n @Pending AS SoLichCho, SUM(TienHopLe) AS TienTuBuoiHopLe\r\n FROM #PhanLoai",
+        "Operators": {
+          "Compute Scalar": 3,
+          "Nested Loops": 1,
+          "Stream Aggregate": 1,
+          "Table Scan": 2
+        },
+        "Parameters": [
+          {
+            "Column": "@Pending",
+            "ParameterDataType": "bigint",
+            "ParameterRuntimeValue": "(0)"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@ThoiDiem",
+            "ParameterDataType": "datetime2(0)",
+            "ParameterRuntimeValue": "'2026-12-22 20:35:33'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Large-Without-A63_MONTH_PT-plan-5.sqlplan",
+        "Text": "SELECT MaNV,HoTen,MaCN,TenCN,COUNT_BIG(*) AS SoBuoi,\r\n SUM(CONVERT(BIGINT,CASE WHEN LyDoBatThuong IS NOT NULL THEN 1 ELSE 0 END)) AS SoBatThuong,\r\n SUM(TienHopLe) AS TienTuBuoiHopLe\r\n FROM #PhanLoai GROUP BY MaNV,HoTen,MaCN,TenCN ORDER BY MaNV,MaCN",
+        "Operators": {
+          "Compute Scalar": 2,
+          "Stream Aggregate": 1,
+          "Sort": 1,
+          "Table Scan": 1
+        },
+        "Parameters": [],
+        "Warnings": []
+      },
+      {
+        "File": "Large-Without-A63_MONTH_PT-plan-6.sqlplan",
+        "Text": "SELECT MaLH,MaNV,MaCN,NgayTap,SoGiaiDoan,SoKhoangMuc,LyDoBatThuong,TienHopLe\r\n FROM #PhanLoai ORDER BY MaNV,NgayTap,MaLH",
+        "Operators": {
+          "Sort": 1,
+          "Table Scan": 1
+        },
+        "Parameters": [],
+        "Warnings": []
+      }
+    ]
+  },
+  {
+    "Dataset": "Large",
+    "Query": "A63_MONTH_ALL",
+    "Variant": "Without",
+    "DominantPlanFile": "Large-Without-A63_MONTH_ALL-plan-2.sqlplan",
+    "AllPlanFiles": [
+      "Large-Without-A63_MONTH_ALL-plan-1.sqlplan",
+      "Large-Without-A63_MONTH_ALL-plan-2.sqlplan",
+      "Large-Without-A63_MONTH_ALL-plan-3.sqlplan",
+      "Large-Without-A63_MONTH_ALL-plan-4.sqlplan",
+      "Large-Without-A63_MONTH_ALL-plan-5.sqlplan",
+      "Large-Without-A63_MONTH_ALL-plan-6.sqlplan"
+    ],
+    "Image": "Large-Without-A63_MONTH_ALL-actual.png",
+    "StatementText": "WITH Nguon AS\r\n(\r\n    SELECT l.MaLH, l.MaNV, l.MaCN, l.NgayTap, l.ThoiGianBatDau,\r\n           n.HoTen, n.ChucVu, n.MaNV AS MaNVTimThay,\r\n           cn.TenCN, cn.MaCN AS MaCNTimThay,\r\n           g.SoGiaiDoan, g.MaCNCongTac,\r\n           h.SoKhoangMuc, h.MucHoaHongMoiBuoi\r\n    FROM dbo.LICH_HEN_PT AS l\r\n    LEFT JOIN dbo.NHAN_VIEN AS n ON n.MaNV = l.MaNV\r\n    LEFT JOIN dbo.CHI_NHANH AS cn ON cn.MaCN = l.MaCN\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoGiaiDoan, MIN(s.MaCN) AS MaCNCongTac\r\n        FROM dbo.LICH_SU_CONG_TAC AS s\r\n        WHERE s.MaNV = l.MaNV\r\n          AND s.NgayBatDau <= l.NgayTap\r\n          AND (s.NgayKetThuc IS NULL OR s.NgayKetThuc >= l.NgayTap)\r\n    ) AS g\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoKhoangMuc,\r\n               MIN(hh.MucHoaHongMoiBuoi) AS MucHoaHongMoiBuoi\r\n        FROM dbo.HOA_HONG_CHI_NHANH AS hh\r\n        WHERE g.SoGiaiDoan = 1\r\n          AND hh.MaCN = g.MaCNCongTac\r\n          AND hh.NgayBatDau <= l.NgayTap\r\n          AND (hh.NgayKetThuc IS NULL OR hh.NgayKetThuc >= l.NgayTap)\r\n    ) AS h\r\n    WHERE l.TrangThai = 2\r\n      AND l.NgayTap >= @TuNgay AND l.NgayTap < @DenNgay\r\n      AND (@MaNV IS NULL OR l.MaNV = @MaNV)\r\n      AND (@MaCN IS NULL OR l.MaCN = @MaCN)\r\n), DanhGia AS\r\n(\r\n    SELECT *,\r\n           CASE\r\n             WHEN MaNVTimThay IS NULL THEN N'Thiếu nhân viên'\r\n             WHEN ChucVu <> N'PT' THEN N'Nhân viên không phải PT'\r\n             WHEN MaCNTimThay IS NULL THEN N'Thiếu chi nhánh của lịch'\r\n             WHEN SoGiaiDoan = 0 THEN N'Thiếu giai đoạn công tác'\r\n             WHEN SoGiaiDoan > 1 THEN N'Chồng giai đoạn công tác'\r\n             WHEN MaCNCongTac <> MaCN THEN N'Sai chi nhánh'\r\n             WHEN SoKhoangMuc = 0 THEN N'Thiếu mức hoa hồng'\r\n             WHEN SoKhoangMuc > 1 THEN N'Chồng khoảng mức hoa hồng'\r\n             ELSE NULL\r\n           END AS LyDoBatThuong\r\n    FROM Nguon\r\n), PhanLoai AS\r\n(\r\n    SELECT *,\r\n           CASE WHEN LyDoBatThuong IS NULL\r\n                THEN CONVERT(DECIMAL(38,0), MucHoaHongMoiBuoi)\r\n                ELSE NULL END AS TienHopLe\r\n    FROM DanhGia\r\n)\r\nSELECT * INTO #PhanLoai FROM PhanLoai",
+    "Operators": [
+      {
+        "NodeId": "0",
+        "PhysicalOp": "Table Insert",
+        "LogicalOp": "Insert",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[#PhanLoai]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "1",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "2",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "3",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "4",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "5",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "6",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[PK_A63_MOCK_LICH_HEN_PT]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "7",
+        "PhysicalOp": "Clustered Index Seek",
+        "LogicalOp": "Clustered Index Seek",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "[PK_NHAN_VIEN]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "8",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 939600.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "[PK_CHI_NHANH]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "9",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "10",
+        "PhysicalOp": "Stream Aggregate",
+        "LogicalOp": "Aggregate",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "11",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Inner Join",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "12",
+        "PhysicalOp": "Index Seek",
+        "LogicalOp": "Index Seek",
+        "ActualRows": 110105.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "[UQ_LICH_SU_CONG_TAC_MaNV_NgayBatDau]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "14",
+        "PhysicalOp": "Clustered Index Seek",
+        "LogicalOp": "Clustered Index Seek",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 110105.0,
+        "KeyLookup": true,
+        "Targets": "[PK_LICH_SU_CONG_TAC]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "15",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "16",
+        "PhysicalOp": "Stream Aggregate",
+        "LogicalOp": "Aggregate",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "17",
+        "PhysicalOp": "Filter",
+        "LogicalOp": "Filter",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "18",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "[PK_HOA_HONG_CHI_NHANH]",
+        "HasRuntimeCounters": true
+      }
+    ],
+    "Warnings": [],
+    "Statements": [
+      {
+        "File": "Large-Without-A63_MONTH_ALL-plan-1.sqlplan",
+        "Text": "IF @MaCN IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.CHI_NHANH WHERE MaCN=@MaCN)",
+        "Operators": {
+          "Compute Scalar": 1,
+          "Nested Loops": 1,
+          "Constant Scan": 1,
+          "Clustered Index Seek": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Large-Without-A63_MONTH_ALL-plan-2.sqlplan",
+        "Text": "WITH Nguon AS\r\n(\r\n    SELECT l.MaLH, l.MaNV, l.MaCN, l.NgayTap, l.ThoiGianBatDau,\r\n           n.HoTen, n.ChucVu, n.MaNV AS MaNVTimThay,\r\n           cn.TenCN, cn.MaCN AS MaCNTimThay,\r\n           g.SoGiaiDoan, g.MaCNCongTac,\r\n           h.SoKhoangMuc, h.MucHoaHongMoiBuoi\r\n    FROM dbo.LICH_HEN_PT AS l\r\n    LEFT JOIN dbo.NHAN_VIEN AS n ON n.MaNV = l.MaNV\r\n    LEFT JOIN dbo.CHI_NHANH AS cn ON cn.MaCN = l.MaCN\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoGiaiDoan, MIN(s.MaCN) AS MaCNCongTac\r\n        FROM dbo.LICH_SU_CONG_TAC AS s\r\n        WHERE s.MaNV = l.MaNV\r\n          AND s.NgayBatDau <= l.NgayTap\r\n          AND (s.NgayKetThuc IS NULL OR s.NgayKetThuc >= l.NgayTap)\r\n    ) AS g\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoKhoangMuc,\r\n               MIN(hh.MucHoaHongMoiBuoi) AS MucHoaHongMoiBuoi\r\n        FROM dbo.HOA_HONG_CHI_NHANH AS hh\r\n        WHERE g.SoGiaiDoan = 1\r\n          AND hh.MaCN = g.MaCNCongTac\r\n          AND hh.NgayBatDau <= l.NgayTap\r\n          AND (hh.NgayKetThuc IS NULL OR hh.NgayKetThuc >= l.NgayTap)\r\n    ) AS h\r\n    WHERE l.TrangThai = 2\r\n      AND l.NgayTap >= @TuNgay AND l.NgayTap < @DenNgay\r\n      AND (@MaNV IS NULL OR l.MaNV = @MaNV)\r\n      AND (@MaCN IS NULL OR l.MaCN = @MaCN)\r\n), DanhGia AS\r\n(\r\n    SELECT *,\r\n           CASE\r\n             WHEN MaNVTimThay IS NULL THEN N'Thiếu nhân viên'\r\n             WHEN ChucVu <> N'PT' THEN N'Nhân viên không phải PT'\r\n             WHEN MaCNTimThay IS NULL THEN N'Thiếu chi nhánh của lịch'\r\n             WHEN SoGiaiDoan = 0 THEN N'Thiếu giai đoạn công tác'\r\n             WHEN SoGiaiDoan > 1 THEN N'Chồng giai đoạn công tác'\r\n             WHEN MaCNCongTac <> MaCN THEN N'Sai chi nhánh'\r\n             WHEN SoKhoangMuc = 0 THEN N'Thiếu mức hoa hồng'\r\n             WHEN SoKhoangMuc > 1 THEN N'Chồng khoảng mức hoa hồng'\r\n             ELSE NULL\r\n           END AS LyDoBatThuong\r\n    FROM Nguon\r\n), PhanLoai AS\r\n(\r\n    SELECT *,\r\n           CASE WHEN LyDoBatThuong IS NULL\r\n                THEN CONVERT(DECIMAL(38,0), MucHoaHongMoiBuoi)\r\n                ELSE NULL END AS TienHopLe\r\n    FROM DanhGia\r\n)\r\nSELECT * INTO #PhanLoai FROM PhanLoai",
+        "Operators": {
+          "Table Insert": 1,
+          "Compute Scalar": 3,
+          "Nested Loops": 5,
+          "Clustered Index Scan": 3,
+          "Clustered Index Seek": 2,
+          "Stream Aggregate": 2,
+          "Index Seek": 1,
+          "Filter": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@TuNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-11-01'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Large-Without-A63_MONTH_ALL-plan-3.sqlplan",
+        "Text": "SELECT @Pending=COUNT_BIG(*) FROM dbo.LICH_HEN_PT\r\n WHERE TrangThai=0 AND NgayTap>=@TuNgay AND NgayTap<@DenNgay\r\n AND (@MaNV IS NULL OR MaNV=@MaNV) AND (@MaCN IS NULL OR MaCN=@MaCN)\r\n AND (NgayTap<CONVERT(DATE,@ThoiDiem) OR (NgayTap=CONVERT(DATE,@ThoiDiem)\r\n AND ThoiGianBatDau<=CONVERT(TIME(0),@ThoiDiem)))",
+        "Operators": {
+          "Stream Aggregate": 1,
+          "Clustered Index Scan": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@Pending",
+            "ParameterDataType": "bigint",
+            "ParameterRuntimeValue": "(2610)"
+          },
+          {
+            "Column": "@ThoiDiem",
+            "ParameterDataType": "datetime2(0)",
+            "ParameterRuntimeValue": "'2026-12-22 20:36:00'"
+          },
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@TuNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-11-01'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Large-Without-A63_MONTH_ALL-plan-4.sqlplan",
+        "Text": "SELECT @ThoiDiem AS ThoiDiemBaoCao, COUNT_BIG(*) AS SoBuoi,\r\n SUM(CONVERT(BIGINT,CASE WHEN LyDoBatThuong IS NOT NULL THEN 1 ELSE 0 END)) AS SoBatThuong,\r\n CONVERT(BIT,CASE WHEN EXISTS(SELECT 1 FROM #PhanLoai WHERE LyDoBatThuong IS NOT NULL) THEN 1 ELSE 0 END) AS ChuaDayDu,\r\n CONVERT(BIT,CASE WHEN CONVERT(DATE,@ThoiDiem)<@DenNgay OR @Pending>0 THEN 1 ELSE 0 END) AS TamTinh,\r\n @Pending AS SoLichCho, SUM(TienHopLe) AS TienTuBuoiHopLe\r\n FROM #PhanLoai",
+        "Operators": {
+          "Compute Scalar": 3,
+          "Nested Loops": 1,
+          "Stream Aggregate": 1,
+          "Table Scan": 2
+        },
+        "Parameters": [
+          {
+            "Column": "@Pending",
+            "ParameterDataType": "bigint",
+            "ParameterRuntimeValue": "(2610)"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@ThoiDiem",
+            "ParameterDataType": "datetime2(0)",
+            "ParameterRuntimeValue": "'2026-12-22 20:36:00'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Large-Without-A63_MONTH_ALL-plan-5.sqlplan",
+        "Text": "SELECT MaNV,HoTen,MaCN,TenCN,COUNT_BIG(*) AS SoBuoi,\r\n SUM(CONVERT(BIGINT,CASE WHEN LyDoBatThuong IS NOT NULL THEN 1 ELSE 0 END)) AS SoBatThuong,\r\n SUM(TienHopLe) AS TienTuBuoiHopLe\r\n FROM #PhanLoai GROUP BY MaNV,HoTen,MaCN,TenCN ORDER BY MaNV,MaCN",
+        "Operators": {
+          "Compute Scalar": 2,
+          "Stream Aggregate": 1,
+          "Sort": 1,
+          "Table Scan": 1
+        },
+        "Parameters": [],
+        "Warnings": []
+      },
+      {
+        "File": "Large-Without-A63_MONTH_ALL-plan-6.sqlplan",
+        "Text": "SELECT MaLH,MaNV,MaCN,NgayTap,SoGiaiDoan,SoKhoangMuc,LyDoBatThuong,TienHopLe\r\n FROM #PhanLoai ORDER BY MaNV,NgayTap,MaLH",
+        "Operators": {
+          "Sort": 1,
+          "Table Scan": 1
+        },
+        "Parameters": [],
+        "Warnings": [
+          "<ns0:Warnings xmlns:ns0=\"http://schemas.microsoft.com/sqlserver/2004/07/showplan\"><ns0:SpillToTempDb SpillLevel=\"2\" SpilledThreadCount=\"1\" /><ns0:SortSpillDetails GrantedMemoryKb=\"1024\" UsedMemoryKb=\"1024\" WritesToTempDb=\"654\" ReadsFromTempDb=\"654\" /></ns0:Warnings>"
+        ]
+      }
+    ],
+    "SortSpillImage": "Large-Without-detail-sort-spill.png"
+  },
+  {
+    "Dataset": "Large",
+    "Query": "W_CLOSE_HISTORY",
+    "Variant": "Without",
+    "DominantPlanFile": "Large-Without-W_CLOSE_HISTORY-plan-1.sqlplan",
+    "AllPlanFiles": [
+      "Large-Without-W_CLOSE_HISTORY-plan-1.sqlplan",
+      "Large-Without-W_CLOSE_HISTORY-plan-2.sqlplan"
+    ],
+    "Image": "Large-Without-W_CLOSE_HISTORY-actual.png",
+    "StatementText": "UPDATE dbo.LICH_SU_CONG_TAC SET NgayKetThuc=@ReferenceDate\n WHERE MaNV=@MaNV AND NgayKetThuc IS NULL AND NgayBatDau<=@ReferenceDate",
+    "Operators": [
+      {
+        "NodeId": "1",
+        "PhysicalOp": "Assert",
+        "LogicalOp": "Assert",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "2",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "3",
+        "PhysicalOp": "Clustered Index Update",
+        "LogicalOp": "Update",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[PK_LICH_SU_CONG_TAC]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "4",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Inner Join",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "5",
+        "PhysicalOp": "Index Seek",
+        "LogicalOp": "Index Seek",
+        "ActualRows": 3.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[UQ_LICH_SU_CONG_TAC_MaNV_NgayBatDau]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "7",
+        "PhysicalOp": "Clustered Index Seek",
+        "LogicalOp": "Clustered Index Seek",
+        "ActualRows": 1.0,
+        "ActualExecutions": 3.0,
+        "KeyLookup": true,
+        "Targets": "[PK_LICH_SU_CONG_TAC]",
+        "HasRuntimeCounters": true
+      }
+    ],
+    "Warnings": [],
+    "Statements": [
+      {
+        "File": "Large-Without-W_CLOSE_HISTORY-plan-1.sqlplan",
+        "Text": "UPDATE dbo.LICH_SU_CONG_TAC SET NgayKetThuc=@ReferenceDate\n WHERE MaNV=@MaNV AND NgayKetThuc IS NULL AND NgayBatDau<=@ReferenceDate",
+        "Operators": {
+          "Assert": 1,
+          "Compute Scalar": 1,
+          "Clustered Index Update": 1,
+          "Nested Loops": 1,
+          "Index Seek": 1,
+          "Clustered Index Seek": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@ReferenceDate",
+            "ParameterDataType": "date",
+            "ParameterCompiledValue": "'2026-12-22'",
+            "ParameterRuntimeValue": "'2026-12-22'"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "(1)"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Large-Without-W_CLOSE_HISTORY-plan-2.sqlplan",
+        "Text": "SELECT @Bytes=database_transaction_log_bytes_used FROM sys.dm_tran_database_transactions d\n JOIN sys.dm_tran_current_transaction t ON d.transaction_id=t.transaction_id\n WHERE d.database_id=DB_ID()",
+        "Operators": {
+          "Nested Loops": 1,
+          "Filter": 2,
+          "Table-valued function": 2,
+          "Row Count Spool": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@Bytes",
+            "ParameterDataType": "bigint",
+            "ParameterRuntimeValue": "(272)"
+          }
+        ],
+        "Warnings": []
+      }
+    ]
+  },
+  {
+    "Dataset": "Large",
+    "Query": "A63_CURRENT",
+    "Variant": "With",
+    "DominantPlanFile": "Large-With-A63_CURRENT-plan-1.sqlplan",
+    "AllPlanFiles": [
+      "Large-With-A63_CURRENT-plan-1.sqlplan"
+    ],
+    "Image": "Large-With-A63_CURRENT-actual.png",
+    "StatementText": "SELECT MaLSCT,MaNV,MaCN,NgayBatDau,NgayKetThuc\nFROM dbo.LICH_SU_CONG_TAC\nWHERE MaNV=@MaNV AND NgayBatDau<=@ReferenceDate\n AND(NgayKetThuc IS NULL OR NgayKetThuc>=@ReferenceDate)",
+    "Operators": [
+      {
+        "NodeId": "0",
+        "PhysicalOp": "Index Seek",
+        "LogicalOp": "Index Seek",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[IX_A63_LSCT_Coverage]",
+        "HasRuntimeCounters": true
+      }
+    ],
+    "Warnings": [],
+    "Statements": [
+      {
+        "File": "Large-With-A63_CURRENT-plan-1.sqlplan",
+        "Text": "SELECT MaLSCT,MaNV,MaCN,NgayBatDau,NgayKetThuc\nFROM dbo.LICH_SU_CONG_TAC\nWHERE MaNV=@MaNV AND NgayBatDau<=@ReferenceDate\n AND(NgayKetThuc IS NULL OR NgayKetThuc>=@ReferenceDate)",
+        "Operators": {
+          "Index Seek": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@ReferenceDate",
+            "ParameterDataType": "date",
+            "ParameterCompiledValue": "'2026-12-22'",
+            "ParameterRuntimeValue": "'2026-12-22'"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "(1)"
+          }
+        ],
+        "Warnings": []
+      }
+    ]
+  },
+  {
+    "Dataset": "Large",
+    "Query": "A63_AT_DATE",
+    "Variant": "With",
+    "DominantPlanFile": "Large-With-A63_AT_DATE-plan-1.sqlplan",
+    "AllPlanFiles": [
+      "Large-With-A63_AT_DATE-plan-1.sqlplan"
+    ],
+    "Image": "Large-With-A63_AT_DATE-actual.png",
+    "StatementText": "SELECT d.NgayTap,g.SoGiaiDoan,g.MaCN\nFROM(VALUES(DATEADD(day,9,@MonthStart)),(DATEADD(day,19,@MonthStart)))d(NgayTap)\nOUTER APPLY(SELECT COUNT_BIG(*) AS SoGiaiDoan,MIN(s.MaCN) AS MaCN\n FROM dbo.LICH_SU_CONG_TAC s WHERE s.MaNV=@MaNV AND s.NgayBatDau<=d.NgayTap\n AND(s.NgayKetThuc IS NULL OR s.NgayKetThuc>=d.NgayTap))g\nORDER BY d.NgayTap",
+    "Operators": [
+      {
+        "NodeId": "0",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 2.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "1",
+        "PhysicalOp": "Sort",
+        "LogicalOp": "Sort",
+        "ActualRows": 2.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "2",
+        "PhysicalOp": "Constant Scan",
+        "LogicalOp": "Constant Scan",
+        "ActualRows": 2.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "3",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "4",
+        "PhysicalOp": "Stream Aggregate",
+        "LogicalOp": "Aggregate",
+        "ActualRows": 2.0,
+        "ActualExecutions": 2.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "5",
+        "PhysicalOp": "Index Seek",
+        "LogicalOp": "Index Seek",
+        "ActualRows": 2.0,
+        "ActualExecutions": 2.0,
+        "KeyLookup": false,
+        "Targets": "[IX_A63_LSCT_Coverage]",
+        "HasRuntimeCounters": true
+      }
+    ],
+    "Warnings": [],
+    "Statements": [
+      {
+        "File": "Large-With-A63_AT_DATE-plan-1.sqlplan",
+        "Text": "SELECT d.NgayTap,g.SoGiaiDoan,g.MaCN\nFROM(VALUES(DATEADD(day,9,@MonthStart)),(DATEADD(day,19,@MonthStart)))d(NgayTap)\nOUTER APPLY(SELECT COUNT_BIG(*) AS SoGiaiDoan,MIN(s.MaCN) AS MaCN\n FROM dbo.LICH_SU_CONG_TAC s WHERE s.MaNV=@MaNV AND s.NgayBatDau<=d.NgayTap\n AND(s.NgayKetThuc IS NULL OR s.NgayKetThuc>=d.NgayTap))g\nORDER BY d.NgayTap",
+        "Operators": {
+          "Nested Loops": 1,
+          "Sort": 1,
+          "Constant Scan": 1,
+          "Compute Scalar": 1,
+          "Stream Aggregate": 1,
+          "Index Seek": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "(1)"
+          },
+          {
+            "Column": "@MonthStart",
+            "ParameterDataType": "date",
+            "ParameterCompiledValue": "'2026-11-01'",
+            "ParameterRuntimeValue": "'2026-11-01'"
+          }
+        ],
+        "Warnings": []
+      }
+    ]
+  },
+  {
+    "Dataset": "Large",
+    "Query": "A63_MONTH_PT",
+    "Variant": "With",
+    "DominantPlanFile": "Large-With-A63_MONTH_PT-plan-2.sqlplan",
+    "AllPlanFiles": [
+      "Large-With-A63_MONTH_PT-plan-1.sqlplan",
+      "Large-With-A63_MONTH_PT-plan-2.sqlplan",
+      "Large-With-A63_MONTH_PT-plan-3.sqlplan",
+      "Large-With-A63_MONTH_PT-plan-4.sqlplan",
+      "Large-With-A63_MONTH_PT-plan-5.sqlplan",
+      "Large-With-A63_MONTH_PT-plan-6.sqlplan"
+    ],
+    "Image": "Large-With-A63_MONTH_PT-actual.png",
+    "StatementText": "WITH Nguon AS\r\n(\r\n    SELECT l.MaLH, l.MaNV, l.MaCN, l.NgayTap, l.ThoiGianBatDau,\r\n           n.HoTen, n.ChucVu, n.MaNV AS MaNVTimThay,\r\n           cn.TenCN, cn.MaCN AS MaCNTimThay,\r\n           g.SoGiaiDoan, g.MaCNCongTac,\r\n           h.SoKhoangMuc, h.MucHoaHongMoiBuoi\r\n    FROM dbo.LICH_HEN_PT AS l\r\n    LEFT JOIN dbo.NHAN_VIEN AS n ON n.MaNV = l.MaNV\r\n    LEFT JOIN dbo.CHI_NHANH AS cn ON cn.MaCN = l.MaCN\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoGiaiDoan, MIN(s.MaCN) AS MaCNCongTac\r\n        FROM dbo.LICH_SU_CONG_TAC AS s\r\n        WHERE s.MaNV = l.MaNV\r\n          AND s.NgayBatDau <= l.NgayTap\r\n          AND (s.NgayKetThuc IS NULL OR s.NgayKetThuc >= l.NgayTap)\r\n    ) AS g\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoKhoangMuc,\r\n               MIN(hh.MucHoaHongMoiBuoi) AS MucHoaHongMoiBuoi\r\n        FROM dbo.HOA_HONG_CHI_NHANH AS hh\r\n        WHERE g.SoGiaiDoan = 1\r\n          AND hh.MaCN = g.MaCNCongTac\r\n          AND hh.NgayBatDau <= l.NgayTap\r\n          AND (hh.NgayKetThuc IS NULL OR hh.NgayKetThuc >= l.NgayTap)\r\n    ) AS h\r\n    WHERE l.TrangThai = 2\r\n      AND l.NgayTap >= @TuNgay AND l.NgayTap < @DenNgay\r\n      AND (@MaNV IS NULL OR l.MaNV = @MaNV)\r\n      AND (@MaCN IS NULL OR l.MaCN = @MaCN)\r\n), DanhGia AS\r\n(\r\n    SELECT *,\r\n           CASE\r\n             WHEN MaNVTimThay IS NULL THEN N'Thiếu nhân viên'\r\n             WHEN ChucVu <> N'PT' THEN N'Nhân viên không phải PT'\r\n             WHEN MaCNTimThay IS NULL THEN N'Thiếu chi nhánh của lịch'\r\n             WHEN SoGiaiDoan = 0 THEN N'Thiếu giai đoạn công tác'\r\n             WHEN SoGiaiDoan > 1 THEN N'Chồng giai đoạn công tác'\r\n             WHEN MaCNCongTac <> MaCN THEN N'Sai chi nhánh'\r\n             WHEN SoKhoangMuc = 0 THEN N'Thiếu mức hoa hồng'\r\n             WHEN SoKhoangMuc > 1 THEN N'Chồng khoảng mức hoa hồng'\r\n             ELSE NULL\r\n           END AS LyDoBatThuong\r\n    FROM Nguon\r\n), PhanLoai AS\r\n(\r\n    SELECT *,\r\n           CASE WHEN LyDoBatThuong IS NULL\r\n                THEN CONVERT(DECIMAL(38,0), MucHoaHongMoiBuoi)\r\n                ELSE NULL END AS TienHopLe\r\n    FROM DanhGia\r\n)\r\nSELECT * INTO #PhanLoai FROM PhanLoai",
+    "Operators": [
+      {
+        "NodeId": "0",
+        "PhysicalOp": "Table Insert",
+        "LogicalOp": "Insert",
+        "ActualRows": 30.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[#PhanLoai]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "1",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "2",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 30.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "3",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 30.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "4",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 30.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "5",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 30.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "6",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 30.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[PK_A63_MOCK_LICH_HEN_PT]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "7",
+        "PhysicalOp": "Clustered Index Seek",
+        "LogicalOp": "Clustered Index Seek",
+        "ActualRows": 30.0,
+        "ActualExecutions": 30.0,
+        "KeyLookup": false,
+        "Targets": "[PK_NHAN_VIEN]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "8",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 360.0,
+        "ActualExecutions": 30.0,
+        "KeyLookup": false,
+        "Targets": "[PK_CHI_NHANH]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "9",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "10",
+        "PhysicalOp": "Stream Aggregate",
+        "LogicalOp": "Aggregate",
+        "ActualRows": 30.0,
+        "ActualExecutions": 30.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "11",
+        "PhysicalOp": "Index Seek",
+        "LogicalOp": "Index Seek",
+        "ActualRows": 30.0,
+        "ActualExecutions": 30.0,
+        "KeyLookup": false,
+        "Targets": "[IX_A63_LSCT_Coverage]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "12",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "13",
+        "PhysicalOp": "Stream Aggregate",
+        "LogicalOp": "Aggregate",
+        "ActualRows": 30.0,
+        "ActualExecutions": 30.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "14",
+        "PhysicalOp": "Filter",
+        "LogicalOp": "Filter",
+        "ActualRows": 30.0,
+        "ActualExecutions": 30.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "15",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 30.0,
+        "ActualExecutions": 30.0,
+        "KeyLookup": false,
+        "Targets": "[PK_HOA_HONG_CHI_NHANH]",
+        "HasRuntimeCounters": true
+      }
+    ],
+    "Warnings": [],
+    "Statements": [
+      {
+        "File": "Large-With-A63_MONTH_PT-plan-1.sqlplan",
+        "Text": "IF @MaCN IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.CHI_NHANH WHERE MaCN=@MaCN)",
+        "Operators": {
+          "Compute Scalar": 1,
+          "Nested Loops": 1,
+          "Constant Scan": 1,
+          "Clustered Index Seek": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Large-With-A63_MONTH_PT-plan-2.sqlplan",
+        "Text": "WITH Nguon AS\r\n(\r\n    SELECT l.MaLH, l.MaNV, l.MaCN, l.NgayTap, l.ThoiGianBatDau,\r\n           n.HoTen, n.ChucVu, n.MaNV AS MaNVTimThay,\r\n           cn.TenCN, cn.MaCN AS MaCNTimThay,\r\n           g.SoGiaiDoan, g.MaCNCongTac,\r\n           h.SoKhoangMuc, h.MucHoaHongMoiBuoi\r\n    FROM dbo.LICH_HEN_PT AS l\r\n    LEFT JOIN dbo.NHAN_VIEN AS n ON n.MaNV = l.MaNV\r\n    LEFT JOIN dbo.CHI_NHANH AS cn ON cn.MaCN = l.MaCN\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoGiaiDoan, MIN(s.MaCN) AS MaCNCongTac\r\n        FROM dbo.LICH_SU_CONG_TAC AS s\r\n        WHERE s.MaNV = l.MaNV\r\n          AND s.NgayBatDau <= l.NgayTap\r\n          AND (s.NgayKetThuc IS NULL OR s.NgayKetThuc >= l.NgayTap)\r\n    ) AS g\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoKhoangMuc,\r\n               MIN(hh.MucHoaHongMoiBuoi) AS MucHoaHongMoiBuoi\r\n        FROM dbo.HOA_HONG_CHI_NHANH AS hh\r\n        WHERE g.SoGiaiDoan = 1\r\n          AND hh.MaCN = g.MaCNCongTac\r\n          AND hh.NgayBatDau <= l.NgayTap\r\n          AND (hh.NgayKetThuc IS NULL OR hh.NgayKetThuc >= l.NgayTap)\r\n    ) AS h\r\n    WHERE l.TrangThai = 2\r\n      AND l.NgayTap >= @TuNgay AND l.NgayTap < @DenNgay\r\n      AND (@MaNV IS NULL OR l.MaNV = @MaNV)\r\n      AND (@MaCN IS NULL OR l.MaCN = @MaCN)\r\n), DanhGia AS\r\n(\r\n    SELECT *,\r\n           CASE\r\n             WHEN MaNVTimThay IS NULL THEN N'Thiếu nhân viên'\r\n             WHEN ChucVu <> N'PT' THEN N'Nhân viên không phải PT'\r\n             WHEN MaCNTimThay IS NULL THEN N'Thiếu chi nhánh của lịch'\r\n             WHEN SoGiaiDoan = 0 THEN N'Thiếu giai đoạn công tác'\r\n             WHEN SoGiaiDoan > 1 THEN N'Chồng giai đoạn công tác'\r\n             WHEN MaCNCongTac <> MaCN THEN N'Sai chi nhánh'\r\n             WHEN SoKhoangMuc = 0 THEN N'Thiếu mức hoa hồng'\r\n             WHEN SoKhoangMuc > 1 THEN N'Chồng khoảng mức hoa hồng'\r\n             ELSE NULL\r\n           END AS LyDoBatThuong\r\n    FROM Nguon\r\n), PhanLoai AS\r\n(\r\n    SELECT *,\r\n           CASE WHEN LyDoBatThuong IS NULL\r\n                THEN CONVERT(DECIMAL(38,0), MucHoaHongMoiBuoi)\r\n                ELSE NULL END AS TienHopLe\r\n    FROM DanhGia\r\n)\r\nSELECT * INTO #PhanLoai FROM PhanLoai",
+        "Operators": {
+          "Table Insert": 1,
+          "Compute Scalar": 3,
+          "Nested Loops": 4,
+          "Clustered Index Scan": 3,
+          "Clustered Index Seek": 1,
+          "Stream Aggregate": 2,
+          "Index Seek": 1,
+          "Filter": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "(1)"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@TuNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-11-01'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Large-With-A63_MONTH_PT-plan-3.sqlplan",
+        "Text": "SELECT @Pending=COUNT_BIG(*) FROM dbo.LICH_HEN_PT\r\n WHERE TrangThai=0 AND NgayTap>=@TuNgay AND NgayTap<@DenNgay\r\n AND (@MaNV IS NULL OR MaNV=@MaNV) AND (@MaCN IS NULL OR MaCN=@MaCN)\r\n AND (NgayTap<CONVERT(DATE,@ThoiDiem) OR (NgayTap=CONVERT(DATE,@ThoiDiem)\r\n AND ThoiGianBatDau<=CONVERT(TIME(0),@ThoiDiem)))",
+        "Operators": {
+          "Stream Aggregate": 1,
+          "Clustered Index Scan": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@Pending",
+            "ParameterDataType": "bigint",
+            "ParameterRuntimeValue": "(0)"
+          },
+          {
+            "Column": "@ThoiDiem",
+            "ParameterDataType": "datetime2(0)",
+            "ParameterRuntimeValue": "'2026-12-22 20:36:04'"
+          },
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "(1)"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@TuNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-11-01'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Large-With-A63_MONTH_PT-plan-4.sqlplan",
+        "Text": "SELECT @ThoiDiem AS ThoiDiemBaoCao, COUNT_BIG(*) AS SoBuoi,\r\n SUM(CONVERT(BIGINT,CASE WHEN LyDoBatThuong IS NOT NULL THEN 1 ELSE 0 END)) AS SoBatThuong,\r\n CONVERT(BIT,CASE WHEN EXISTS(SELECT 1 FROM #PhanLoai WHERE LyDoBatThuong IS NOT NULL) THEN 1 ELSE 0 END) AS ChuaDayDu,\r\n CONVERT(BIT,CASE WHEN CONVERT(DATE,@ThoiDiem)<@DenNgay OR @Pending>0 THEN 1 ELSE 0 END) AS TamTinh,\r\n @Pending AS SoLichCho, SUM(TienHopLe) AS TienTuBuoiHopLe\r\n FROM #PhanLoai",
+        "Operators": {
+          "Compute Scalar": 3,
+          "Nested Loops": 1,
+          "Stream Aggregate": 1,
+          "Table Scan": 2
+        },
+        "Parameters": [
+          {
+            "Column": "@Pending",
+            "ParameterDataType": "bigint",
+            "ParameterRuntimeValue": "(0)"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@ThoiDiem",
+            "ParameterDataType": "datetime2(0)",
+            "ParameterRuntimeValue": "'2026-12-22 20:36:04'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Large-With-A63_MONTH_PT-plan-5.sqlplan",
+        "Text": "SELECT MaNV,HoTen,MaCN,TenCN,COUNT_BIG(*) AS SoBuoi,\r\n SUM(CONVERT(BIGINT,CASE WHEN LyDoBatThuong IS NOT NULL THEN 1 ELSE 0 END)) AS SoBatThuong,\r\n SUM(TienHopLe) AS TienTuBuoiHopLe\r\n FROM #PhanLoai GROUP BY MaNV,HoTen,MaCN,TenCN ORDER BY MaNV,MaCN",
+        "Operators": {
+          "Compute Scalar": 2,
+          "Stream Aggregate": 1,
+          "Sort": 1,
+          "Table Scan": 1
+        },
+        "Parameters": [],
+        "Warnings": []
+      },
+      {
+        "File": "Large-With-A63_MONTH_PT-plan-6.sqlplan",
+        "Text": "SELECT MaLH,MaNV,MaCN,NgayTap,SoGiaiDoan,SoKhoangMuc,LyDoBatThuong,TienHopLe\r\n FROM #PhanLoai ORDER BY MaNV,NgayTap,MaLH",
+        "Operators": {
+          "Sort": 1,
+          "Table Scan": 1
+        },
+        "Parameters": [],
+        "Warnings": []
+      }
+    ]
+  },
+  {
+    "Dataset": "Large",
+    "Query": "A63_MONTH_ALL",
+    "Variant": "With",
+    "DominantPlanFile": "Large-With-A63_MONTH_ALL-plan-2.sqlplan",
+    "AllPlanFiles": [
+      "Large-With-A63_MONTH_ALL-plan-1.sqlplan",
+      "Large-With-A63_MONTH_ALL-plan-2.sqlplan",
+      "Large-With-A63_MONTH_ALL-plan-3.sqlplan",
+      "Large-With-A63_MONTH_ALL-plan-4.sqlplan",
+      "Large-With-A63_MONTH_ALL-plan-5.sqlplan",
+      "Large-With-A63_MONTH_ALL-plan-6.sqlplan"
+    ],
+    "Image": "Large-With-A63_MONTH_ALL-actual.png",
+    "StatementText": "WITH Nguon AS\r\n(\r\n    SELECT l.MaLH, l.MaNV, l.MaCN, l.NgayTap, l.ThoiGianBatDau,\r\n           n.HoTen, n.ChucVu, n.MaNV AS MaNVTimThay,\r\n           cn.TenCN, cn.MaCN AS MaCNTimThay,\r\n           g.SoGiaiDoan, g.MaCNCongTac,\r\n           h.SoKhoangMuc, h.MucHoaHongMoiBuoi\r\n    FROM dbo.LICH_HEN_PT AS l\r\n    LEFT JOIN dbo.NHAN_VIEN AS n ON n.MaNV = l.MaNV\r\n    LEFT JOIN dbo.CHI_NHANH AS cn ON cn.MaCN = l.MaCN\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoGiaiDoan, MIN(s.MaCN) AS MaCNCongTac\r\n        FROM dbo.LICH_SU_CONG_TAC AS s\r\n        WHERE s.MaNV = l.MaNV\r\n          AND s.NgayBatDau <= l.NgayTap\r\n          AND (s.NgayKetThuc IS NULL OR s.NgayKetThuc >= l.NgayTap)\r\n    ) AS g\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoKhoangMuc,\r\n               MIN(hh.MucHoaHongMoiBuoi) AS MucHoaHongMoiBuoi\r\n        FROM dbo.HOA_HONG_CHI_NHANH AS hh\r\n        WHERE g.SoGiaiDoan = 1\r\n          AND hh.MaCN = g.MaCNCongTac\r\n          AND hh.NgayBatDau <= l.NgayTap\r\n          AND (hh.NgayKetThuc IS NULL OR hh.NgayKetThuc >= l.NgayTap)\r\n    ) AS h\r\n    WHERE l.TrangThai = 2\r\n      AND l.NgayTap >= @TuNgay AND l.NgayTap < @DenNgay\r\n      AND (@MaNV IS NULL OR l.MaNV = @MaNV)\r\n      AND (@MaCN IS NULL OR l.MaCN = @MaCN)\r\n), DanhGia AS\r\n(\r\n    SELECT *,\r\n           CASE\r\n             WHEN MaNVTimThay IS NULL THEN N'Thiếu nhân viên'\r\n             WHEN ChucVu <> N'PT' THEN N'Nhân viên không phải PT'\r\n             WHEN MaCNTimThay IS NULL THEN N'Thiếu chi nhánh của lịch'\r\n             WHEN SoGiaiDoan = 0 THEN N'Thiếu giai đoạn công tác'\r\n             WHEN SoGiaiDoan > 1 THEN N'Chồng giai đoạn công tác'\r\n             WHEN MaCNCongTac <> MaCN THEN N'Sai chi nhánh'\r\n             WHEN SoKhoangMuc = 0 THEN N'Thiếu mức hoa hồng'\r\n             WHEN SoKhoangMuc > 1 THEN N'Chồng khoảng mức hoa hồng'\r\n             ELSE NULL\r\n           END AS LyDoBatThuong\r\n    FROM Nguon\r\n), PhanLoai AS\r\n(\r\n    SELECT *,\r\n           CASE WHEN LyDoBatThuong IS NULL\r\n                THEN CONVERT(DECIMAL(38,0), MucHoaHongMoiBuoi)\r\n                ELSE NULL END AS TienHopLe\r\n    FROM DanhGia\r\n)\r\nSELECT * INTO #PhanLoai FROM PhanLoai",
+    "Operators": [
+      {
+        "NodeId": "0",
+        "PhysicalOp": "Table Insert",
+        "LogicalOp": "Insert",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[#PhanLoai]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "1",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "2",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "3",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "4",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "5",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Left Outer Join",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "6",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[PK_A63_MOCK_LICH_HEN_PT]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "7",
+        "PhysicalOp": "Clustered Index Seek",
+        "LogicalOp": "Clustered Index Seek",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "[PK_NHAN_VIEN]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "8",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 939600.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "[PK_CHI_NHANH]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "9",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "10",
+        "PhysicalOp": "Stream Aggregate",
+        "LogicalOp": "Aggregate",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "11",
+        "PhysicalOp": "Index Seek",
+        "LogicalOp": "Index Seek",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "[IX_A63_LSCT_Coverage]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "12",
+        "PhysicalOp": "Compute Scalar",
+        "LogicalOp": "Compute Scalar",
+        "ActualRows": null,
+        "ActualExecutions": null,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": false
+      },
+      {
+        "NodeId": "13",
+        "PhysicalOp": "Stream Aggregate",
+        "LogicalOp": "Aggregate",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "14",
+        "PhysicalOp": "Filter",
+        "LogicalOp": "Filter",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "15",
+        "PhysicalOp": "Clustered Index Scan",
+        "LogicalOp": "Clustered Index Scan",
+        "ActualRows": 78300.0,
+        "ActualExecutions": 78300.0,
+        "KeyLookup": false,
+        "Targets": "[PK_HOA_HONG_CHI_NHANH]",
+        "HasRuntimeCounters": true
+      }
+    ],
+    "Warnings": [],
+    "Statements": [
+      {
+        "File": "Large-With-A63_MONTH_ALL-plan-1.sqlplan",
+        "Text": "IF @MaCN IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.CHI_NHANH WHERE MaCN=@MaCN)",
+        "Operators": {
+          "Compute Scalar": 1,
+          "Nested Loops": 1,
+          "Constant Scan": 1,
+          "Clustered Index Seek": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Large-With-A63_MONTH_ALL-plan-2.sqlplan",
+        "Text": "WITH Nguon AS\r\n(\r\n    SELECT l.MaLH, l.MaNV, l.MaCN, l.NgayTap, l.ThoiGianBatDau,\r\n           n.HoTen, n.ChucVu, n.MaNV AS MaNVTimThay,\r\n           cn.TenCN, cn.MaCN AS MaCNTimThay,\r\n           g.SoGiaiDoan, g.MaCNCongTac,\r\n           h.SoKhoangMuc, h.MucHoaHongMoiBuoi\r\n    FROM dbo.LICH_HEN_PT AS l\r\n    LEFT JOIN dbo.NHAN_VIEN AS n ON n.MaNV = l.MaNV\r\n    LEFT JOIN dbo.CHI_NHANH AS cn ON cn.MaCN = l.MaCN\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoGiaiDoan, MIN(s.MaCN) AS MaCNCongTac\r\n        FROM dbo.LICH_SU_CONG_TAC AS s\r\n        WHERE s.MaNV = l.MaNV\r\n          AND s.NgayBatDau <= l.NgayTap\r\n          AND (s.NgayKetThuc IS NULL OR s.NgayKetThuc >= l.NgayTap)\r\n    ) AS g\r\n    OUTER APPLY\r\n    (\r\n        SELECT COUNT_BIG(*) AS SoKhoangMuc,\r\n               MIN(hh.MucHoaHongMoiBuoi) AS MucHoaHongMoiBuoi\r\n        FROM dbo.HOA_HONG_CHI_NHANH AS hh\r\n        WHERE g.SoGiaiDoan = 1\r\n          AND hh.MaCN = g.MaCNCongTac\r\n          AND hh.NgayBatDau <= l.NgayTap\r\n          AND (hh.NgayKetThuc IS NULL OR hh.NgayKetThuc >= l.NgayTap)\r\n    ) AS h\r\n    WHERE l.TrangThai = 2\r\n      AND l.NgayTap >= @TuNgay AND l.NgayTap < @DenNgay\r\n      AND (@MaNV IS NULL OR l.MaNV = @MaNV)\r\n      AND (@MaCN IS NULL OR l.MaCN = @MaCN)\r\n), DanhGia AS\r\n(\r\n    SELECT *,\r\n           CASE\r\n             WHEN MaNVTimThay IS NULL THEN N'Thiếu nhân viên'\r\n             WHEN ChucVu <> N'PT' THEN N'Nhân viên không phải PT'\r\n             WHEN MaCNTimThay IS NULL THEN N'Thiếu chi nhánh của lịch'\r\n             WHEN SoGiaiDoan = 0 THEN N'Thiếu giai đoạn công tác'\r\n             WHEN SoGiaiDoan > 1 THEN N'Chồng giai đoạn công tác'\r\n             WHEN MaCNCongTac <> MaCN THEN N'Sai chi nhánh'\r\n             WHEN SoKhoangMuc = 0 THEN N'Thiếu mức hoa hồng'\r\n             WHEN SoKhoangMuc > 1 THEN N'Chồng khoảng mức hoa hồng'\r\n             ELSE NULL\r\n           END AS LyDoBatThuong\r\n    FROM Nguon\r\n), PhanLoai AS\r\n(\r\n    SELECT *,\r\n           CASE WHEN LyDoBatThuong IS NULL\r\n                THEN CONVERT(DECIMAL(38,0), MucHoaHongMoiBuoi)\r\n                ELSE NULL END AS TienHopLe\r\n    FROM DanhGia\r\n)\r\nSELECT * INTO #PhanLoai FROM PhanLoai",
+        "Operators": {
+          "Table Insert": 1,
+          "Compute Scalar": 3,
+          "Nested Loops": 4,
+          "Clustered Index Scan": 3,
+          "Clustered Index Seek": 1,
+          "Stream Aggregate": 2,
+          "Index Seek": 1,
+          "Filter": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@TuNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-11-01'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Large-With-A63_MONTH_ALL-plan-3.sqlplan",
+        "Text": "SELECT @Pending=COUNT_BIG(*) FROM dbo.LICH_HEN_PT\r\n WHERE TrangThai=0 AND NgayTap>=@TuNgay AND NgayTap<@DenNgay\r\n AND (@MaNV IS NULL OR MaNV=@MaNV) AND (@MaCN IS NULL OR MaCN=@MaCN)\r\n AND (NgayTap<CONVERT(DATE,@ThoiDiem) OR (NgayTap=CONVERT(DATE,@ThoiDiem)\r\n AND ThoiGianBatDau<=CONVERT(TIME(0),@ThoiDiem)))",
+        "Operators": {
+          "Stream Aggregate": 1,
+          "Clustered Index Scan": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@Pending",
+            "ParameterDataType": "bigint",
+            "ParameterRuntimeValue": "(2610)"
+          },
+          {
+            "Column": "@ThoiDiem",
+            "ParameterDataType": "datetime2(0)",
+            "ParameterRuntimeValue": "'2026-12-22 20:36:29'"
+          },
+          {
+            "Column": "@MaCN",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "NULL",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "NULL"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@TuNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-11-01'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Large-With-A63_MONTH_ALL-plan-4.sqlplan",
+        "Text": "SELECT @ThoiDiem AS ThoiDiemBaoCao, COUNT_BIG(*) AS SoBuoi,\r\n SUM(CONVERT(BIGINT,CASE WHEN LyDoBatThuong IS NOT NULL THEN 1 ELSE 0 END)) AS SoBatThuong,\r\n CONVERT(BIT,CASE WHEN EXISTS(SELECT 1 FROM #PhanLoai WHERE LyDoBatThuong IS NOT NULL) THEN 1 ELSE 0 END) AS ChuaDayDu,\r\n CONVERT(BIT,CASE WHEN CONVERT(DATE,@ThoiDiem)<@DenNgay OR @Pending>0 THEN 1 ELSE 0 END) AS TamTinh,\r\n @Pending AS SoLichCho, SUM(TienHopLe) AS TienTuBuoiHopLe\r\n FROM #PhanLoai",
+        "Operators": {
+          "Compute Scalar": 3,
+          "Nested Loops": 1,
+          "Stream Aggregate": 1,
+          "Table Scan": 2
+        },
+        "Parameters": [
+          {
+            "Column": "@Pending",
+            "ParameterDataType": "bigint",
+            "ParameterRuntimeValue": "(2610)"
+          },
+          {
+            "Column": "@DenNgay",
+            "ParameterDataType": "date",
+            "ParameterRuntimeValue": "'2026-12-01'"
+          },
+          {
+            "Column": "@ThoiDiem",
+            "ParameterDataType": "datetime2(0)",
+            "ParameterRuntimeValue": "'2026-12-22 20:36:29'"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Large-With-A63_MONTH_ALL-plan-5.sqlplan",
+        "Text": "SELECT MaNV,HoTen,MaCN,TenCN,COUNT_BIG(*) AS SoBuoi,\r\n SUM(CONVERT(BIGINT,CASE WHEN LyDoBatThuong IS NOT NULL THEN 1 ELSE 0 END)) AS SoBatThuong,\r\n SUM(TienHopLe) AS TienTuBuoiHopLe\r\n FROM #PhanLoai GROUP BY MaNV,HoTen,MaCN,TenCN ORDER BY MaNV,MaCN",
+        "Operators": {
+          "Compute Scalar": 2,
+          "Stream Aggregate": 1,
+          "Sort": 1,
+          "Table Scan": 1
+        },
+        "Parameters": [],
+        "Warnings": []
+      },
+      {
+        "File": "Large-With-A63_MONTH_ALL-plan-6.sqlplan",
+        "Text": "SELECT MaLH,MaNV,MaCN,NgayTap,SoGiaiDoan,SoKhoangMuc,LyDoBatThuong,TienHopLe\r\n FROM #PhanLoai ORDER BY MaNV,NgayTap,MaLH",
+        "Operators": {
+          "Sort": 1,
+          "Table Scan": 1
+        },
+        "Parameters": [],
+        "Warnings": [
+          "<ns0:Warnings xmlns:ns0=\"http://schemas.microsoft.com/sqlserver/2004/07/showplan\"><ns0:SpillToTempDb SpillLevel=\"2\" SpilledThreadCount=\"1\" /><ns0:SortSpillDetails GrantedMemoryKb=\"1024\" UsedMemoryKb=\"1024\" WritesToTempDb=\"662\" ReadsFromTempDb=\"662\" /></ns0:Warnings>"
+        ]
+      }
+    ],
+    "SortSpillImage": "Large-With-detail-sort-spill.png"
+  },
+  {
+    "Dataset": "Large",
+    "Query": "W_CLOSE_HISTORY",
+    "Variant": "With",
+    "DominantPlanFile": "Large-With-W_CLOSE_HISTORY-plan-2.sqlplan",
+    "AllPlanFiles": [
+      "Large-With-W_CLOSE_HISTORY-plan-1.sqlplan",
+      "Large-With-W_CLOSE_HISTORY-plan-2.sqlplan"
+    ],
+    "Image": "Large-With-W_CLOSE_HISTORY-actual.png",
+    "StatementText": "SELECT @Bytes=database_transaction_log_bytes_used FROM sys.dm_tran_database_transactions d\n JOIN sys.dm_tran_current_transaction t ON d.transaction_id=t.transaction_id\n WHERE d.database_id=DB_ID()",
+    "Operators": [
+      {
+        "NodeId": "0",
+        "PhysicalOp": "Nested Loops",
+        "LogicalOp": "Inner Join",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "1",
+        "PhysicalOp": "Filter",
+        "LogicalOp": "Filter",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "2",
+        "PhysicalOp": "Table-valued function",
+        "LogicalOp": "Table-valued function",
+        "ActualRows": 9.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[DATABASE_TRANSACTIONS]",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "3",
+        "PhysicalOp": "Row Count Spool",
+        "LogicalOp": "Lazy Spool",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "4",
+        "PhysicalOp": "Filter",
+        "LogicalOp": "Filter",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "",
+        "HasRuntimeCounters": true
+      },
+      {
+        "NodeId": "5",
+        "PhysicalOp": "Table-valued function",
+        "LogicalOp": "Table-valued function",
+        "ActualRows": 1.0,
+        "ActualExecutions": 1.0,
+        "KeyLookup": false,
+        "Targets": "[DM_TRAN_CURRENT_TRANSACTION]",
+        "HasRuntimeCounters": true
+      }
+    ],
+    "Warnings": [],
+    "Statements": [
+      {
+        "File": "Large-With-W_CLOSE_HISTORY-plan-1.sqlplan",
+        "Text": "UPDATE dbo.LICH_SU_CONG_TAC SET NgayKetThuc=@ReferenceDate\n WHERE MaNV=@MaNV AND NgayKetThuc IS NULL AND NgayBatDau<=@ReferenceDate",
+        "Operators": {
+          "Assert": 1,
+          "Clustered Index Update": 1,
+          "Compute Scalar": 2,
+          "Index Seek": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@ReferenceDate",
+            "ParameterDataType": "date",
+            "ParameterCompiledValue": "'2026-12-22'",
+            "ParameterRuntimeValue": "'2026-12-22'"
+          },
+          {
+            "Column": "@MaNV",
+            "ParameterDataType": "int",
+            "ParameterCompiledValue": "(1)",
+            "ParameterRuntimeValue": "(1)"
+          }
+        ],
+        "Warnings": []
+      },
+      {
+        "File": "Large-With-W_CLOSE_HISTORY-plan-2.sqlplan",
+        "Text": "SELECT @Bytes=database_transaction_log_bytes_used FROM sys.dm_tran_database_transactions d\n JOIN sys.dm_tran_current_transaction t ON d.transaction_id=t.transaction_id\n WHERE d.database_id=DB_ID()",
+        "Operators": {
+          "Nested Loops": 1,
+          "Filter": 2,
+          "Table-valued function": 2,
+          "Row Count Spool": 1
+        },
+        "Parameters": [
+          {
+            "Column": "@Bytes",
+            "ParameterDataType": "bigint",
+            "ParameterRuntimeValue": "(440)"
+          }
+        ],
+        "Warnings": []
+      }
+    ]
+  }
+]

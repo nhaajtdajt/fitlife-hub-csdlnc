@@ -67,6 +67,8 @@ BEGIN
     SELECT m.MaCN,DATEPART(hour,T) Gio,COUNT(c.MaCN) SoNguoi,m.SucChua,
            CAST(100.0*COUNT_BIG(c.MaCN)/m.SucChua AS decimal(15,2)) TyLe
     FROM Moc m LEFT JOIN dbo.CHECK_IN c ON c.MaCN=m.MaCN AND c.ThoiGianVao<=T
+      -- Job cuối ngày đóng mọi phiên (quyết định 22) nên không phiên nào dài quá 1 ngày; nhờ vậy không phải đọc cả lịch sử.
+      AND c.ThoiGianVao>DATEADD(day,-1,T)
       AND (c.ThoiGianRa IS NULL OR c.ThoiGianRa>T)
     GROUP BY m.MaCN,m.SucChua,T ORDER BY m.MaCN,T OPTION(RECOMPILE);
 END;

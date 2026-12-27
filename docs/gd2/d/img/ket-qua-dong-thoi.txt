@@ -1,0 +1,13 @@
+
+TruongHop                                    ThanhCong Loi TrungViMs P95Ms HoaDonMoiGiay
+---------                                    --------- --- --------- ----- -------------
+co-bang-tong-hop, cung chi nhanh (luot 1)          400   0      57.9  66.2         135.2
+co-bang-tong-hop, 8 chi nhanh (luot 1)             400   0      23.9  34.4           319
+khong-bang-tong-hop, cung chi nhanh (luot 1)       400   0      22.1  32.3         339.6
+khong-bang-tong-hop, 8 chi nhanh (luot 1)          400   0      18.4  25.5         378.5
+co-bang-tong-hop, cung chi nhanh (luot 2)          400   0      60.8  71.5         127.4
+co-bang-tong-hop, 8 chi nhanh (luot 2)             400   0      19.2  23.7         395.4
+khong-bang-tong-hop, cung chi nhanh (luot 2)       400   0      19.4  27.9         373.6
+khong-bang-tong-hop, 8 chi nhanh (luot 2)          400   0      20.6  25.1         380.7
+
+

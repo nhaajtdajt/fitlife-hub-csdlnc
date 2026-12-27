@@ -10,7 +10,7 @@ Script: [04_optimize_d.sql](../../../sql/04_optimize_d.sql).
 |---|---|---|
 | **Phân vùng `HOA_DON` theo tháng** (`pf_D_Ngay`, khóa clustered `(NgayLap, MaHD)`) | Báo cáo một tháng chỉ đọc phân vùng tháng đó | Khóa chính `MaHD` thành chỉ mục phụ; mốc tháng tạo sẵn tới 01/2029, sau đó phải thêm mốc |
 | **Chỉ mục `IX_D_ChiNhanh (MaCN, NgayLap) INCLUDE (TongTien)`** | Tổng theo chi nhánh không phải đọc cả hóa đơn | Mỗi hóa đơn ghi thêm một dòng |
-| **Bảng tổng hợp `d_TheoNgay`** (indexed view theo chi nhánh, ngày) | Doanh thu tháng của một chi nhánh chỉ còn khoảng 30 dòng | Mỗi hóa đơn cập nhật một dòng tổng; các hóa đơn cùng chi nhánh, cùng ngày phải chờ nhau ở dòng đó tới lúc `COMMIT` |
+| **Bảng tổng hợp `d_TheoNgay`** (indexed view theo chi nhánh, ngày) | Doanh thu tháng của một chi nhánh chỉ còn khoảng 30 dòng | Mỗi hóa đơn cập nhật một dòng tổng; các hóa đơn cùng chi nhánh, cùng ngày phải chờ nhau ở dòng đó tới lúc `COMMIT` (đo được ~60 ms so với ~20 ms khi 8 quầy cùng gửi liên tục) |
 
 **Vì sao indexed view, không dùng trigger hay job:** SQL Server tự cập nhật trong cùng giao dịch với hóa đơn nên số tổng không thể lệch và không cần viết thêm code. Job chạy theo giờ thì báo cáo trong ngày bị trễ.
 
@@ -24,9 +24,9 @@ Script: [04_optimize_d.sql](../../../sql/04_optimize_d.sql).
 
 ## 3. Lấp đầy theo giờ
 
-`d_LapDay` đọc `CHECK_IN` của C. Phân vùng `CHECK_IN` thuộc C; D cần C tạo một chỉ mục theo chi nhánh. Ứng viên đã đo là `(MaCN, ThoiGianRa) INCLUDE (ThoiGianVao)`.
+`d_LapDay` đọc `CHECK_IN` của C. Phân vùng `CHECK_IN` thuộc C. **D đề nghị C tạo chỉ mục `CHECK_IN(MaCN, ThoiGianVao) INCLUDE (ThoiGianRa)`**.
 
-Ứng viên thứ hai, **chưa đo**: `(MaCN, ThoiGianVao) INCLUDE (ThoiGianRa)` và chỉ xét phiên vào trong 24 giờ trước mốc T. Job cuối ngày đóng mọi phiên (quyết định 22) nên kết quả không đổi, và không phải đọc các phiên về sau khi xem ngày cũ.
+Thủ tục chỉ xét phiên vào trong 24 giờ trước mỗi mốc. Job cuối ngày đóng mọi phiên (quyết định 22) nên kết quả không đổi, còn số trang giảm từ 8.534 (chỉ mục theo giờ ra) xuống 285. Nếu job của C ngừng chạy hơn một ngày thì phiên bị bỏ quên sẽ không được đếm.
 
 ## 4. Kiểm thử
 

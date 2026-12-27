@@ -3,7 +3,8 @@
 param([string]$Server='.\SQLEXPRESS',[string]$Database='FitLife_D_Test')
 $ErrorActionPreference='Stop'
 if($Database -notlike 'FitLife_D_Test*'){throw 'Chỉ chạy trên database FitLife_D_Test*'}
-$cs="Data Source=$Server;Initial Catalog=$Database;Integrated Security=True;Encrypt=False"
+$auth=if($env:SQLCMDPASSWORD){"User ID=$($env:SQLCMDUSER);Password=$($env:SQLCMDPASSWORD)"}else{'Integrated Security=True'}
+$cs="Data Source=$Server;Initial Catalog=$Database;$auth;Encrypt=False"
 function Q($s){$c=New-Object Data.SqlClient.SqlConnection $cs;$c.Open();$k=$c.CreateCommand();$k.CommandText=$s;$r=$k.ExecuteScalar();$c.Close();$r}
 [void](Q "UPDATE dbo.TON_KHO SET SoLuongTon=100 WHERE MaCN=1 AND MaHM=2; EXEC dbo.d_Kho 1,3,'open',1000")
 [void](Q "INSERT dbo.HOI_VIEN(HoTen,SDT,CCCD,GioiTinh,NgaySinh,NgayDangKy,MaCN) SELECT N'x',CONCAT('09',RIGHT(CONCAT('0000000',value),8)),CONCAT('1',RIGHT(CONCAT('0000000000',value),11)),N'Nam','20000101','20260101',1 FROM GENERATE_SERIES(1,8)")

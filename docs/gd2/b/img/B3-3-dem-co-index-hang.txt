@@ -7,7 +7,7 @@ Warning: Null value is eliminated by an aggregate or other SET operation.
 Table 'HOI_VIEN'. Scan count 1, logical reads 300, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
 
  SQL Server Execution Times:
-   CPU time = 16 ms,  elapsed time = 16 ms.
+   CPU time = 18 ms,  elapsed time = 19 ms.
 
  SQL Server Execution Times:
-   CPU time = 16 ms,  elapsed time = 16 ms.
+   CPU time = 18 ms,  elapsed time = 20 ms.

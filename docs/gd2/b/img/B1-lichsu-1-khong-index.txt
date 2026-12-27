@@ -3,10 +3,10 @@ SQL Server parse and compile time:
 
  SQL Server Execution Times:
    CPU time = 0 ms,  elapsed time = 0 ms.
-Table 'HOA_DON'. Scan count 50, logical reads 7580, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'HOA_DON'. Scan count 50, logical reads 7544, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
 
  SQL Server Execution Times:
-   CPU time = 16 ms,  elapsed time = 28 ms.
+   CPU time = 39 ms,  elapsed time = 39 ms.
 
  SQL Server Execution Times:
-   CPU time = 16 ms,  elapsed time = 28 ms.
+   CPU time = 39 ms,  elapsed time = 39 ms.

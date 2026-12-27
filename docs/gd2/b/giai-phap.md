@@ -12,11 +12,11 @@ Bước 2.3, issue #56. Số đo lấy từ [do-hieu-nang.md](do-hieu-nang.md).
 
 | Phương án | Đọc mỗi lần | Khi 8 quầy cùng thanh toán | Kết luận |
 |---|---|---|---|
-| Cộng lại hóa đơn trong năm | ~7.400 trang | 177/200 hóa đơn hỏng vì deadlock | Bỏ |
-| Cộng lại, thêm chỉ mục `HOA_DON(MaHV, NgayLap)` | 28 trang | Chạy tốt | Dùng được, nhưng thêm chỉ mục ~17 MB phải ghi ở mọi hóa đơn |
-| **Lưu sẵn, cộng dồn** | **3 trang** | **Chạy tốt, nhanh nhất** | **Chọn** |
+| Cộng lại hóa đơn trong năm | ~7.400 trang | 174/200 hóa đơn hỏng vì deadlock | Bỏ |
+| Cộng lại, thêm chỉ mục `HOA_DON(MaHV, NgayLap)` | 27 trang | Chạy tốt | Dùng được, nhưng thêm chỉ mục ~17 MB phải ghi ở mọi hóa đơn |
+| **Lưu sẵn, cộng dồn** | **3 trang** | **Chạy tốt** | **Chọn** |
 
-Thêm chỉ mục cũng giải quyết gần hết độ chậm. Nhóm vẫn chọn cộng dồn vì chi phí không tăng theo số hóa đơn, không cần chỉ mục trên bảng ghi nhiều nhất, và cột `Hang` lưu sẵn còn phục vụ KB-B2, KB-B3. Cái giá là dữ liệu dư thừa có thể lệch, được kiểm soát bằng: cập nhật trong cùng giao dịch với hóa đơn, `CHECK` hạng theo chi tiêu, chặn ghi thẳng, và job tính lại.
+Thêm chỉ mục cũng giải quyết độ chậm: thời gian thanh toán đo được ngang với cộng dồn (9,9 so với 9,5 ms). Nhóm vẫn chọn cộng dồn vì chi phí không tăng theo số hóa đơn, không cần chỉ mục trên bảng ghi nhiều nhất, và cột `Hang` lưu sẵn còn phục vụ KB-B2, KB-B3. Cái giá là dữ liệu dư thừa có thể lệch, được kiểm soát bằng: cập nhật trong cùng giao dịch với hóa đơn, `CHECK` hạng theo chi tiêu, chặn ghi thẳng, và job tính lại.
 
 **Vì sao dùng thủ tục, không dùng trigger trên `HOA_DON`:** lúc hóa đơn được thêm thì chi tiết chưa có nên trigger chưa biết phải tạo gói nào. Thủ tục chạy đúng thời điểm, và người đọc `d_ThanhToan` thấy rõ bước này.
 
@@ -35,16 +35,16 @@ schtasks /Create /TN "FitLife B reset hang" /SC MONTHLY /M JAN /D 1 /ST 00:00 /T
 
 ## 3. Chỉ mục
 
-**Tạo:** `IX_B_GOI_HOI_VIEN_HoiVien (MaHV, NgayHetHan) INCLUDE (MaHM, NgayKichHoat, SoBuoiConLai)`. Tra cứu gói từ ~989 xuống 12 trang. Phục vụ cả đặt lịch PT của C.
+**Tạo:** `IX_B_GOI_HOI_VIEN_HoiVien (MaHV, NgayHetHan) INCLUDE (MaHM, NgayKichHoat, SoBuoiConLai)`. Tra cứu gói từ 979 xuống 12 trang. Phục vụ cả đặt lịch PT của C.
 
-Phần `INCLUDE` chỉ bớt thêm 3 trang, thời gian không khác (0,24 so với 0,26 ms). Giữ vì mỗi gói trả về bớt được một lần quay lại bảng chính; đổi lại mỗi lần C trừ buổi (~2.930 lần/ngày) phải sửa thêm chỉ mục. Nếu C đo thấy trừ buổi chậm thì bỏ `SoBuoiConLai` khỏi `INCLUDE`.
+Phần `INCLUDE` chỉ bớt thêm 3 trang, thời gian không nhanh hơn rõ. Giữ vì mỗi gói trả về bớt được một lần quay lại bảng chính; đổi lại mỗi lần C trừ buổi (~2.930 lần/ngày) phải sửa thêm chỉ mục. Nếu C đo thấy trừ buổi chậm thì bỏ `SoBuoiConLai` khỏi `INCLUDE`.
 
 **Đã thử và không tạo:**
 
 | Chỉ mục | Kết quả đo | Vì sao không |
 |---|---|---|
-| `HOI_VIEN(Hang)` | 1.848 → 300 trang, 18,6 → 17,0 ms | Dùng 1 lần/tuần, còn mỗi lần đổi hạng phải ghi thêm |
-| `HOA_DON(MaHV, NgayLap)` | Lịch sử điểm 27,7 → 0,4 ms | Chỉ ~50 lần/ngày, tiết kiệm chừng 1,4 giây/ngày; mọi hóa đơn phải ghi thêm. Bảng của D nên D quyết định nếu màn hình hóa đơn cũng lọc theo hội viên |
+| `HOI_VIEN(Hang)` | 1.848 → 300 trang, 22,3 → 21,6 ms | Dùng 1 lần/tuần, còn mỗi lần đổi hạng phải ghi thêm |
+| `HOA_DON(MaHV, NgayLap)` | Lịch sử điểm 35,4 → 1,4 ms | Chỉ ~50 lần/ngày, tiết kiệm chừng 1,7 giây/ngày; mọi hóa đơn phải ghi thêm. Bảng của D nên D quyết định nếu màn hình hóa đơn cũng lọc theo hội viên |
 | Chỉ mục riêng cho `SDT`, `CCCD` | | `UNIQUE` đã tạo sẵn |
 
 ## 4. Phân vùng: không dùng cho bảng của B

@@ -1,0 +1,17 @@
+2026-12-26 23:27 | SQL Server 16.0.4335.5 Express Edition (64-bit)
+
+TruongHop               LogicalReads ThoiGianMs
+---------               ------------ ----------
+D1-1-truoc-toi-uu                         12.56
+D2-1-bang-goc           7356              33.43
+D2-2-phan-vung          667                7.93
+D2-3-index              53                 1.94
+D2-4-bang-tong-hop      2                  1.38
+D2-hang-muc-6-thang     3916             272.75
+D1-2-sau-toi-uu                           11.49
+D3-1-khong-index        278427           518.53
+D3-2-index-theo-gio-ra  8534             117.61
+D3-3-index-theo-gio-vao 285               19.52
+
+
+Ngày/chi nhánh lệch giữa bảng tổng hợp và HOA_DON: 0

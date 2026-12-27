@@ -1,9 +1,9 @@
-# Vẽ các file .sqlplan của module B thành PNG bằng Microsoft Edge: python sql/benchmark/b_ve_plan.py
+# Vẽ các file .sqlplan của một module thành PNG bằng Microsoft Edge: python sql/benchmark/b_ve_plan.py [b|d]
 # File .sqlplan gốc mở được bằng SSMS để xem đầy đủ; ảnh chỉ tóm tắt toán tử, bảng/chỉ mục, số dòng thật và logical reads.
-import html, os, pathlib, subprocess, tempfile, xml.etree.ElementTree as ET
+import html, pathlib, subprocess, sys, tempfile, xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 N = '{http://schemas.microsoft.com/sqlserver/2004/07/showplan}'
-IMG = pathlib.Path('docs/gd2/b/img').resolve()
+IMG = pathlib.Path('docs/gd2', sys.argv[1] if len(sys.argv) > 1 else 'b', 'img').resolve()
 EDGE = r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 
 def con(node):                       # các RelOp con gần nhất
@@ -44,4 +44,4 @@ def anh(f):
         subprocess.run([EDGE, '--headless', '--disable-gpu', f'--user-data-dir={d}', f'--window-size=900,{cao}',
                         f'--screenshot={f.with_suffix(".png")}', p.as_uri()], capture_output=True, timeout=60)
     assert f.with_suffix('.png').exists(), f
-with ThreadPoolExecutor(4) as ex: list(ex.map(anh, sorted(IMG.glob('*.sqlplan'))))
+with ThreadPoolExecutor(4) as ex: list(ex.map(anh, sorted(IMG.glob('*[0-9]-*.sqlplan'))))

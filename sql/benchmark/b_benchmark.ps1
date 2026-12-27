@@ -5,7 +5,9 @@ param([string]$Server = '.\SQLEXPRESS', [Parameter(Mandatory)][string]$Database,
 $ErrorActionPreference = 'Stop'
 if ($Database -notlike '*_B_Bench*') { throw 'Tên database đo phải chứa _B_Bench' }
 $out = Join-Path (Get-Location) 'docs/gd2/b/img'
-$cs = "Data Source=$Server;Initial Catalog=$Database;Integrated Security=True;Encrypt=False;Max Pool Size=50"
+# Mặc định đăng nhập bằng Windows; SQL Server trong Docker thì đặt biến môi trường SQLCMDUSER, SQLCMDPASSWORD (sqlcmd cũng dùng hai biến này).
+$auth = if ($env:SQLCMDPASSWORD) { "User ID=$($env:SQLCMDUSER);Password=$($env:SQLCMDPASSWORD)" } else { 'Integrated Security=True' }
+$cs = "Data Source=$Server;Initial Catalog=$Database;$auth;Encrypt=False;Max Pool Size=50"
 $db = New-Object System.Data.SqlClient.SqlConnection $cs
 $db.Open()
 $msg = New-Object Text.StringBuilder

@@ -1,3 +1,14 @@
+CREATE OR ALTER PROCEDURE dbo.C_KhoaPT @MaNV int AS
+BEGIN
+    SET NOCOUNT ON;
+    IF @@TRANCOUNT=0 OR @MaNV IS NULL THROW 51021,N'Cần giao dịch và mã PT',1;
+    -- Chung tài nguyên và thứ tự lấy khóa với a_DieuChuyenPT.
+    DECLARE @rc int,@resource nvarchar(255)=CONCAT(N'FitLife:PT:',CONVERT(nvarchar(11),@MaNV));
+    EXEC @rc=sys.sp_getapplock @Resource=@resource,@LockMode='Exclusive',
+         @LockOwner='Transaction',@LockTimeout=5000,@DbPrincipal='public';
+    IF @rc<0 THROW 51021,N'Không lấy được khóa PT, vui lòng thử lại',1;
+END;
+GO
 -- R15, R18. Không cộng trực tiếp 1 giờ vào time vì 23:00 sẽ quay về 00:00.
 CREATE OR ALTER FUNCTION dbo.C_Khung(@MaCN int,@Ngay date)
 RETURNS TABLE AS RETURN
@@ -28,7 +39,7 @@ BEGIN
     SET XACT_ABORT ON;
     BEGIN TRY
         BEGIN TRAN;
-        -- A cũng phải khóa nhân viên trước khi kiểm tra lịch và sửa công tác.
+        EXEC dbo.C_KhoaPT @MaNV;
         IF NOT EXISTS (SELECT 1 FROM dbo.NHAN_VIEN WITH(UPDLOCK,HOLDLOCK) WHERE MaNV=@MaNV)
             THROW 51010,N'Không có PT',1;
         IF NOT EXISTS (SELECT 1 FROM dbo.HOI_VIEN WITH(UPDLOCK,HOLDLOCK) WHERE MaHV=@MaHV)
@@ -62,28 +73,37 @@ GO
 CREATE OR ALTER PROCEDURE dbo.C_Huy @MaHV int,@MaLH bigint AS
 BEGIN
     SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    DECLARE @pt int=(SELECT MaNV FROM dbo.LICH_HEN_PT WHERE MaLH=@MaLH);
+    IF @pt IS NULL THROW 51017,N'Không có lịch',1;
+    BEGIN TRAN;
+    EXEC dbo.C_KhoaPT @pt;
     UPDATE l SET TrangThai=1 FROM dbo.LICH_HEN_PT l JOIN dbo.GOI_HOI_VIEN g ON g.MaGHV=l.MaGHV
-    WHERE l.MaLH=@MaLH AND g.MaHV=@MaHV AND l.TrangThai=0
+    WHERE l.MaLH=@MaLH AND l.MaNV=@pt AND g.MaHV=@MaHV AND l.TrangThai=0
       AND DATEADD(hour,DATEPART(hour,l.ThoiGianBatDau)-2,CAST(l.NgayTap AS datetime2))>=dbo.C_Now();
     IF @@ROWCOUNT<>1 THROW 51017,N'Sai chủ lịch, trạng thái hoặc còn dưới 2 giờ',1;
+    COMMIT;
 END;
 GO
--- Mỗi lần chỉ xử lý một lịch trong giao dịch. Lấy khóa gói trước khi cập nhật lịch.
+-- Mỗi lần chỉ xử lý một lịch trong giao dịch. Lấy khóa PT rồi khóa gói trước khi cập nhật lịch.
 CREATE OR ALTER PROCEDURE dbo.C_HoanThanh AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
-    DECLARE @t datetime2(3)=dbo.C_Now(),@lh bigint,@goi int,@n int=0,@k int;
+    DECLARE @t datetime2(3)=dbo.C_Now(),@lh bigint,@goi int,@n int=0,@k int,@pt int;
     WHILE 1=1
     BEGIN
-        SELECT TOP(1) @lh=MaLH,@goi=MaGHV FROM dbo.LICH_HEN_PT
+        SELECT TOP(1) @lh=MaLH,@goi=MaGHV,@pt=MaNV FROM dbo.LICH_HEN_PT
         WHERE TrangThai=0 AND NgayTap>=DATETRUNC(month,CAST(@t AS date))
           AND (NgayTap<CAST(@t AS date) OR (NgayTap=CAST(@t AS date) AND ThoiGianBatDau<=CAST(@t AS time)))
         ORDER BY NgayTap,ThoiGianBatDau,MaLH;
         IF @@ROWCOUNT=0 BREAK;
         BEGIN TRAN;
+        EXEC dbo.C_KhoaPT @pt;
         SELECT @k=SoBuoiConLai FROM dbo.GOI_HOI_VIEN WITH(UPDLOCK) WHERE MaGHV=@goi;
-        UPDATE dbo.LICH_HEN_PT SET TrangThai=2 WHERE MaLH=@lh AND TrangThai=0;
+        UPDATE dbo.LICH_HEN_PT SET TrangThai=2 WHERE MaLH=@lh AND MaNV=@pt AND MaGHV=@goi AND TrangThai=0
+          AND NgayTap>=DATETRUNC(month,CAST(dbo.C_Now() AS date))
+          AND DATEADD(hour,DATEPART(hour,ThoiGianBatDau),CAST(NgayTap AS datetime2))<=@t;
         IF @@ROWCOUNT=1
         BEGIN
             UPDATE dbo.GOI_HOI_VIEN SET SoBuoiConLai=SoBuoiConLai-1 WHERE MaGHV=@goi AND SoBuoiConLai>0;

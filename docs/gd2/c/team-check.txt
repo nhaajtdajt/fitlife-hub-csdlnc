@@ -1,0 +1,39 @@
+Partition scheme 'ps_C_Thang' has been created successfully. 'PRIMARY' is marked as the next used filegroup in partition scheme 'ps_C_Thang'.
+Partition scheme 'ps_D_Ngay' has been created successfully. 'PRIMARY' is marked as the next used filegroup in partition scheme 'ps_D_Ngay'.
+Dataset              Seed                 ReferenceDate    Branches    Employees   HistoryRows RateRows
+-------------------- -------------------- ---------------- ----------- ----------- ----------- -----------
+Realistic                        20261225       2026-12-27          12         700        1000          24
+HoiVien     HangMuc     Goi
+----------- ----------- -----------
+     120000          30      251850
+DongTonKho
+-----------
+       1800
+MaHD
+--------------------
+                   1
+MaCI
+--------------------
+               70101
+MaLH                 MaGHV
+-------------------- -----------
+               70001      251852
+MaLH                 NgayTap          ThoiGianBatDau         MaCN
+-------------------- ---------------- ---------------------- -----------
+               70001       2026-12-28               10:00:00           8
+Warning: Null value is eliminated by an aggregate or other SET operation.
+SoPhienDong
+-----------
+          1
+DBCC execution completed. If DBCC printed error messages, contact your system administrator.
+PASS A/B/C/D: 13 tables, payment, gate, PT conflict, cancellation, 24 occupancy counts
+MaNV        MaCNCu      MaCNMoi     NgayHieuLuc
+----------- ----------- ----------- ----------------
+          1           8           9       2026-12-28
+PASS C rejects old branch after transfer
+MaLH                 MaGHV
+-------------------- -----------
+               70002      251852
+SoLichHoanThanh CanDoiSoatThangCu
+--------------- -----------------
+              0                 0

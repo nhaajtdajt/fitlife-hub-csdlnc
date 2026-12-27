@@ -1,4 +1,4 @@
--- SQL Server 2022. Chạy sau bảng A, B. Khóa liên module tạm dùng int.
+-- SQL Server 2022. Chạy sau bảng A, B. Khóa liên module dùng int theo A và B.
 SET XACT_ABORT ON;
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;

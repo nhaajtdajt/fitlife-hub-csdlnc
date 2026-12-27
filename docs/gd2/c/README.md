@@ -54,12 +54,19 @@ python report.py
 
 ## Ghép với nhóm
 
-1. SQL Server 2022, compatibility level 160, schema dbo. Đối chiếu kiểu khóa int, chuỗi Unicode loại gói và chức vụ PT với A/B trước khi cài. Giữ các SET option cho filtered index như đầu file 01, cả trên kết nối ghi dữ liệu.
-2. Khi có đủ A/B/C/D, từ thư mục gốc chạy `sqlcmd -S <server> -d <database_trong> -E -b -i sql/create_tables.sql` với xác thực tích hợp hoặc thay bằng cấu hình đăng nhập phù hợp. Script #75 chỉ ghép bảng và kiểm tra 13 tên. Đã thử C và D thật với A/B mô phỏng, chờ hai script chính thức của A/B. Nếu chỉ tích hợp A/B/C, sau khi A và B tạo bảng chạy [01_tables_c.sql](../../../sql/01_tables_c.sql) một lần.
-3. Chạy [02_indexes_c.sql](../../../sql/02_indexes_c.sql), [03_gate_c.sql](../../../sql/03_gate_c.sql), [04_pt_c.sql](../../../sql/04_pt_c.sql), [05_access_c.sql](../../../sql/05_access_c.sql), [06_reporting_c.sql](../../../sql/06_reporting_c.sql). Chạy lại 02 sau khi nạp dữ liệu lịch sử để bổ sung biên tháng. Kiểm tra lại biên trước mỗi năm mới.
-4. Gán tài khoản nghiệp vụ vào C_Operator, tài khoản tác vụ vào C_Job. Dùng kết nối thường, READ COMMITTED, không lồng giao dịch ngoài. Cấp quyền cho A/B/D đọc các cột cần dùng theo [hợp đồng](../../phan-cong.md). Tránh cấp quyền ghi trực tiếp, quyền quản trị hoặc quyền sửa gói cho tài khoản nghiệp vụ.
-5. Cấu hình scheduler của môi trường nhóm chạy [jobs_c.sql](../../../sql/jobs_c.sql) mỗi phút bằng C_Job. Đã chạy thử file trực tiếp, chưa bật lịch nền trên máy nhóm. Theo dõi lỗi và cột CanDoiSoatThangCu. Cần giải quyết lịch treo trước khi khóa sổ.
-6. A khóa dòng NHAN_VIEN bằng UPDLOCK,HOLDLOCK trong cùng giao dịch trước khi kiểm tra lịch đang đặt và đổi công tác. A kiểm tra cả lịch khi sửa giờ mở cửa. B giữ ổn định chủ gói, loại và hạn, kiểm tra số lịch giữ chỗ khi thay đổi số buổi. Đây là điều kiện liên module cần thử lại với code thật.
+Đã chạy trên SQL Server 2022, compatibility 160, với DDL, thủ tục và dữ liệu A/B/D của main tại 4dceecc. Từ gốc repo, dùng DB thử trống tên FitLife_A59_* đúng theo điều kiện seed A. Ví dụ với xác thực tích hợp, thay thông tin kết nối theo máy.
+
+```sh
+sqlcmd -S localhost -E -I -b -d FitLife_A59_Test -i sql/install_gd2.sql
+sqlcmd -S localhost -E -I -b -d FitLife_A59_Test -i sql/tests/c/team_seed.sql
+sqlcmd -S localhost -E -I -b -d FitLife_A59_Test -i sql/tests/c/team_check.sql
+```
+
+- [Bộ cài](../../../sql/install_gd2.sql) gọi [script tạo 13 bảng](../../../sql/create_tables.sql) rồi tạo thủ tục, index và quyền A–D. Nếu chỉ cần bảng, dùng create_tables.sql thay cho bộ cài. Không chạy cả hai trên cùng DB.
+- [Seed nhóm](../../../sql/tests/c/team_seed.sql) dùng dữ liệu chính thức A, B và kho D. Chọn 3.500 hội viên có gói PT đủ 20 buổi, mỗi ngày một lịch trong 20 ngày. Nạp 70.100 phiên, 70.000 lịch và 70.000 đánh giá. Script thay đổi số buổi của gói. Chỉ chạy trên DB thử mới. Không dùng d_setup.sql, d_mock_check_in.sql hay fixture.sql trên DB này. Bộ thử này không sinh 511.000 hóa đơn benchmark riêng của B/D.
+- [Kiểm tra ghép](../../../sql/tests/c/team_check.sql) tạo giao dịch thử D → B, xác thực QR và ghi log C, đặt lịch, kiểm tra A từ chối điều chuyển vướng lịch, hủy và đối chiếu 24 mốc lấp đầy D. [Log thực thi](team-check.txt). Kết quả NFR ở trên đo riêng trên lab, chưa đo lại với toàn bộ tải nhóm.
+- C_Dat, C_Huy, C_HoanThanh cùng dùng [khóa giao dịch PT của A](../a/protocol-a-c.md). Quyền C_Operator và C_Job chỉ gọi thủ tục, không cấp DML trực tiếp. Giữ SET options như 07_gate_fast_c.sql khi ghi, cấu hình lịch gọi [jobs_c.sql](../../../sql/jobs_c.sql) mỗi phút khi triển khai và kiểm tra CanDoiSoatThangCu. Máy thử chưa bật lịch nền.
+- B và D dùng chung sp_CapNhatDiemHang với tham số MaHD. Khi triển khai, cấu hình giờ máy chủ theo Việt Nam vì B/D dùng SYSDATETIME và A/C dùng giờ Việt Nam.
 
 ## Ví dụ gọi sau khi có dữ liệu
 

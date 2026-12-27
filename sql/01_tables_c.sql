@@ -1,0 +1,43 @@
+-- SQL Server 2022. Chạy sau bảng A, B. Khóa liên module tạm dùng int.
+SET XACT_ABORT ON;
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET NUMERIC_ROUNDABORT OFF;
+BEGIN TRANSACTION;
+CREATE TABLE dbo.CHECK_IN (
+    MaCI bigint IDENTITY PRIMARY KEY NONCLUSTERED ON [PRIMARY],
+    MaGHV int NOT NULL REFERENCES dbo.GOI_HOI_VIEN(MaGHV),
+    MaCN int NOT NULL REFERENCES dbo.CHI_NHANH(MaCN),
+    ThoiGianVao datetime2(3) NOT NULL,
+    ThoiGianRa datetime2(3) NULL,
+    ThietBiVao nvarchar(100) NOT NULL CHECK (LEN(ThietBiVao)>0),
+    ThietBiRa nvarchar(100) NULL,
+    CONSTRAINT CK_C_Phien CHECK (
+        (ThoiGianRa IS NULL AND ThietBiRa IS NULL) OR
+        (ThoiGianRa IS NOT NULL AND ThoiGianRa>ThoiGianVao))
+);
+CREATE UNIQUE CLUSTERED INDEX CX_C_Vao ON dbo.CHECK_IN(ThoiGianVao,MaCI);
+CREATE TABLE dbo.LICH_HEN_PT (
+    MaLH bigint IDENTITY PRIMARY KEY,
+    MaGHV int NOT NULL REFERENCES dbo.GOI_HOI_VIEN(MaGHV),
+    MaNV int NOT NULL REFERENCES dbo.NHAN_VIEN(MaNV),
+    MaCN int NOT NULL REFERENCES dbo.CHI_NHANH(MaCN),
+    NgayTap date NOT NULL,
+    ThoiGianBatDau time(0) NOT NULL,
+    TrangThai tinyint NOT NULL DEFAULT 0 CHECK (TrangThai IN (0,1,2)),
+    CONSTRAINT CK_C_Gio CHECK (DATEPART(minute,ThoiGianBatDau)=0 AND DATEPART(second,ThoiGianBatDau)=0)
+);
+-- R16 luôn bật, kể cả khi đo phương án cơ sở.
+CREATE UNIQUE INDEX UX_C_PT ON dbo.LICH_HEN_PT(MaNV,NgayTap,ThoiGianBatDau) WHERE TrangThai<>1;
+CREATE TABLE dbo.DANH_GIA_HLV (
+    MaDG bigint IDENTITY PRIMARY KEY,
+    MaLH bigint NOT NULL UNIQUE REFERENCES dbo.LICH_HEN_PT(MaLH),
+    Diem tinyint NOT NULL CHECK (Diem BETWEEN 1 AND 5),
+    NhanXet nvarchar(1000) NULL
+);
+COMMIT;
+GO

@@ -1,0 +1,11 @@
+PASS mixed batch, duplicates, invalid keys
+PASS EXEC dbo.C_Vao 20003,1,N'Gate' / EXEC dbo.C_Vao 20003,1,N'Gate' [(51001, []), (0, [(4,)])]
+PASS gate eligibility, rollback, multi-package exit, permissions
+PASS EXEC dbo.C_Dat 4,2,1,'20261216','10:00' / EXEC dbo.C_Dat 5,2,1,'20261216','10:00' [(51016, []), (0, [(3, 10005)])]
+PASS EXEC dbo.C_Dat 2,3,1,'20261216','11:00' / EXEC dbo.C_Dat 2,4,1,'20261216','11:00' [(0, [(5, 10002)]), (51013, [])]
+PASS EXEC dbo.C_Dat 3,3,1,'20261216','12:00' / EXEC dbo.C_Dat 3,4,1,'20261216','13:00' [(0, [(6, 10003)]), (51014, [])]
+PASS booking, cancellation boundary, jobs, ratings, history, occupancy
+PASS SET XACT_ABORT ON; BEGIN TRAN; DECLARE @id int; SELECT @id=MaNV F / EXEC dbo.C_Dat 7,6,1,'20261219','10:00' [(51012, []), (0, [(8, 10007)])]
+PASS INSERT dbo.LICH_HEN_PT(MaGHV,MaNV,MaCN,NgayTap,ThoiGianBatDau) VA / INSERT dbo.LICH_HEN_PT(MaGHV,MaNV,MaCN,NgayTap,ThoiGianBatDau) VA [(2601, []), (0, [])]
+PASS INSERT dbo.LICH_HEN_PT(MaGHV,MaNV,MaCN,NgayTap,ThoiGianBatDau) VA / INSERT dbo.LICH_HEN_PT(MaGHV,MaNV,MaCN,NgayTap,ThoiGianBatDau) VA [(0, []), (0, [])]
+PASS transfer contract, month boundary, UX_C_PT negative control

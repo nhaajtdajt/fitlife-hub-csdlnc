@@ -107,6 +107,6 @@ out.append("""
 
 [Kiểm thử](../../../sql/tests/c/check_cd.py) dùng SQLCMD tạo 13 bảng từ C, D tại [PR #85](https://github.com/nhaajtdajt/fitlife-hub-csdlnc/pull/85) và A/B mô phỏng. d_LapDay đếm đúng phiên qua tháng, loại phiên ra đúng T và cho phép tỷ lệ 101%. Trên bộ lớn, D và C_HienDien cùng trả 833 phiên tại CN1 lúc 19h. Sức chứa giả lập 100 và phân phối dồn giờ khiến tỷ lệ 833%, không phải số thực tế. [Log chạy](img/large/integration.txt).
 
-Khi ghép, dùng 06_reporting_c.sql thay cho IX_C_Demo trong demo D. Không chạy d_setup.sql và d_seed.sql của demo D lên CSDL chung vì log demo thiếu MaGHV và ThietBiVao. Ở main 4dceecc, B và D đã dùng cùng chữ ký sp_CapNhatDiemHang với MaHD. Xem [kiểm thử ghép nhóm](README.md). Cũng cần thống nhất giờ Việt Nam vì D dùng SYSDATETIME và C dùng UTC+7.
+Khi ghép, dùng 06_reporting_c.sql thay cho IX_C_Demo trong demo D. Không chạy d_setup.sql và d_seed.sql của demo D lên CSDL chung vì log demo thiếu MaGHV và ThietBiVao. Ở main 4dceecc, B và D đã dùng cùng chữ ký sp_CapNhatDiemHang với MaHD. Xem [kiểm thử ghép nhóm](README.md).
 """)
 (root / "benchmark.md").write_text("\n".join(out))

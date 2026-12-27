@@ -66,7 +66,7 @@ sqlcmd -S localhost -E -I -b -d FitLife_A59_Test -i sql/tests/c/team_check.sql
 - [Seed nhóm](../../../sql/tests/c/team_seed.sql) dùng dữ liệu chính thức A, B và kho D. Chọn 3.500 hội viên có gói PT đủ 20 buổi, mỗi ngày một lịch trong 20 ngày. Nạp 70.100 phiên, 70.000 lịch và 70.000 đánh giá. Script thay đổi số buổi của gói. Chỉ chạy trên DB thử mới. Không dùng d_setup.sql, d_mock_check_in.sql hay fixture.sql trên DB này. Bộ thử này không sinh 511.000 hóa đơn benchmark riêng của B/D.
 - [Kiểm tra ghép](../../../sql/tests/c/team_check.sql) tạo giao dịch thử D → B, xác thực QR và ghi log C, đặt lịch, kiểm tra A từ chối điều chuyển vướng lịch, hủy và đối chiếu 24 mốc lấp đầy D. [Log thực thi](team-check.txt). Kết quả NFR ở trên đo riêng trên lab, chưa đo lại với toàn bộ tải nhóm.
 - C_Dat, C_Huy, C_HoanThanh cùng dùng [khóa giao dịch PT của A](../a/protocol-a-c.md). Quyền C_Operator và C_Job chỉ gọi thủ tục, không cấp DML trực tiếp. Giữ SET options như 07_gate_fast_c.sql khi ghi, cấu hình lịch gọi [jobs_c.sql](../../../sql/jobs_c.sql) mỗi phút khi triển khai và kiểm tra CanDoiSoatThangCu. Máy thử chưa bật lịch nền.
-- B và D dùng chung sp_CapNhatDiemHang với tham số MaHD. Khi triển khai, cấu hình giờ máy chủ theo Việt Nam vì B/D dùng SYSDATETIME và A/C dùng giờ Việt Nam.
+- B và D dùng chung sp_CapNhatDiemHang với tham số MaHD. Cả bốn module tính theo giờ Việt Nam, không phụ thuộc múi giờ máy chủ.
 
 ## Ví dụ gọi sau khi có dữ liệu
 

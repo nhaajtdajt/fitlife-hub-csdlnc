@@ -24,7 +24,8 @@ BEGIN
         SELECT @hd MaHD;
         RETURN;
     END;
-    SET @luc=SYSDATETIME();
+    -- Giờ Việt Nam, không phụ thuộc múi giờ máy chủ.
+    SET @luc=DATEADD(HOUR, 7, SYSUTCDATETIME());
     SELECT @cn=n.MaCNHienTai
     FROM dbo.NHAN_VIEN n WITH(HOLDLOCK) JOIN dbo.LICH_SU_CONG_TAC l WITH(HOLDLOCK)
         ON l.MaNV=n.MaNV AND l.MaCN=n.MaCNHienTai

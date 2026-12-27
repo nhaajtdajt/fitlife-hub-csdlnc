@@ -102,11 +102,11 @@ def check(c, connect, clock):
     assert q("SELECT COUNT(*) FROM dbo.LICH_HEN_PT WHERE NgayTap='20261216'") == [(3,)]
     clock(c, "2026-12-15T10:00")
     q("UPDATE dbo.GOI_HOI_VIEN SET SoBuoiConLai=0 WHERE MaGHV=20001")
-    fail("EXEC dbo.C_HoanThanh", 51018)
+    assert q("EXEC dbo.C_HoanThanh") == [(0, 0, 1)]
     assert q(f"SELECT TrangThai FROM dbo.LICH_HEN_PT WHERE MaLH={lh}") == [(0,)]
     q("UPDATE dbo.GOI_HOI_VIEN SET SoBuoiConLai=1 WHERE MaGHV=20001")
-    assert q("EXEC dbo.C_HoanThanh") == [(1, 0)]
-    assert q("EXEC dbo.C_HoanThanh") == [(0, 0)]
+    assert q("EXEC dbo.C_HoanThanh") == [(1, 0, 0)]
+    assert q("EXEC dbo.C_HoanThanh") == [(0, 0, 0)]
     assert q("SELECT SoBuoiConLai FROM dbo.GOI_HOI_VIEN WHERE MaGHV=20001") == [(0,)]
     fail(f"EXEC dbo.C_DanhGia 2,{lh},4", 51019)
     fail(f"EXEC dbo.C_DanhGia 1,{lh},6", 547)
@@ -130,7 +130,7 @@ def check(c, connect, clock):
     q(
         "INSERT dbo.LICH_HEN_PT(MaGHV,MaNV,MaCN,NgayTap,ThoiGianBatDau) VALUES(10002,2,1,'20261111','10:00')"
     )
-    assert q("EXEC dbo.C_HoanThanh") == [(3, 1)]
+    assert q("EXEC dbo.C_HoanThanh") == [(3, 1, 0)]
     print("PASS booking, cancellation boundary, jobs, ratings, history, occupancy")
 
 

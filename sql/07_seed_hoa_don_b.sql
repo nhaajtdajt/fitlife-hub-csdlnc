@@ -65,7 +65,7 @@ INSERT dbo.CHI_TIET_HOA_DON (MaHD, MaHM, SoLuong, DonGia) SELECT MaHD, MaHM, SoL
 UPDATE v SET TongChiTieu = t.Nam, DiemTichLuy = t.Diem,
        Hang = CASE WHEN t.Nam >= 50000000 THEN 'Platinum' WHEN t.Nam >= 20000000 THEN 'Gold' ELSE 'Silver' END
 FROM dbo.HOI_VIEN AS v
-JOIN (SELECT MaHV, SUM(IIF(YEAR(NgayLap) = YEAR(SYSDATETIME()), TongTien, 0)) AS Nam, SUM(TongTien / 100000) AS Diem
+JOIN (SELECT MaHV, SUM(IIF(YEAR(NgayLap) = YEAR(DATEADD(HOUR, 7, SYSUTCDATETIME())), TongTien, 0)) AS Nam, SUM(TongTien / 100000) AS Diem
       FROM dbo.HOA_DON GROUP BY MaHV) AS t ON t.MaHV = v.MaHV;
 COMMIT;
 SELECT (SELECT COUNT(*) FROM dbo.HOA_DON) AS HoaDon, (SELECT COUNT(*) FROM dbo.CHI_TIET_HOA_DON) AS ChiTiet;

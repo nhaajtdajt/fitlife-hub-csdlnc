@@ -85,35 +85,49 @@ BEGIN
     COMMIT;
 END;
 GO
--- Mỗi lần chỉ xử lý một lịch trong giao dịch. Lấy khóa PT rồi khóa gói trước khi cập nhật lịch.
+-- Chốt danh sách lịch đến hạn một lần rồi xử lý từng lịch trong giao dịch riêng, nên luôn dừng.
+-- Lịch lỗi được hoàn tác, bỏ qua và đếm vào SoLichLoi, không chặn lịch của người khác; lần chạy sau thử lại.
+-- Lấy khóa PT rồi khóa gói trước khi cập nhật lịch.
 CREATE OR ALTER PROCEDURE dbo.C_HoanThanh AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
-    DECLARE @t datetime2(3)=dbo.C_Now(),@lh bigint,@goi int,@n int=0,@k int,@pt int;
+    IF @@TRANCOUNT<>0 THROW 51018,N'Phải chạy ngoài giao dịch',1;
+    DECLARE @t datetime2(3)=dbo.C_Now(),@i int=1,@lh bigint,@goi int,@n int=0,@loi int=0,@k int,@pt int;
+    DECLARE @den TABLE(i int IDENTITY PRIMARY KEY,MaLH bigint,MaGHV int,MaNV int);
+    INSERT @den(MaLH,MaGHV,MaNV) SELECT MaLH,MaGHV,MaNV FROM dbo.LICH_HEN_PT
+    WHERE TrangThai=0 AND NgayTap>=DATETRUNC(month,CAST(@t AS date))
+      AND (NgayTap<CAST(@t AS date) OR (NgayTap=CAST(@t AS date) AND ThoiGianBatDau<=CAST(@t AS time)))
+    ORDER BY NgayTap,ThoiGianBatDau,MaLH;
     WHILE 1=1
     BEGIN
-        SELECT TOP(1) @lh=MaLH,@goi=MaGHV,@pt=MaNV FROM dbo.LICH_HEN_PT
-        WHERE TrangThai=0 AND NgayTap>=DATETRUNC(month,CAST(@t AS date))
-          AND (NgayTap<CAST(@t AS date) OR (NgayTap=CAST(@t AS date) AND ThoiGianBatDau<=CAST(@t AS time)))
-        ORDER BY NgayTap,ThoiGianBatDau,MaLH;
+        SELECT @lh=MaLH,@goi=MaGHV,@pt=MaNV FROM @den WHERE i=@i;
         IF @@ROWCOUNT=0 BREAK;
-        BEGIN TRAN;
-        EXEC dbo.C_KhoaPT @pt;
-        SELECT @k=SoBuoiConLai FROM dbo.GOI_HOI_VIEN WITH(UPDLOCK) WHERE MaGHV=@goi;
-        UPDATE dbo.LICH_HEN_PT SET TrangThai=2 WHERE MaLH=@lh AND MaNV=@pt AND MaGHV=@goi AND TrangThai=0
-          AND NgayTap>=DATETRUNC(month,CAST(dbo.C_Now() AS date))
-          AND DATEADD(hour,DATEPART(hour,ThoiGianBatDau),CAST(NgayTap AS datetime2))<=@t;
-        IF @@ROWCOUNT=1
-        BEGIN
-            UPDATE dbo.GOI_HOI_VIEN SET SoBuoiConLai=SoBuoiConLai-1 WHERE MaGHV=@goi AND SoBuoiConLai>0;
-            IF @@ROWCOUNT<>1 THROW 51018,N'Số buổi không khớp lịch',1;
-            SET @n+=1;
-        END;
-        COMMIT;
+        SET @i+=1;
+        BEGIN TRY
+            BEGIN TRAN;
+            EXEC dbo.C_KhoaPT @pt;
+            SELECT @k=SoBuoiConLai FROM dbo.GOI_HOI_VIEN WITH(UPDLOCK) WHERE MaGHV=@goi;
+            -- Không còn khớp nghĩa là vừa bị hủy, hoặc đã sang tháng mới (R21): để nguyên.
+            UPDATE dbo.LICH_HEN_PT SET TrangThai=2 WHERE MaLH=@lh AND MaNV=@pt AND MaGHV=@goi AND TrangThai=0
+              AND NgayTap>=DATETRUNC(month,CAST(dbo.C_Now() AS date));
+            IF @@ROWCOUNT=1
+            BEGIN
+                UPDATE dbo.GOI_HOI_VIEN SET SoBuoiConLai=SoBuoiConLai-1 WHERE MaGHV=@goi AND SoBuoiConLai>0;
+                IF @@ROWCOUNT<>1 THROW 51018,N'Số buổi không khớp lịch',1;
+                COMMIT;
+                SET @n+=1;
+            END
+            ELSE COMMIT;
+        END TRY
+        BEGIN CATCH
+            IF XACT_STATE()<>0 ROLLBACK;
+            SET @loi+=1;
+        END CATCH;
     END;
     SELECT @n AS SoLichHoanThanh,
-        (SELECT COUNT(*) FROM dbo.LICH_HEN_PT WHERE TrangThai=0 AND NgayTap<DATETRUNC(month,CAST(@t AS date))) AS CanDoiSoatThangCu;
+        (SELECT COUNT(*) FROM dbo.LICH_HEN_PT WHERE TrangThai=0 AND NgayTap<DATETRUNC(month,CAST(dbo.C_Now() AS date))) AS CanDoiSoatThangCu,
+        @loi AS SoLichLoi;
 END;
 GO
 CREATE OR ALTER PROCEDURE dbo.C_DanhGia @MaHV int,@MaLH bigint,@Diem int,@NhanXet nvarchar(1000)=NULL AS

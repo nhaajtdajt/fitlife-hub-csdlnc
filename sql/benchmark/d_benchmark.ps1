@@ -40,7 +40,7 @@ function Pay($name) {
     $script:rows += [pscustomobject]@{ TruongHop = $name; LogicalReads = $null; ThoiGianMs = [Math]::Round((Median $ms), 2) }
 }
 # Tháng trước, chi nhánh 1.
-$t = (Run "SELECT CONVERT(CHAR(8), DATEADD(MONTH, -1, DATETRUNC(MONTH, SYSDATETIME())), 112), CONVERT(CHAR(8), DATETRUNC(MONTH, SYSDATETIME()), 112), CONVERT(CHAR(8), DATEADD(DAY, -45, SYSDATETIME()), 112)")[0].Split('|')
+$t = (Run "SELECT CONVERT(CHAR(8), DATEADD(MONTH, -1, DATETRUNC(MONTH, DATEADD(HOUR, 7, SYSUTCDATETIME()))), 112), CONVERT(CHAR(8), DATETRUNC(MONTH, DATEADD(HOUR, 7, SYSUTCDATETIME())), 112), CONVERT(CHAR(8), DATEADD(DAY, -45, DATEADD(HOUR, 7, SYSUTCDATETIME())), 112)")[0].Split('|')
 $goc = "SELECT SUM(TongTien) FROM dbo.HOA_DON WHERE MaCN = 1 AND NgayLap >= '$($t[0])' AND NgayLap < '$($t[1])' OPTION (EXPAND VIEWS);"
 Pay 'D1-1-truoc-toi-uu'
 $a = Measure-Case 'D2-1-bang-goc' $goc

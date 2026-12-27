@@ -21,7 +21,12 @@ DECLARE @qr nvarchar(max)=CONCAT('[',@gym,',',@goi,']');
 DECLARE @result table(q varchar(8000));
 INSERT @result EXEC dbo.C_TraCongNhanh @qr;
 IF NOT EXISTS(SELECT 1 FROM @result WHERE q='10') THROW 51802,N'Sai quyền gói vừa mua',1;
+-- Mở cửa cả ngày trong lúc thử để chạy được vào mọi giờ, rồi trả lại giờ cũ.
+DECLARE @mo time(0),@dong time(0);
+SELECT @mo=GioMoCua,@dong=GioDongCua FROM dbo.CHI_NHANH WHERE MaCN=@cn;
+UPDATE dbo.CHI_NHANH SET GioMoCua='00:00',GioDongCua='23:59:59' WHERE MaCN=@cn;
 EXEC dbo.C_Vao @gym,@cn,N'Team';
+UPDATE dbo.CHI_NHANH SET GioMoCua=@mo,GioDongCua=@dong WHERE MaCN=@cn;
 EXEC dbo.C_Dat @hv,@pt,@cn,@tomorrow,'10:00';
 DECLARE @lh bigint=(SELECT MaLH FROM dbo.LICH_HEN_PT WHERE MaGHV=@goi AND TrangThai=0);
 IF @lh IS NULL THROW 51803,N'Thiếu lịch',1;

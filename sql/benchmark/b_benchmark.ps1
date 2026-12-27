@@ -39,7 +39,7 @@ function Measure-Case($name, $sql) {
 }
 $hv = (Run "SELECT TOP (1) MaHV FROM dbo.HOA_DON WHERE MaHV > 60000 GROUP BY MaHV HAVING COUNT(*) = 10 ORDER BY MaHV")[0]
 $sdt = (Run "SELECT SDT FROM dbo.HOI_VIEN WHERE MaHV = $hv")[0]
-$nam = "NgayLap >= DATEFROMPARTS(YEAR(SYSDATETIME()), 1, 1) AND NgayLap < DATEFROMPARTS(YEAR(SYSDATETIME()) + 1, 1, 1)"
+$nam = "NgayLap >= DATEFROMPARTS(YEAR(DATEADD(HOUR, 7, SYSUTCDATETIME())), 1, 1) AND NgayLap < DATEFROMPARTS(YEAR(DATEADD(HOUR, 7, SYSUTCDATETIME())) + 1, 1, 1)"
 Write-Host "Hội viên đo: $hv"
 [void](Run "DROP INDEX IF EXISTS IX_Thu_HoaDon ON dbo.HOA_DON; DROP INDEX IF EXISTS IX_Thu_Hang ON dbo.HOI_VIEN; DROP INDEX IF EXISTS IX_B_GOI_HOI_VIEN_HoiVien ON dbo.GOI_HOI_VIEN;
     UPDATE STATISTICS dbo.HOA_DON WITH FULLSCAN; UPDATE STATISTICS dbo.HOI_VIEN WITH FULLSCAN; UPDATE STATISTICS dbo.GOI_HOI_VIEN WITH FULLSCAN;")
@@ -129,7 +129,7 @@ try {
     $tt += Pay 'cong-don-khi-job-dang-chay' $Workers { $j = [Diagnostics.Stopwatch]::StartNew(); [void](Run 'EXEC dbo.b_ResetHangDauNam'); $script:jobMs = $j.Elapsed.TotalMilliseconds }
     Write-Host "Job đầu năm: $([Math]::Round($script:jobMs)) ms"
 } finally { $db.Close(); $db.Open(); [void](Run "$moi"); [void](Run 'DROP INDEX IF EXISTS IX_Thu_HoaDon ON dbo.HOA_DON') }
-$lech = (Run "SELECT COUNT(*) FROM dbo.HOI_VIEN v LEFT JOIN (SELECT MaHV, SUM(IIF(YEAR(NgayLap) = YEAR(SYSDATETIME()), TongTien, 0)) n, SUM(TongTien / 100000) d FROM dbo.HOA_DON GROUP BY MaHV) h ON h.MaHV = v.MaHV
+$lech = (Run "SELECT COUNT(*) FROM dbo.HOI_VIEN v LEFT JOIN (SELECT MaHV, SUM(IIF(YEAR(NgayLap) = YEAR(DATEADD(HOUR, 7, SYSUTCDATETIME())), TongTien, 0)) n, SUM(TongTien / 100000) d FROM dbo.HOA_DON GROUP BY MaHV) h ON h.MaHV = v.MaHV
     WHERE v.TongChiTieu <> ISNULL(h.n, 0) OR v.DiemTichLuy <> ISNULL(h.d, 0)")[0]
 $ver = (Run "SELECT CONCAT(CONVERT(VARCHAR(50), SERVERPROPERTY('ProductVersion')), ' ', CONVERT(VARCHAR(80), SERVERPROPERTY('Edition')), ', compatibility ', (SELECT compatibility_level FROM sys.databases WHERE database_id = DB_ID()))")[0]
 $db.Close()

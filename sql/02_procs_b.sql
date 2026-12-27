@@ -1,4 +1,5 @@
 -- Task #56: GĐ2 Module B - thủ tục hội viên, gói, điểm/hạng.
+-- Mọi ngày giờ tính theo giờ Việt Nam (UTC+7) như module A, C, vì SQL Server trong Docker thường chạy giờ UTC.
 -- Chạy sau 01_tables_a.sql và 01_tables_b.sql. Mã lỗi của module B: 51400-51499.
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
@@ -32,7 +33,7 @@ BEGIN
     WHERE d.MaHD = @MaHD AND m.LoaiHangMuc <> N'Sản phẩm';
 
     -- Hóa đơn lập trước nửa đêm 31/12 nhưng xử lý sau đó không được cộng vào năm mới.
-    SET @CongNam = IIF(YEAR(@NgayLap) = YEAR(SYSDATETIME()), @TongTien, 0);
+    SET @CongNam = IIF(YEAR(@NgayLap) = YEAR(DATEADD(HOUR, 7, SYSUTCDATETIME())), @TongTien, 0);
 
     -- R10, R11: chỉ sửa đúng một dòng hội viên, không đọc lại hóa đơn cũ.
     UPDATE dbo.HOI_VIEN
@@ -54,7 +55,7 @@ BEGIN
     IF @@TRANCOUNT <> 0
         THROW 51402, N'Phải chạy ngoài giao dịch', 1;
 
-    DECLARE @DauNam DATETIME2(3) = DATEFROMPARTS(YEAR(SYSDATETIME()), 1, 1),
+    DECLARE @DauNam DATETIME2(3) = DATEFROMPARTS(YEAR(DATEADD(HOUR, 7, SYSUTCDATETIME())), 1, 1),
             @Tu INT = 0, @Den INT, @Khoa INT, @SoDongSua INT = 0;
     WHILE 1 = 1
     BEGIN
@@ -95,7 +96,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
-    DECLARE @MaCN INT, @HomNay DATE = SYSDATETIME();
+    DECLARE @MaCN INT, @HomNay DATE = DATEADD(HOUR, 7, SYSUTCDATETIME());
     SELECT @HoTen = NULLIF(TRIM(@HoTen), N''), @Email = NULLIF(TRIM(@Email), '');
     IF @HoTen IS NULL OR LEN(@HoTen) > 100 OR LEN(@Email) > 100
        OR @SDT IS NULL OR LEN(@SDT) <> 10 OR @SDT LIKE '%[^0-9]%' OR @SDT NOT LIKE '0%'
@@ -140,7 +141,7 @@ CREATE OR ALTER PROCEDURE dbo.b_TraCuuHoiVien
 AS
 BEGIN
     SET NOCOUNT ON;
-    DECLARE @HomNay DATE = SYSDATETIME();
+    DECLARE @HomNay DATE = DATEADD(HOUR, 7, SYSUTCDATETIME());
     IF IIF(@MaHV IS NULL, 0, 1) + IIF(@SDT IS NULL, 0, 1) + IIF(@CCCD IS NULL, 0, 1) <> 1
         THROW 51408, N'Tìm theo đúng một trong: mã, số điện thoại, CCCD', 1;
     IF @SDT IS NOT NULL  SELECT @MaHV = MaHV FROM dbo.HOI_VIEN WHERE SDT = @SDT;
@@ -217,7 +218,7 @@ CREATE OR ALTER PROCEDURE dbo.b_SapHetHan
 AS
 BEGIN
     SET NOCOUNT ON;
-    DECLARE @HomNay DATE = SYSDATETIME();
+    DECLARE @HomNay DATE = DATEADD(HOUR, 7, SYSUTCDATETIME());
     SELECT v.MaHV, v.HoTen, v.SDT, MAX(g.NgayHetHan) AS NgayHetHan
     FROM dbo.HOI_VIEN AS v
     JOIN dbo.GOI_HOI_VIEN AS g ON g.MaHV = v.MaHV
@@ -235,7 +236,7 @@ CREATE OR ALTER PROCEDURE dbo.b_LauChuaQuayLai
 AS
 BEGIN
     SET NOCOUNT ON;
-    DECLARE @HomNay DATE = SYSDATETIME();
+    DECLARE @HomNay DATE = DATEADD(HOUR, 7, SYSUTCDATETIME());
     SELECT v.MaHV, v.HoTen, v.SDT
     FROM dbo.HOI_VIEN AS v
     WHERE v.MaCN = @MaCN

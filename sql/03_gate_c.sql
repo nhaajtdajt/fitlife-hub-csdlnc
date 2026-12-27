@@ -25,6 +25,9 @@ BEGIN
     SET XACT_ABORT ON;
     BEGIN TRAN;
     DECLARE @t datetime2(3)=dbo.C_Now(),@loi nvarchar(200),@con int;
+    -- Vào sau giờ đóng cửa thì job cuối ngày không đóng được phiên. Sai mã chi nhánh do khóa ngoại chặn.
+    IF EXISTS (SELECT 1 FROM dbo.CHI_NHANH WHERE MaCN=@MaCN AND (CAST(@t AS time)<GioMoCua OR CAST(@t AS time)>=GioDongCua))
+        THROW 51022,N'Ngoài giờ mở cửa',1;
     SELECT @con=SoBuoiConLai FROM dbo.GOI_HOI_VIEN WITH(UPDLOCK,HOLDLOCK) WHERE MaGHV=@MaGHV;
     SELECT @loi=LyDo FROM dbo.C_Quyen(@MaGHV,@t);
     IF @@ROWCOUNT=0 THROW 51000,N'Mã gói không tồn tại',1;

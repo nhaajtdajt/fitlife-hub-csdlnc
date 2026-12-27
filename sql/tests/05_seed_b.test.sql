@@ -16,7 +16,7 @@ INSERT @k SELECT N'R13: số gói khác số lượng trên hóa đơn', COUNT(*
                JOIN dbo.HANG_MUC_CUNG_CAP m ON m.MaHM = d.MaHM WHERE m.LoaiHangMuc <> N'Sản phẩm' GROUP BY h.MaHV, d.MaHM, CONVERT(DATE, h.NgayLap)) d
     ON d.MaHV = g.MaHV AND d.MaHM = g.MaHM AND d.Ngay = g.Ngay WHERE ISNULL(g.n, 0) <> ISNULL(d.n, 0);
 INSERT @k SELECT N'R11: chi tiêu hoặc điểm lệch hóa đơn', COUNT(*) FROM dbo.HOI_VIEN v
-    LEFT JOIN (SELECT MaHV, SUM(IIF(YEAR(NgayLap) = YEAR(SYSDATETIME()), TongTien, 0)) AS Nam, SUM(TongTien / 100000) AS Diem FROM dbo.HOA_DON GROUP BY MaHV) h ON h.MaHV = v.MaHV
+    LEFT JOIN (SELECT MaHV, SUM(IIF(YEAR(NgayLap) = YEAR(DATEADD(HOUR, 7, SYSUTCDATETIME())), TongTien, 0)) AS Nam, SUM(TongTien / 100000) AS Diem FROM dbo.HOA_DON GROUP BY MaHV) h ON h.MaHV = v.MaHV
     WHERE v.TongChiTieu <> ISNULL(h.Nam, 0) OR v.DiemTichLuy <> ISNULL(h.Diem, 0);
 INSERT @k SELECT N'Tổng tiền hóa đơn lệch chi tiết', COUNT(*) FROM dbo.HOA_DON h
     LEFT JOIN (SELECT MaHD, SUM(SoLuong * DonGia) AS t FROM dbo.CHI_TIET_HOA_DON GROUP BY MaHD) d ON d.MaHD = h.MaHD WHERE d.t IS NULL OR h.TongTien <> d.t - h.GiamGia;

@@ -14,7 +14,7 @@ Cả hai thủ tục được làm nóng trước bài đối chứng. Mỗi nh�
 
 ## Phương án
 
-[07_gate_fast_c.sql](../../../sql/07_gate_fast_c.sql) tạo indexed view C_QuyenCong có khóa MaGHV. SQL Server duy trì điều kiện loại gói và số lượt trong cùng giao dịch cập nhật bảng nguồn. Từng lần đọc vẫn kiểm tra ngày kích hoạt và hết hạn bằng ngày Việt Nam. NOEXPAND đọc trực tiếp chỉ mục của view. Đổi lại, ghi gói và đổi danh mục phát sinh thêm chi phí, cần đo lại với B. SCHEMABINDING ràng buộc các cột nguồn, cần phối hợp B trước khi thay đổi DDL. Giữ các SET option đầu file cho mọi kết nối ghi, gồm cả D khi thanh toán.
+[07_gate_fast_c.sql](../../../sql/07_gate_fast_c.sql) tạo indexed view C_QuyenCong có khóa MaGHV. SQL Server duy trì điều kiện loại gói và số lượt trong cùng giao dịch cập nhật bảng nguồn. Từng lần đọc vẫn kiểm tra ngày kích hoạt và hết hạn bằng ngày Việt Nam. NOEXPAND đọc trực tiếp chỉ mục của view. Đổi lại, ghi gói và đổi danh mục phát sinh thêm chi phí. Đo ngày 27/12/2026 trên SQL Server 2022 Express với bốn module đã ghép, 800 lần `d_ThanhToan` mua một gói Gym cho mỗi trường hợp, xen kẽ có và không có chỉ mục của view: trung vị đều 8,3 ms, p95 đều 12,6 ms, không thấy chậm đi. SCHEMABINDING ràng buộc các cột nguồn, cần phối hợp B trước khi thay đổi DDL. Giữ các SET option đầu file cho mọi kết nối ghi, gồm cả D khi thanh toán.
 
 Cài 07 sau 01–06 và bảng A/B. Gọi bằng tài khoản C_Operator. Ví dụ trong lab cố định ngày 15/12/2026:
 

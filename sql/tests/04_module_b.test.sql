@@ -39,7 +39,7 @@ BEGIN
 END;
 GO
 SET NOCOUNT ON;
-DECLARE @nay DATE = SYSDATETIME(), @ra NVARCHAR(400);
+DECLARE @nay DATE = DATEADD(HOUR, 7, SYSUTCDATETIME()), @ra NVARCHAR(400);
 INSERT dbo.CHI_NHANH VALUES (N'CN1', N'x', '0900000000', '06:00', '22:00', 100), (N'CN2', N'x', '0900000000', '06:00', '22:00', 100);
 INSERT dbo.NHAN_VIEN VALUES (N'Lễ tân', '0900000001', N'Lễ tân', 1, 0), (N'Đã nghỉ', '0900000002', N'Lễ tân', NULL, 0);
 INSERT dbo.LICH_SU_CONG_TAC VALUES (1, 1, '20200101', NULL);
@@ -175,7 +175,7 @@ INSERT dbo.KQ VALUES (N'Phân bổ hạng, hạng không có ai vẫn hiện', N
 GO
 -- Gói đã hết buổi hoặc hết hạn không hiện khi tra cứu (chạy riêng vì thủ tục trả hai kết quả).
 SET NOCOUNT ON;
-DECLARE @nay DATE = SYSDATETIME();
+DECLARE @nay DATE = DATEADD(HOUR, 7, SYSUTCDATETIME());
 INSERT dbo.GOI_HOI_VIEN (MaHV, MaHM, NgayKichHoat, NgayHetHan, SoBuoiConLai) VALUES
     (1, 4, @nay, DATEADD(DAY, 6, @nay), 0), (1, 1, DATEADD(DAY, -40, @nay), DATEADD(DAY, -1, @nay), NULL), (1, 3, DATEADD(DAY, -80, @nay), @nay, 5);
 PRINT N'-- Tra cứu Lan: phải ra đúng 2 gói (PT hết hạn hôm nay, Gym còn 7 ngày)';

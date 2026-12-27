@@ -19,10 +19,10 @@ Giờ lưu theo Việt Nam, C_Now cộng 7 giờ vào UTC. Cổng hoạt động
 | Ràng buộc | Cơ chế và lý do |
 |---|---|
 | R06 | CHECK trên thứ tự vào/ra, miền trạng thái 0/1/2, điểm 1–5. FK chặn mã không có thật |
-| R14 | C_Quyen kiểm tra loại và hạn. C_Vao giữ UPDLOCK trên gói trước khi kiểm tra, trừ lượt nếu hữu hạn và thêm log trong một giao dịch XACT_ABORT. Mã lỗi 51000–51002 |
+| R14 | C_Quyen kiểm tra loại và hạn. C_Vao giữ UPDLOCK trên gói trước khi kiểm tra, trừ lượt nếu hữu hạn và thêm log trong một giao dịch XACT_ABORT. Quét ngoài giờ mở cửa bị từ chối (51022) để job cuối ngày luôn đóng được phiên. Mã lỗi 51000–51002 |
 | R15–R16 | C_Khung sinh giờ tròn 0–22, kiểm tra trọn 60 phút trong giờ hoạt động. UX_C_PT loại lịch đã hủy. Lỗi unique 2601/2627 khi đặt được trả thành 51016 |
 | R17–R19 | C_Dat khóa nhân viên rồi hội viên, kiểm tra lịch xuyên các gói và công tác tính cả hai biên. Chọn gói PT đủ hạn có số buổi lớn hơn số lịch giữ. Ưu tiên hạn sớm, rồi mã nhỏ. Cần A/B phối hợp như [hướng dẫn](README.md) |
-| R20–R21 | C_Huy chỉ đổi 0 thành 1 nếu đúng chủ và đúng hạn. C_HoanThanh khóa gói, đổi 0 thành 2 và trừ buổi trong giao dịch nhỏ. Không sửa lịch tháng trước. Tác vụ báo số lịch cũ chưa hoàn tất để đối soát thay vì thay đổi hoa hồng kỳ đã khóa |
+| R20–R21 | C_Huy chỉ đổi 0 thành 1 nếu đúng chủ và đúng hạn. C_HoanThanh khóa gói, đổi 0 thành 2 và trừ buổi trong giao dịch nhỏ. Lịch lỗi bị bỏ qua và báo ở SoLichLoi, không chặn lịch sau. Không sửa lịch tháng trước. Tác vụ báo số lịch cũ chưa hoàn tất để đối soát thay vì thay đổi hoa hồng kỳ đã khóa |
 | R22 | C_DanhGia lọc chủ lịch và trạng thái 2 trước INSERT. UNIQUE trên MaLH chặn cả hai yêu cầu chấm đồng thời |
 
 R14, R15, R17–R22 có phần được thực thi qua thủ tục và phân quyền. C_Operator và C_Job bị cấm DML trực tiếp trên ba bảng. Quản trị viên và script nạp lịch sử có thể bỏ qua kiểm tra trong thủ tục. Không cấp tài khoản quản trị cho nghiệp vụ.

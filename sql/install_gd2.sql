@@ -12,6 +12,8 @@ GO
 GO
 :r sql/05_permissions_a.sql
 GO
+:r sql/06_admin_procs_a.sql
+GO
 :r sql/02_procs_b.sql
 GO
 :r sql/03_indexes_b.sql

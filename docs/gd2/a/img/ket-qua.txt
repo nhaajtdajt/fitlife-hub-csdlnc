@@ -1,0 +1,19 @@
+2026-12-29 21:46 | SQL Server 16.0.4335.5 Express Edition (64-bit), l?ch PT: 73900, giai do?n công tác: 1000
+PT 1, tháng 11/2026; toàn bộ: tháng 12/2026
+
+TruongHop                         LogicalReads ThoiGianMs
+---------                         ------------ ----------
+A1-tra-1-quet-bang                           6       0.95
+A1-tra-2-unique-MaNV-NgayBatDau              6       1.29
+A1-hoahong-motPT-1                        1170       10.6
+A1-hoahong-toanbo-1                     793400    1210.52
+A1-tra-3-index-bao-phu                       2       1.33
+A1-hoahong-motPT-2-index-bao-phu           852      12.95
+A1-hoahong-toanbo-2-index-bao-phu       567120     1036.6
+A3-danhsach-1-quet-bang                     11        1.7
+A3-danhsach-2-co-index                       2        1.1
+
+
+Tính theo chi nhánh hiện tại (sai) so với tại ngày dạy (đúng), tháng 11/2026:
+SoBuoi|BuoiSaiChiNhanh|PTBiAnhHuong|TienDung|TienSai
+3780|1998|60|429300000|385740000

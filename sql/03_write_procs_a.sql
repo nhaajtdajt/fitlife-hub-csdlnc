@@ -17,8 +17,9 @@ BEGIN
   IF @rc<0 THROW 51201,N'PT lock unavailable (timeout/cancel/deadlock); transaction rolled back.',1;
   SET @D=CONVERT(DATE,SYSDATETIMEOFFSET() AT TIME ZONE 'SE Asia Standard Time');
   SET @D1=DATEADD(day,1,@D);
-  IF NOT EXISTS(SELECT 1 FROM dbo.NHAN_VIEN WHERE MaNV=@MaNV AND ChucVu=N'PT')
-   THROW 51202,N'Unknown PT.',1;
+  -- Mọi chức vụ đều điều chuyển được; chỉ PT mới có lịch để kiểm tra vướng.
+  IF NOT EXISTS(SELECT 1 FROM dbo.NHAN_VIEN WHERE MaNV=@MaNV)
+   THROW 51202,N'Unknown employee.',1;
   IF NOT EXISTS(SELECT 1 FROM dbo.CHI_NHANH WHERE MaCN=@MaCNDich)
    THROW 51203,N'Unknown destination.',1;
   IF (SELECT COUNT_BIG(*) FROM dbo.LICH_SU_CONG_TAC WHERE MaNV=@MaNV

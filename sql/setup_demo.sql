@@ -8,6 +8,8 @@ IF DB_NAME() NOT LIKE N'FitLife[_]Demo%' THROW 51990, N'Chỉ chạy trên datab
 GO
 :r sql/install_gd2.sql
 GO
+:r sql/09_so_sanh.sql
+GO
 SET NOCOUNT ON;
 DECLARE @db SYSNAME = DB_NAME(), @ref DATE = dbo.C_Now();
 EXEC sys.sp_set_session_context N'A.Dataset', N'Realistic';
@@ -26,6 +28,12 @@ GO
 :r sql/07_seed_hoa_don_b.sql
 GO
 :r sql/tests/c/seed.sql
+GO
+:r sql/08_seed_lich_pt.sql
+GO
+:r sql/08_seed_luot_vao.sql
+GO
+:r sql/10_ten_demo.sql
 GO
 :r sql/02_indexes_c.sql
 GO

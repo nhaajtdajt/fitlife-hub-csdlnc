@@ -73,8 +73,8 @@ CREATE OR ALTER PROCEDURE dbo.C_HienDien @MaCN int,@T datetime2(3)=NULL AS
 BEGIN
     SET NOCOUNT ON;
     SET @T=ISNULL(@T,dbo.C_Now());
-    SELECT c.MaCI,g.MaHV,c.ThoiGianVao,n.SucChua,COUNT_BIG(*) OVER() AS SoPhien
-    FROM dbo.CHECK_IN c JOIN dbo.GOI_HOI_VIEN g ON g.MaGHV=c.MaGHV
+    SELECT c.MaCI,g.MaHV,c.ThoiGianVao,n.SucChua,COUNT_BIG(*) OVER() AS SoPhien,v.HoTen,c.MaGHV,c.ThietBiVao
+    FROM dbo.CHECK_IN c JOIN dbo.GOI_HOI_VIEN g ON g.MaGHV=c.MaGHV JOIN dbo.HOI_VIEN v ON v.MaHV=g.MaHV
     JOIN dbo.CHI_NHANH n ON n.MaCN=c.MaCN
     WHERE c.MaCN=@MaCN AND c.ThoiGianVao<=@T AND (c.ThoiGianRa IS NULL OR c.ThoiGianRa>@T);
 END;

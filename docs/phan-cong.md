@@ -52,7 +52,7 @@ Mỗi người viết cho module mình. Quy trình viết cụ thể hơn đề:
 | Người | Ví dụ mẫu | Phụ thuộc |
 |---|---|---|
 | **A** | _Điều chuyển nhân viên:_ quản lý nhân sự gửi yêu cầu → hệ thống đóng giai đoạn công tác cũ (ghi ngày kết thúc) và mở giai đoạn mới. Trước khi ghi, chặn nếu còn lịch PT chưa hủy không phù hợp sau thay đổi; dùng dữ liệu C. ~10 lần/tháng, **thấp**. _Tính hoa hồng tháng:_ ~2 lần/tháng/chi nhánh, **thấp** nhưng truy vấn nặng. | **Không phụ thuộc ai.** Buổi dạy PT lấy từ `LICH_HEN_PT` (cột đã chốt ở 1.0) |
-| **B** | _Mua gói:_ hội viên thanh toán → tạo `GOI_HOI_VIEN` bắt đầu ngày mua; hết hạn = ngày mua + thời hạn tháng − 1 ngày (vé lượt: hạn 7 ngày). ~390 lần/ngày, **trung bình**. _Cộng điểm/hạng khi thanh toán:_ mỗi hóa đơn cộng một lần vào `HOI_VIEN`, ~1.400 lần/ngày, **cao** (vấn đề 4). | **Không phụ thuộc ai.** Hóa đơn lấy từ `HOA_DON` (cột đã chốt) |
+| **B** | _Mua gói:_ hội viên thanh toán → tạo `GOI_HOI_VIEN` bắt đầu ngày mua; hết hạn = ngày mua + thời hạn tháng − 1 ngày (vé lượt: hạn 7 ngày). ~690 gói/ngày (390 Gym/Yoga/vé lượt, 100 PT, 200 Spa), **trung bình**. _Cộng điểm/hạng khi thanh toán:_ mỗi hóa đơn cộng một lần vào `HOI_VIEN`, ~1.400 lần/ngày, **cao** (vấn đề 4). | **Không phụ thuộc ai.** Hóa đơn lấy từ `HOA_DON` (cột đã chốt) |
 | **C** | _Check-in:_ quét mã QR của gói → kiểm tra gói còn hạn, không phải PT → ghi log vào/ra. Đề ghi >10.000 lượt quét đồng thời toàn hệ thống trong 17h–20h; không đồng nhất với số lượt cộng dồn. Tần suất minh họa và các đơn vị tải xem bảng giả định chung. _Đặt lịch PT:_ chọn PT, ngày giờ → tạo lịch Đã đặt. | **Không phụ thuộc ai.** Gói lấy từ `GOI_HOI_VIEN` (cột đã chốt); gói PT không mở cổng |
 | **D** | _Lập hóa đơn:_ nhân viên chọn gói/sản phẩm → tính tổng, giảm giá → chọn hình thức thanh toán. ~1.400 lần/ngày, **cao**. _Báo cáo doanh thu:_ 12 lần/ngày (mỗi chi nhánh một lần), **thấp** nhưng nặng. | **Không phụ thuộc ai** |
 
@@ -205,5 +205,5 @@ Ví dụ mẫu (C, xem lịch PT): bật `SET STATISTICS IO, TIME ON`, chạy tr
 
 - Mỗi người làm trên nhánh riêng (`a/...`, `b/...`), merge vào `main` qua PR có ít nhất 1 người review.
 - Tài liệu: `docs/gd1/<module>/`, `docs/gd2/<module>/` (`a`, `b`, `c`, `d`).
-- Script SQL Server: `sql/` — tên file có số thứ tự chạy, ví dụ `sql/01_tables_a.sql`.
+- Script SQL Server: `sql/` — số đầu tên file là thứ tự trong module, ví dụ `sql/01_tables_a.sql`; thứ tự ghép bốn module ở `sql/install_gd2.sql`. Mã lỗi theo dải trong [hồ sơ GĐ2](gd2/README.md#mã-lỗi).
 - Ảnh đo hiệu năng: `docs/gd2/<module>/img/`. Ứng dụng: `app/`.

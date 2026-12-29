@@ -1,10 +1,10 @@
-IF DB_NAME()<>'FitLife_D_Kiet_Demo' THROW 51020,N'Chỉ chạy trên DB demo',1;
+IF DB_NAME()<>'FitLife_D_Kiet_Demo' THROW 51520,N'Chỉ chạy trên DB demo',1;
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 SET ARITHABORT ON;
 BEGIN TRAN;
 IF EXISTS(SELECT 1 FROM dbo.HOA_DON WITH(TABLOCKX) WHERE NgayLap<'20260101')
-    THROW 51021,N'Đã có hóa đơn lịch sử',1;
+    THROW 51521,N'Đã có hóa đơn lịch sử',1;
 INSERT dbo.HOA_DON(MaHV,MaNV,MaCN,NgayLap,GiamGia,TongTien,HinhThucThanhToan,DauVanTay)
 SELECT 1+value%2,1+value%2,1+value%2,DATEADD(second,value*60,'20250101'),
        5000,80000,N'Tiền mặt',0x00 FROM GENERATE_SERIES(0,499999);

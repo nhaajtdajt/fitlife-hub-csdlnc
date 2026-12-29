@@ -38,9 +38,9 @@ BEGIN
     SET NOCOUNT ON;
     IF EXISTS(SELECT 1 FROM inserted i JOIN dbo.HANG_MUC_CUNG_CAP h ON h.MaHM=i.MaHM
               WHERE h.LoaiHangMuc<>N'Sản phẩm')
-        THROW 51001,N'Chỉ sản phẩm mới có tồn kho',1;
+        THROW 51501,N'Chỉ sản phẩm mới có tồn kho',1;
     IF EXISTS(SELECT 1 FROM deleted d WHERE d.SoLuongTon<>0 AND NOT EXISTS
               (SELECT 1 FROM inserted i WHERE i.MaCN=d.MaCN AND i.MaHM=d.MaHM))
-        THROW 51002,N'Chỉ ngừng bán khi hết hàng',1;
+        THROW 51502,N'Chỉ ngừng bán khi hết hàng',1;
 END;
 GO

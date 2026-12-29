@@ -99,7 +99,7 @@ SELECT @ra = CONCAT(TongChiTieu, '|', DiemTichLuy, '|', RTRIM(Hang)) FROM dbo.HO
 INSERT dbo.KQ VALUES (N'Đúng 50.000.000 lên Platinum', N'50000000|499|Platinum', @ra);
 
 -- Hóa đơn lỗi không để lại gì
-EXEC dbo.t_Loi N'Hết tồn kho: D từ chối', N'EXEC dbo.t_Ban 3, N''[{"MaHM":1,"SoLuong":1},{"MaHM":6,"SoLuong":99}]''', 51009;
+EXEC dbo.t_Loi N'Hết tồn kho: D từ chối', N'EXEC dbo.t_Ban 3, N''[{"MaHM":1,"SoLuong":1},{"MaHM":6,"SoLuong":99}]''', 51509;
 SELECT @ra = CONCAT((SELECT COUNT(*) FROM dbo.HOA_DON WHERE MaHV = 3), '|', (SELECT COUNT(*) FROM dbo.GOI_HOI_VIEN WHERE MaHV = 3), '|', DiemTichLuy) FROM dbo.HOI_VIEN WHERE MaHV = 3;
 INSERT dbo.KQ VALUES (N'D lỗi trước khi gọi B: không hóa đơn, không gói, không điểm', N'0|0|0', @ra);
 -- Lỗi xảy ra ngay TRONG thủ tục của B, sau khi đã ghi hóa đơn và gói.
@@ -150,7 +150,7 @@ INSERT dbo.KQ VALUES (N'Job chạy lại cho cùng kết quả', N'2450000:24:Si
 
 -- Sửa giá không đổi gói đã bán; gói ngừng bán không mua được
 EXEC dbo.b_SuaGoi 1, N'Gym 1 tháng', 700000, 0;
-EXEC dbo.t_Loi N'Mua gói đã ngừng kinh doanh', N'EXEC dbo.t_Ban 3, N''[{"MaHM":1,"SoLuong":1}]''', 51007;
+EXEC dbo.t_Loi N'Mua gói đã ngừng kinh doanh', N'EXEC dbo.t_Ban 3, N''[{"MaHM":1,"SoLuong":1}]''', 51507;
 
 -- Tra cứu, sắp hết hạn, lâu chưa quay lại, thống kê
 DECLARE @hv TABLE (MaHV INT, HoTen NVARCHAR(100), SDT CHAR(10), NgayHetHan DATE);

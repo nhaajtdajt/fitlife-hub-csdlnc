@@ -13,7 +13,7 @@ CREATE OR ALTER PROCEDURE dbo.d_HoaDon @MaHD bigint=NULL,@MaHV int=NULL,@MaNV in
     @MaCN int=NULL,@Tu date=NULL,@Den date=NULL AS
 BEGIN
     SET NOCOUNT ON;
-    IF @Tu>@Den THROW 51014,N'Khoảng ngày không hợp lệ',1;
+    IF @Tu>@Den THROW 51514,N'Khoảng ngày không hợp lệ',1;
     SELECT TOP(100) MaHD,MaCN,MaNV,MaHV,CONVERT(varchar(19),NgayLap,120) NgayLap,
         GiamGia,TongTien,HinhThucThanhToan
     FROM dbo.HOA_DON WHERE (@MaHD IS NULL OR MaHD=@MaHD) AND (@MaHV IS NULL OR MaHV=@MaHV)
@@ -29,7 +29,7 @@ GO
 CREATE OR ALTER PROCEDURE dbo.d_DoanhThu @Tu date,@Den date,@MaCN int=NULL,@Loai nvarchar(30)=NULL AS
 BEGIN
     SET NOCOUNT ON;
-    IF @Tu>@Den THROW 51014,N'Khoảng ngày không hợp lệ',1;
+    IF @Tu>@Den THROW 51514,N'Khoảng ngày không hợp lệ',1;
     SELECT MaCN,SUM(ThucThu) ThucThu,SUM(SoDon) SoDon
     FROM dbo.d_TheoNgay WITH(NOEXPAND)
     WHERE Ngay>=@Tu AND Ngay<=@Den AND (@MaCN IS NULL OR MaCN=@MaCN)
@@ -47,7 +47,7 @@ GO
 CREATE OR ALTER PROCEDURE dbo.d_DoanhThuTheoKy @Tu date,@Den date,@Ky varchar(10),@MaCN int=NULL AS
 BEGIN
     SET NOCOUNT ON;
-    IF @Tu>@Den OR ISNULL(@Ky,'') NOT IN('ngay','thang','quy','nam') THROW 51014,N'Khoảng ngày hoặc kỳ không hợp lệ',1;
+    IF @Tu>@Den OR ISNULL(@Ky,'') NOT IN('ngay','thang','quy','nam') THROW 51514,N'Khoảng ngày hoặc kỳ không hợp lệ',1;
     SELECT k.Ky,t.MaCN,SUM(t.ThucThu) ThucThu,SUM(t.SoDon) SoDon
     FROM dbo.d_TheoNgay t WITH(NOEXPAND)
     CROSS APPLY(SELECT CASE @Ky WHEN 'ngay' THEN t.Ngay WHEN 'thang' THEN DATETRUNC(month,t.Ngay)

@@ -1,6 +1,6 @@
 -- Chạy bằng sqlcmd -b từ thư mục gốc, chỉ trên máy demo.
 :ON ERROR EXIT
-IF DB_ID('FitLife_D_Kiet_Demo') IS NOT NULL THROW 51000,N'Database demo đã tồn tại',1;
+IF DB_ID('FitLife_D_Kiet_Demo') IS NOT NULL THROW 51500,N'Database demo đã tồn tại',1;
 CREATE DATABASE FitLife_D_Kiet_Demo;
 GO
 USE FitLife_D_Kiet_Demo;

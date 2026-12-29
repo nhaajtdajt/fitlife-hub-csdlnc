@@ -1,7 +1,7 @@
 -- Kiểm thử module D trên bảng và thủ tục thật của A, B. Chạy từ thư mục gốc, database TRỐNG tên FitLife_D_Test*:
 --   sqlcmd -S <server> -E -d FitLife_D_Test -f 65001 -I -b -i sql/tests/06_module_d.test.sql
 :ON ERROR EXIT
-IF DB_NAME() NOT LIKE N'FitLife[_]D[_]Test%' THROW 51090, N'Chỉ chạy trên database FitLife_D_Test*', 1;
+IF DB_NAME() NOT LIKE N'FitLife[_]D[_]Test%' THROW 51590, N'Chỉ chạy trên database FitLife_D_Test*', 1;
 GO
 :r sql/01_tables_a.sql
 GO
@@ -41,16 +41,16 @@ EXEC dbo.d_SanPham NULL, N'Bình nước', 85000, 1;          -- 2
 EXEC dbo.d_SanPham NULL, N'Thảm yoga', 320000, 1;         -- 3
 
 -- Danh mục và kho
-EXEC dbo.t_Loi N'Sản phẩm giá 0', N'EXEC dbo.d_SanPham NULL, N''X'', 0, 1', 51011;
-EXEC dbo.t_Loi N'Không sửa được gói của B', N'EXEC dbo.d_SanPham 1, N''X'', 1, 1', 51012;
-EXEC dbo.t_Loi N'Mở bán gói Gym trong kho', N'EXEC dbo.d_Kho 1, 1, ''open'', 5', 51013;
-EXEC dbo.t_Loi N'Ghi thẳng tồn kho cho gói (R26)', N'INSERT dbo.TON_KHO VALUES (1, 1, 5)', 51001;
+EXEC dbo.t_Loi N'Sản phẩm giá 0', N'EXEC dbo.d_SanPham NULL, N''X'', 0, 1', 51511;
+EXEC dbo.t_Loi N'Không sửa được gói của B', N'EXEC dbo.d_SanPham 1, N''X'', 1, 1', 51512;
+EXEC dbo.t_Loi N'Mở bán gói Gym trong kho', N'EXEC dbo.d_Kho 1, 1, ''open'', 5', 51513;
+EXEC dbo.t_Loi N'Ghi thẳng tồn kho cho gói (R26)', N'INSERT dbo.TON_KHO VALUES (1, 1, 5)', 51501;
 EXEC dbo.d_Kho 1, 2, 'open', 3;
 EXEC dbo.t_Loi N'Mở bán hai lần', N'EXEC dbo.d_Kho 1, 2, ''open'', 3', 2627;
-EXEC dbo.t_Loi N'Ngừng bán khi còn hàng', N'EXEC dbo.d_Kho 1, 2, ''close'', 0', 51013;
-EXEC dbo.t_Loi N'Xóa thẳng dòng còn hàng', N'DELETE dbo.TON_KHO', 51002;
-EXEC dbo.t_Loi N'Điều chỉnh quá tồn', N'EXEC dbo.d_Kho 1, 2, ''adjust'', -4', 51013;
-EXEC dbo.t_Loi N'Tác vụ lạ', N'EXEC dbo.d_Kho 1, 2, ''xoa'', 1', 51013;
+EXEC dbo.t_Loi N'Ngừng bán khi còn hàng', N'EXEC dbo.d_Kho 1, 2, ''close'', 0', 51513;
+EXEC dbo.t_Loi N'Xóa thẳng dòng còn hàng', N'DELETE dbo.TON_KHO', 51502;
+EXEC dbo.t_Loi N'Điều chỉnh quá tồn', N'EXEC dbo.d_Kho 1, 2, ''adjust'', -4', 51513;
+EXEC dbo.t_Loi N'Tác vụ lạ', N'EXEC dbo.d_Kho 1, 2, ''xoa'', 1', 51513;
 EXEC dbo.d_Kho 1, 2, 'adjust', 2;
 SELECT @ra = SoLuongTon FROM dbo.TON_KHO WHERE MaCN = 1 AND MaHM = 2;
 INSERT dbo.KQ VALUES (N'Nhập thêm hàng', N'5', @ra);
@@ -65,18 +65,18 @@ EXEC dbo.d_ThanhToan @m, 1, 1, 50000, N'Thẻ', @g;
 SELECT @ra = CONCAT((SELECT COUNT(*) FROM dbo.HOA_DON), '|', (SELECT SoLuongTon FROM dbo.TON_KHO WHERE MaCN = 1 AND MaHM = 2), '|', (SELECT COUNT(*) FROM dbo.GOI_HOI_VIEN));
 INSERT dbo.KQ VALUES (N'Gửi lại cùng yêu cầu không bán lần hai', N'1|4|2', @ra);
 DECLARE @s NVARCHAR(MAX) = CONCAT(N'EXEC dbo.d_ThanhToan ''', @m, N''', 1, 1, 0, N''Thẻ'', N''', @g, N'''');
-EXEC dbo.t_Loi N'Cùng mã yêu cầu, khác nội dung', @s, 51004;
+EXEC dbo.t_Loi N'Cùng mã yêu cầu, khác nội dung', @s, 51504;
 DECLARE @t TABLE (Ten NVARCHAR(100), Ts NVARCHAR(400), Ma INT);
-INSERT @t VALUES (N'Giỏ trống', N'1, 1, 0, N''Thẻ'', N''[]''', 51003),
+INSERT @t VALUES (N'Giỏ trống', N'1, 1, 0, N''Thẻ'', N''[]''', 51503),
  (N'Số lượng 0', N'1, 1, 0, N''Thẻ'', N''[{"MaHM":2,"SoLuong":0,"DonGia":85000}]''', 547),
- (N'Nhân viên đã nghỉ', N'3, 1, 0, N''Thẻ'', N''[{"MaHM":2,"SoLuong":1,"DonGia":85000}]''', 51005),
- (N'Chi nhánh lệch lịch sử công tác (R25)', N'4, 1, 0, N''Thẻ'', N''[{"MaHM":2,"SoLuong":1,"DonGia":85000}]''', 51005),
- (N'Hội viên không có', N'1, 9, 0, N''Thẻ'', N''[{"MaHM":2,"SoLuong":1,"DonGia":85000}]''', 51006),
- (N'Giá đã đổi', N'1, 1, 0, N''Thẻ'', N''[{"MaHM":2,"SoLuong":1,"DonGia":1}]''', 51007),
- (N'Giảm giá lớn hơn tạm tính', N'1, 1, 85001, N''Thẻ'', N''[{"MaHM":2,"SoLuong":1,"DonGia":85000}]''', 51008),
- (N'Giảm giá âm', N'1, 1, -1, N''Thẻ'', N''[{"MaHM":2,"SoLuong":1,"DonGia":85000}]''', 51008),
- (N'Bán quá tồn', N'1, 1, 0, N''Thẻ'', N''[{"MaHM":2,"SoLuong":5,"DonGia":85000}]''', 51009),
- (N'Sản phẩm chưa mở bán tại chi nhánh', N'1, 1, 0, N''Thẻ'', N''[{"MaHM":3,"SoLuong":1,"DonGia":320000}]''', 51009),
+ (N'Nhân viên đã nghỉ', N'3, 1, 0, N''Thẻ'', N''[{"MaHM":2,"SoLuong":1,"DonGia":85000}]''', 51505),
+ (N'Chi nhánh lệch lịch sử công tác (R25)', N'4, 1, 0, N''Thẻ'', N''[{"MaHM":2,"SoLuong":1,"DonGia":85000}]''', 51505),
+ (N'Hội viên không có', N'1, 9, 0, N''Thẻ'', N''[{"MaHM":2,"SoLuong":1,"DonGia":85000}]''', 51506),
+ (N'Giá đã đổi', N'1, 1, 0, N''Thẻ'', N''[{"MaHM":2,"SoLuong":1,"DonGia":1}]''', 51507),
+ (N'Giảm giá lớn hơn tạm tính', N'1, 1, 85001, N''Thẻ'', N''[{"MaHM":2,"SoLuong":1,"DonGia":85000}]''', 51508),
+ (N'Giảm giá âm', N'1, 1, -1, N''Thẻ'', N''[{"MaHM":2,"SoLuong":1,"DonGia":85000}]''', 51508),
+ (N'Bán quá tồn', N'1, 1, 0, N''Thẻ'', N''[{"MaHM":2,"SoLuong":5,"DonGia":85000}]''', 51509),
+ (N'Sản phẩm chưa mở bán tại chi nhánh', N'1, 1, 0, N''Thẻ'', N''[{"MaHM":3,"SoLuong":1,"DonGia":320000}]''', 51509),
  (N'Hình thức thanh toán lạ', N'1, 1, 0, N''Bitcoin'', N''[{"MaHM":2,"SoLuong":1,"DonGia":85000}]''', 547);
 DECLARE @ten NVARCHAR(100), @ts NVARCHAR(400), @ma INT;
 DECLARE c CURSOR LOCAL FOR SELECT * FROM @t; OPEN c; FETCH c INTO @ten, @ts, @ma;
@@ -102,8 +102,8 @@ DECLARE @dn DATE = DATEFROMPARTS(YEAR(@nay), 1, 1);
 INSERT @k EXEC dbo.d_DoanhThuTheoKy @dn, @nay, 'quy';
 SELECT @ra = STRING_AGG(CONCAT(IIF(Ky = DATETRUNC(QUARTER, @nay), 'dung quy', 'sai quy'), '|', MaCN, '|', ThucThu, '|', SoDon), ',') FROM @k;
 INSERT dbo.KQ VALUES (N'Doanh thu theo quý', N'dung quy|1|1135000|1', @ra);
-EXEC dbo.t_Loi N'Kỳ báo cáo lạ', N'EXEC dbo.d_DoanhThuTheoKy ''20261001'', ''20261002'', ''tuan''', 51014;
-EXEC dbo.t_Loi N'Khoảng ngày ngược', N'EXEC dbo.d_DoanhThu ''20261002'', ''20261001''', 51014;
+EXEC dbo.t_Loi N'Kỳ báo cáo lạ', N'EXEC dbo.d_DoanhThuTheoKy ''20261001'', ''20261002'', ''tuan''', 51514;
+EXEC dbo.t_Loi N'Khoảng ngày ngược', N'EXEC dbo.d_DoanhThu ''20261002'', ''20261001''', 51514;
 -- Quyền (R24)
 CREATE USER t_App WITHOUT LOGIN; ALTER ROLE fitlife_d ADD MEMBER t_App; GRANT EXECUTE ON dbo.t_Loi TO t_App;
 EXECUTE AS USER = 't_App';
@@ -111,6 +111,6 @@ EXEC dbo.t_Loi N'Ứng dụng sửa hóa đơn bị chặn', N'UPDATE dbo.HOA_DO
 EXEC dbo.t_Loi N'Ứng dụng thanh toán được qua thủ tục', N'DECLARE @k UNIQUEIDENTIFIER = NEWID(); EXEC dbo.d_ThanhToan @k, 1, 1, 0, N''Thẻ'', N''[{"MaHM":2,"SoLuong":1,"DonGia":85000}]''', 0;
 REVERT;
 SELECT CASE WHEN ISNULL(Mong, '') = ISNULL(Ra, '') THEN 'DAT' ELSE 'SAI' END AS KetQua, Ten, Mong, Ra FROM dbo.KQ ORDER BY Id;
-IF EXISTS (SELECT 1 FROM dbo.KQ WHERE ISNULL(Mong, '') <> ISNULL(Ra, '')) THROW 51091, N'Có ca kiểm thử sai', 1;
+IF EXISTS (SELECT 1 FROM dbo.KQ WHERE ISNULL(Mong, '') <> ISNULL(Ra, '')) THROW 51591, N'Có ca kiểm thử sai', 1;
 SELECT COUNT(*) AS SoCaDat FROM dbo.KQ;
 GO

@@ -1,4 +1,4 @@
--- SQL Server 2022. Run in a deliberately prepared, empty FitLife_A59_* test DB.
+-- SQL Server 2022. Run in a deliberately prepared, empty FitLife_A59_* or FitLife_Demo* DB.
 -- Set session context A.Dataset, A.Seed, A.ReferenceDate, A.TargetDatabase first.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
@@ -7,8 +7,8 @@ DECLARE @Dataset NVARCHAR(20)=CONVERT(NVARCHAR(20),SESSION_CONTEXT(N'A.Dataset')
  @Ref DATE=TRY_CONVERT(DATE,CONVERT(NVARCHAR(30),SESSION_CONTEXT(N'A.ReferenceDate'))),
  @Target SYSNAME=CONVERT(SYSNAME,SESSION_CONTEXT(N'A.TargetDatabase'));
 IF @@TRANCOUNT<>0 THROW 51900,N'Run seed in an independent transaction.',1;
-IF DB_NAME() NOT LIKE N'FitLife[_]A59[_]%' OR @Target IS NULL OR @Target<>DB_NAME()
- THROW 51901,N'Target must be a confirmed FitLife_A59_* test database.',1;
+IF (DB_NAME() NOT LIKE N'FitLife[_]A59[_]%' AND DB_NAME() NOT LIKE N'FitLife[_]Demo%') OR @Target IS NULL OR @Target<>DB_NAME()
+ THROW 51901,N'Target must be a confirmed FitLife_A59_* or FitLife_Demo* database.',1;
 IF @Dataset IS NULL OR @Dataset NOT IN(N'Realistic',N'Large') OR @Seed IS NULL
  OR @Seed NOT BETWEEN 0 AND 2147483647 OR @Ref IS NULL OR @Ref<'20010101' OR @Ref>'99980101'
  THROW 51902,N'Invalid dataset, integer seed or reference date.',1;

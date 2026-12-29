@@ -3,7 +3,7 @@
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 IF EXISTS (SELECT 1 FROM dbo.TON_KHO) OR EXISTS (SELECT 1 FROM dbo.HANG_MUC_CUNG_CAP WHERE LoaiHangMuc = N'Sản phẩm')
-    THROW 51092, N'Đã có sản phẩm hoặc tồn kho, không ghi đè', 1;
+    THROW 51592, N'Đã có sản phẩm hoặc tồn kho, không ghi đè', 1;
 BEGIN TRANSACTION;
 INSERT dbo.HANG_MUC_CUNG_CAP (TenSanPham, LoaiHangMuc, Gia)
 SELECT CONCAT(n.Ten, N' ', CHOOSE(m.value, N'loại A', N'loại B', N'loại C', N'loại D', N'loại E', N'loại F', N'loại G', N'loại H', N'loại I', N'loại K')),

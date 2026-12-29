@@ -18,5 +18,5 @@ $ok=(($r|%{[int]($_.Split('|')[0])})|measure -Sum).Sum
 $loi=(($r|%{$_.Split('|')[1].Split(',')})|?{$_}|group|%{"$($_.Name)x$($_.Count)"}) -join ' '
 $ton=Q "SELECT STRING_AGG(SoLuongTon,',') WITHIN GROUP(ORDER BY MaHM) FROM dbo.TON_KHO WHERE MaCN=1"
 "Thành công: $ok; lỗi: $loi; tồn còn lại: $ton"
-if($ok -ne 100 -or $loi -ne '51009x220' -or $ton -ne '0,900'){throw 'SAI: mong 100 thành công, 220 lần hết hàng, tồn 0,900'}
+if($ok -ne 100 -or $loi -ne '51509x220' -or $ton -ne '0,900'){throw 'SAI: mong 100 thành công, 220 lần hết hàng, tồn 0,900'}
 'DAT'

@@ -1,6 +1,8 @@
 # Ghi chú hướng triển khai GĐ2
 
-Hướng xem xét ban đầu, **chưa cài đặt hay đo đạc**. Căn cứ là thiết kế GĐ1 đã chốt: [quyết định](../quyet-dinh.md), [thiết kế logic](../gd1/thiet-ke-tong.md). Mọi lựa chọn chỉ mục/phân vùng phải được chứng minh bằng số đo có và không có giải pháp.
+> Ghi chú lúc bắt đầu GĐ2, giữ để tham khảo. Giải pháp đã cài đặt và số đo thật ở [hồ sơ GĐ2](README.md).
+
+Hướng xem xét ban đầu, viết khi chưa cài đặt hay đo đạc. Căn cứ là thiết kế GĐ1 đã chốt: [quyết định](../quyet-dinh.md), [thiết kế logic](../gd1/thiet-ke-tong.md). Mọi lựa chọn chỉ mục/phân vùng phải được chứng minh bằng số đo có và không có giải pháp.
 
 | Vấn đề của đề | Hướng giải từ thiết kế GĐ1 | Việc cần làm ở GĐ2 |
 |---|---|---|

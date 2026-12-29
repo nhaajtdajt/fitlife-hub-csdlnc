@@ -21,16 +21,18 @@ Nhiệm vụ và tiến độ: tab **Issues** (lọc theo milestone `Sprint N` h
 
 Đã chốt lại toàn bộ theo [lược đồ logic 13 quan hệ](docs/gd1/luoc-do-logic.png): quy trình, bảng tần suất, thiết kế logic và [28 quyết định](docs/quyet-dinh.md). Đã có [ERD quan niệm](docs/gd1/erd-tong.md). Báo cáo GĐ1 ở [bao-cao/](bao-cao/).
 
-## Trạng thái GĐ2 (27/12/2026)
+## Trạng thái GĐ2 (29/12/2026)
 
 | Phần | A | B | C | D |
 |---|---|---|---|---|
 | Bảng, thủ tục, dữ liệu (2.0–2.4) | Xong | Xong | Xong | Xong |
-| Đo hiệu năng (2.5) | Bản nháp | Xong | Xong | Xong |
-| Web (2.6) | Chưa | Chưa | Chưa | Chưa |
-| Báo cáo (2.7) | Bản nháp | Chưa | [Có](docs/bao-cao/c.md) | Chưa |
+| Đo hiệu năng (2.5) | Xong | Xong | Xong | Xong |
+| Web (2.6) | Xong | Xong | Xong | Xong |
+| Báo cáo (2.7) | [Có](docs/bao-cao/a.md) | [Có](docs/bao-cao/b.md) | [Có](docs/bao-cao/c.md) | [Có](docs/bao-cao/d.md) |
 
-Bốn module đã ghép và chạy chung trên SQL Server 2022. Dựng database demo: [docs/gd2/README.md](docs/gd2/README.md#cài-đặt).
+Còn lại: mỗi người tự đánh giá, nhóm thống nhất mức đóng góp trong [báo cáo nhóm](docs/bao-cao/nhom.md).
+
+Bốn module đã ghép và chạy chung trên SQL Server 2022. Chạy web và demo: [app/README.md](app/README.md).
 
 ## Thành viên
 

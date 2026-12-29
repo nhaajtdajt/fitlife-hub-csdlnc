@@ -22,4 +22,4 @@ Với [indexed view và RPC](../gd2/c/nfr.md), 120/120 đợt có 10.001 mã s�
 
 ## Phạm vi còn lại
 
-Đã [thử ghép SQL A–D](../gd2/c/README.md) với 13 bảng, thanh toán và tạo gói, quét mã, đặt lịch, chặn điều chuyển vướng lịch và đối chiếu 24 mốc lấp đầy. Cần đo lại khi có tải ghi cùng lúc và kết nối từ nhiều chi nhánh. Webapp và đo toàn API thực hiện sau khi tích hợp CSDL. Phần tự đánh giá cá nhân và đánh giá nhóm sẽ bổ sung khi cả nhóm tổng kết.
+Đã [thử ghép SQL A–D](../gd2/c/README.md) với 13 bảng, thanh toán và tạo gói, quét mã, đặt lịch, chặn điều chuyển vướng lịch và đối chiếu 24 mốc lấp đầy. Cần đo lại khi có tải ghi cùng lúc và kết nối từ nhiều chi nhánh. Web đã ghép sau đó ([app/README.md](../../app/README.md)), chưa đo hiệu năng toàn API. Phần tự đánh giá cá nhân và đánh giá nhóm sẽ bổ sung khi cả nhóm tổng kết.

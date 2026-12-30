@@ -1,3 +1,4 @@
+import { executeList } from "../db/list.js";
 import sql from "mssql";
 import { executeProcedure } from "../db/execute.js";
 
@@ -36,12 +37,18 @@ export function rateAppointment(dto) {
 }
 
 export function getTrainingHistory(dto) {
-  return executeProcedure("C_LichSu", dto, {
-    Tu: sql.VarChar(10),
-    Den: sql.VarChar(10),
-    MaHV: sql.Int,
-    MaNV: sql.Int,
-  });
+  return executeList(
+    dto,
+    "C_LichSu",
+    {
+      Tu: sql.VarChar(10),
+      Den: sql.VarChar(10),
+      MaHV: sql.Int,
+      MaNV: sql.Int,
+    },
+    "C_LichSuTrang",
+    { Loai: sql.VarChar(3), TrangThai: sql.TinyInt, MaCN: sql.Int },
+  );
 }
 
 export function getTrainerPerformance(dto) {

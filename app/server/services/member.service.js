@@ -1,3 +1,4 @@
+import { executeList } from "../db/list.js";
 import sql from "mssql";
 import { executeProcedure } from "../db/execute.js";
 
@@ -37,17 +38,31 @@ export function getPointHistory(dto) {
 }
 
 export function listExpiringMemberships(dto) {
-  return executeProcedure("b_SapHetHan", dto, {
-    MaCN: sql.Int,
-    SoNgay: sql.Int,
-  });
+  return executeList(
+    dto,
+    "b_SapHetHan",
+    {
+      MaCN: sql.Int,
+      SoNgay: sql.Int,
+    },
+    "b_ChamSocTrang",
+    { SapHetHan: sql.Bit },
+    { SapHetHan: true },
+  );
 }
 
 export function listInactiveMembers(dto) {
-  return executeProcedure("b_LauChuaQuayLai", dto, {
-    MaCN: sql.Int,
-    SoNgay: sql.Int,
-  });
+  return executeList(
+    dto,
+    "b_LauChuaQuayLai",
+    {
+      MaCN: sql.Int,
+      SoNgay: sql.Int,
+    },
+    "b_ChamSocTrang",
+    { SapHetHan: sql.Bit },
+    { SapHetHan: false },
+  );
 }
 
 export function getTierDistribution() {

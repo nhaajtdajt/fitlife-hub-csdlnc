@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { useSession } from "../context/session.js";
 import { useToast } from "../context/ToastContext.jsx";
 import { useQuery } from "../hooks/useQuery.js";
+import { usePagedQuery } from "../hooks/usePagedQuery.js";
+import { Pagination, SearchField } from "../components/Pagination.jsx";
 import { useAction } from "../hooks/useAction.js";
 import { ngay, thuTrongTuan, homNay, congNgay } from "../lib/dates.js";
 import { Field, SelectField } from "../components/Fields.jsx";
@@ -17,105 +19,145 @@ const tt = ["Đã đặt", "Đã hủy", "Hoàn thành"];
 function LichCuaHoiVien({ MaHV, doi }) {
   const [goi, dang] = useAction();
   const { chiNhanh } = useSession();
-  const t = useQuery(appointmentApi.getTrainingHistory, { MaHV, Tu: homNay(-60), Den: homNay(90) });
+  const [status, setStatus] = useState("");
+  const [branch, setBranch] = useState("");
+  const params = { MaHV, Tu: homNay(-60), Den: homNay(90), MaCN: branch || null };
+  const t = usePagedQuery(appointmentApi.getTrainingHistory, {
+    ...params,
+    Loai: "PT",
+    TrangThai: status || null,
+  });
+  const visits = usePagedQuery(appointmentApi.getTrainingHistory, { ...params, Loai: "Vao" });
   const [cham, datCham] = useState(null);
   const xong = () => {
     t.taiLai();
     doi?.();
   };
   return (
-    <QueryState t={t}>
-      {([vao, lich]) => (
-        <>
-          <h3>Lịch PT</h3>
-          <Table
-            dong={[...lich].reverse()}
-            khoa={(l) => l.MaLH}
-            trong="Chưa đặt buổi PT nào."
-            cot={[
-              { ten: "Ngày", o: (l) => `${l.ThoiGianBatDau} ${ngay(l.NgayTap)}` },
-              { ten: "PT", o: (l) => l.MaNV },
-              { ten: "Chi nhánh", o: (l) => chiNhanh.find((c) => c.MaCN === l.MaCN)?.TenCN },
-              { ten: "Trạng thái", o: (l) => <span className={"tt" + l.TrangThai}>{tt[l.TrangThai]}</span> },
-              {
-                ten: "",
-                phai: true,
-                o: (l) =>
-                  l.TrangThai === 0 ? (
-                    <button
-                      className="nut-chu"
-                      disabled={dang}
-                      onClick={async () => {
-                        if (
-                          await goi(
-                            appointmentApi.cancelAppointment,
-                            { MaHV, MaLH: l.MaLH },
-                            "Đã hủy lịch, buổi tập được trả lại gói.",
+    <>
+      <div className="loc">
+        <SelectField
+          nhan="Chi nhánh của lịch và lượt vào"
+          value={branch}
+          onChange={(e) => setBranch(e.target.value)}
+          ds={[["", "Tất cả"], ...chiNhanh.map((c) => [c.MaCN, c.TenCN])]}
+        />
+      </div>
+      <h3>Lịch PT</h3>
+      <div className="loc">
+        <SearchField t={t} nhan="Tên PT, mã PT hoặc mã lịch" />
+        <SelectField
+          nhan="Trạng thái lịch"
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+          ds={[["", "Tất cả"], ...tt.map((v, i) => [i, v])]}
+        />
+      </div>
+      <QueryState t={t}>
+        {([lich]) => (
+          <>
+            <Table
+              dong={lich}
+              khoa={(l) => l.MaLH}
+              trong="Không có lịch PT phù hợp."
+              cot={[
+                { ten: "Ngày", o: (l) => `${l.ThoiGianBatDau} ${ngay(l.NgayTap)}` },
+                { ten: "PT", o: (l) => `${l.TenPT} (#${l.MaNV})` },
+                { ten: "Chi nhánh", o: (l) => chiNhanh.find((c) => c.MaCN === l.MaCN)?.TenCN },
+                {
+                  ten: "Trạng thái",
+                  o: (l) => <span className={"tt" + l.TrangThai}>{tt[l.TrangThai]}</span>,
+                },
+                {
+                  ten: "",
+                  phai: true,
+                  o: (l) =>
+                    l.TrangThai === 0 ? (
+                      <button
+                        className="nut-chu"
+                        disabled={dang}
+                        onClick={async () => {
+                          if (
+                            await goi(
+                              appointmentApi.cancelAppointment,
+                              { MaHV, MaLH: l.MaLH },
+                              "Đã hủy lịch, buổi tập được trả lại gói.",
+                            )
                           )
-                        )
-                          xong();
-                      }}
-                    >
-                      Hủy lịch
-                    </button>
-                  ) : l.TrangThai === 2 ? (
-                    <button className="nut-chu" onClick={() => datCham(l)}>
-                      Đánh giá
-                    </button>
-                  ) : null,
-              },
-            ]}
-          />
-          <h3>Lượt vào phòng tập</h3>
-          <Table
-            dong={vao}
-            toiDa={20}
-            khoa={(v) => v.MaCI}
-            trong="Chưa có lượt vào nào trong 60 ngày qua."
-            cot={[
-              { ten: "Vào", o: (v) => `${v.ThoiGianVao.slice(11, 16)} ${ngay(v.ThoiGianVao)}` },
-              { ten: "Ra", o: (v) => (v.ThoiGianRa ? v.ThoiGianRa.slice(11, 16) : "Đang ở trong") },
-              { ten: "Chi nhánh", o: (v) => chiNhanh.find((c) => c.MaCN === v.MaCN)?.TenCN },
-            ]}
-          />
-          {cham && (
-            <Modal tieuDe={`Đánh giá buổi ${ngay(cham.NgayTap)}`} dong={() => datCham(null)}>
-              <form
-                className="mau"
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  const f = new FormData(e.target);
-                  if (
-                    await goi(
-                      appointmentApi.rateAppointment,
-                      {
-                        MaHV,
-                        MaLH: cham.MaLH,
-                        Diem: Number(f.get("Diem")),
-                        NhanXet: f.get("NhanXet").trim() || null,
-                      },
-                      "Đã gửi đánh giá.",
-                    )
-                  )
-                    datCham(null);
-                }}
-              >
-                <SelectField
-                  nhan="Điểm"
-                  name="Diem"
-                  defaultValue="5"
-                  ds={[5, 4, 3, 2, 1].map((n) => [n, `${n} trên 5`])}
-                />
-                <Field nhan="Nhận xét" name="NhanXet" maxLength={1000} goiY="Có thể để trống." />
-                <button className="nut" disabled={dang}>
-                  Gửi đánh giá
-                </button>
-              </form>
-            </Modal>
-          )}
-        </>
+                            xong();
+                        }}
+                      >
+                        Hủy lịch
+                      </button>
+                    ) : l.TrangThai === 2 ? (
+                      <button className="nut-chu" onClick={() => datCham(l)}>
+                        Đánh giá
+                      </button>
+                    ) : null,
+                },
+              ]}
+            />
+            <Pagination t={t} nhan="Lịch hẹn PT" />
+          </>
+        )}
+      </QueryState>
+      <h3>Lượt vào phòng tập</h3>
+      <div className="loc">
+        <SearchField t={visits} nhan="Cổng, mã lượt vào hoặc mã gói" />
+      </div>
+      <QueryState t={visits}>
+        {([vao]) => (
+          <>
+            <Table
+              dong={vao}
+              khoa={(v) => v.MaCI}
+              trong="Không có lượt vào phù hợp trong 60 ngày qua."
+              cot={[
+                { ten: "Vào", o: (v) => `${v.ThoiGianVao.slice(11, 16)} ${ngay(v.ThoiGianVao)}` },
+                { ten: "Ra", o: (v) => (v.ThoiGianRa ? v.ThoiGianRa.slice(11, 16) : "Đang ở trong") },
+                { ten: "Chi nhánh", o: (v) => chiNhanh.find((c) => c.MaCN === v.MaCN)?.TenCN },
+              ]}
+            />
+            <Pagination t={visits} nhan="Lượt vào phòng tập" />
+          </>
+        )}
+      </QueryState>
+      {cham && (
+        <Modal tieuDe={`Đánh giá buổi ${ngay(cham.NgayTap)}`} dong={() => datCham(null)}>
+          <form
+            className="mau"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const f = new FormData(e.target);
+              if (
+                await goi(
+                  appointmentApi.rateAppointment,
+                  {
+                    MaHV,
+                    MaLH: cham.MaLH,
+                    Diem: Number(f.get("Diem")),
+                    NhanXet: f.get("NhanXet").trim() || null,
+                  },
+                  "Đã gửi đánh giá.",
+                )
+              )
+                datCham(null);
+            }}
+          >
+            <SelectField
+              nhan="Điểm"
+              name="Diem"
+              defaultValue="5"
+              ds={[5, 4, 3, 2, 1].map((n) => [n, `${n} trên 5`])}
+            />
+            <Field nhan="Nhận xét" name="NhanXet" maxLength={1000} goiY="Có thể để trống." />
+            <button className="nut" disabled={dang}>
+              Gửi đánh giá
+            </button>
+          </form>
+        </Modal>
       )}
-    </QueryState>
+    </>
   );
 }
 
@@ -329,7 +371,7 @@ export default function AppointmentsPage() {
       {hv && (
         <section>
           <h2>{tuDat ? "Lịch của bạn" : `Lịch của ${hv.HoTen}`}</h2>
-          <LichCuaHoiVien key={lan} MaHV={hv.MaHV} doi={trong.taiLai} />
+          <LichCuaHoiVien key={`${hv.MaHV}-${lan}`} MaHV={hv.MaHV} doi={trong.taiLai} />
         </section>
       )}
     </Page>

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { date, id, urlId } from "./common.dto.js";
+import { paging, date, id, urlId } from "./common.dto.js";
 
 export const getMemberDto = z.strictObject({
   MaHV: urlId,
@@ -33,11 +33,13 @@ export const getPointHistoryDto = z.strictObject({
 });
 
 export const listExpiringMembershipsDto = z.strictObject({
+  ...paging,
   MaCN: urlId,
   SoNgay: urlId.nullish(),
 });
 
 export const listInactiveMembersDto = z.strictObject({
+  ...paging,
   MaCN: urlId,
   SoNgay: urlId.nullish(),
 });

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useSession } from "../context/session.js";
 import { useQuery } from "../hooks/useQuery.js";
+import { usePagedQuery } from "../hooks/usePagedQuery.js";
+import { Pagination } from "../components/Pagination.jsx";
 import { so, tien } from "../lib/format.js";
 import { ngayGio, homNay } from "../lib/dates.js";
 import { soTrong } from "../lib/forms.js";
@@ -44,7 +46,7 @@ export default function InvoicesPage() {
   const { MaCN, toanHe, chiNhanh } = useSession();
   const [loc, dat] = useState({ MaCN: toanHe ? null : MaCN, Tu: homNay(-1), Den: homNay() });
   const [xem, datXem] = useState(null);
-  const t = useQuery(invoiceApi.getInvoices, loc);
+  const t = usePagedQuery(invoiceApi.getInvoices, loc);
   const ten = (m) => chiNhanh.find((c) => c.MaCN === m)?.TenCN ?? m;
   return (
     <Page tieuDe="Hóa đơn" moTa="Hóa đơn đã thanh toán chỉ xem, không sửa hay xóa được.">
@@ -58,6 +60,8 @@ export default function InvoicesPage() {
             MaHD
               ? { MaHD }
               : {
+                  MaNV: soTrong(f, "MaNV"),
+                  HinhThuc: f.get("HinhThuc") || null,
                   MaHV: soTrong(f, "MaHV"),
                   MaCN: soTrong(f, "MaCN"),
                   Tu: f.get("Tu") || null,
@@ -66,8 +70,14 @@ export default function InvoicesPage() {
           );
         }}
       >
-        <Field nhan="Mã hóa đơn" name="MaHD" type="number" min={1} />
+        <Field nhan="Mã hóa đơn" name="MaHD" type="number" min={1} placeholder="Tra riêng theo mã" />
         <Field nhan="Mã hội viên" name="MaHV" type="number" min={1} />
+        <Field nhan="Mã nhân viên" name="MaNV" type="number" min={1} />
+        <SelectField
+          nhan="Hình thức thanh toán"
+          name="HinhThuc"
+          ds={[["", "Tất cả"], ...["Tiền mặt", "VNPay", "Thẻ"].map((v) => [v, v])]}
+        />
         <SelectField
           nhan="Chi nhánh"
           name="MaCN"
@@ -89,6 +99,7 @@ export default function InvoicesPage() {
               cot={[
                 { ten: "Hóa đơn", o: (h) => h.MaHD },
                 { ten: "Lúc", o: (h) => ngayGio(h.NgayLap) },
+                { ten: "Nhân viên", o: (h) => h.MaNV },
                 { ten: "Hội viên", o: (h) => h.MaHV },
                 { ten: "Chi nhánh", o: (h) => ten(h.MaCN) },
                 { ten: "Hình thức", o: (h) => h.HinhThucThanhToan },
@@ -96,7 +107,7 @@ export default function InvoicesPage() {
                 { ten: "Thực thu", phai: true, o: (h) => tien(h.TongTien) },
               ]}
             />
-            {ds.length === 100 && <p className="trong">Chỉ hiện 100 hóa đơn mới nhất.</p>}
+            <Pagination t={t} nhan="Danh sách hóa đơn" />
           </>
         )}
       </QueryState>

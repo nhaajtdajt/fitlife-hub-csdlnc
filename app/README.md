@@ -38,6 +38,18 @@ npm start
 
 Mở [ứng dụng](http://127.0.0.1:3000) sau khi chạy `npm start`. Khi sửa giao diện, dừng `npm start` và chạy `npm run dev` để khởi động cả Express lẫn [Vite](http://127.0.0.1:5173).
 
+## Nâng cấp web trên database demo đã có
+
+Nếu đã dựng dữ liệu trước khi có chức năng phân trang, chạy một lần từ gốc repo bằng tài khoản quản trị. Thay tham số kết nối như ở bước 1 khi dùng Docker.
+
+```powershell
+sqlcmd -S 127.0.0.1,14330 -E -d FitLife_Demo -f 65001 -I -b -i sql/11_web_paging.sql
+```
+
+Sau đó build lại và khởi động lại Express. Bộ cài mới đã bao gồm script này. Script chỉ tạo hoặc cập nhật sáu thủ tục và cấp quyền cho các role hiện có, giữ nguyên dữ liệu và chỉ mục.
+
+Các màn hình nhân sự, hóa đơn, kho, sản phẩm, chăm sóc hội viên, cổng và lịch sử tập hỗ trợ 10, 20, 50 hoặc 100 dòng/trang. Đổi bộ lọc sẽ về trang đầu. Có thể gõ tên không dấu như `Nguyen`. Xem [quy ước API và ví dụ](server/README.md#phân-trang-và-tìm-kiếm).
+
 ## Cấu hình môi trường
 
 Mẫu dùng chung nằm ở [.env.example](.env.example). Giữ thông tin đăng nhập trong `.env` trên máy và chỉ đưa biến công khai vào nhóm `VITE_*`.
@@ -104,8 +116,8 @@ Bản demo cho chọn vai trò, không có mật khẩu người dùng, và menu
 
 ## Backend và kiểm thử
 
-- [Bảng tra 49 thao tác HTTP và 44 thủ tục SQL](server/README.md) có liên kết đến từng route, DTO, controller, service và mã SQL.
+- [Bảng tra 49 thao tác HTTP và các thủ tục SQL](server/README.md) có liên kết đến từng route, DTO, controller, service và mã SQL.
 - [Swagger UI](http://127.0.0.1:3000/api-docs) và [OpenAPI JSON](http://127.0.0.1:3000/api-docs/openapi.json) chạy cùng Express. Thao tác ghi trong Swagger sẽ thay đổi dữ liệu.
 - `npm run test:unit` chạy không cần database. [Test frontend](test/unit/frontend.test.js) đối chiếu method và đường dẫn của 49 hàm Axios với Express, kiểm tra cấu hình, dữ liệu và xử lý lỗi.
-- `npm run test:integration` chạy [kịch bản nghiệp vụ](test/kich-ban.test.js) qua Express và SQL Server. `npm test` chạy cả hai bộ. **Chỉ dùng database thử nghiệm** vì các kịch bản ghi thêm dữ liệu và tạm đổi giờ mở cửa.
+- `npm run test:integration` chạy [kịch bản nghiệp vụ](test/kich-ban.test.js) qua Express và SQL Server, sau đó chạy [kiểm thử phân trang](test/paging.test.js). `npm test` chạy cả hai bộ. **Chỉ dùng database thử nghiệm** vì các kịch bản ghi thêm dữ liệu và tạm đổi giờ mở cửa.
 - Khi chuyển từ bản dùng toàn POST, hãy chạy `npm ci`, `npm run build`, khởi động lại Express rồi tải lại tab React để dùng đúng method mới.

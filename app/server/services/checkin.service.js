@@ -1,3 +1,4 @@
+import { executeList } from "../db/list.js";
 import sql from "mssql";
 import { executeProcedure } from "../db/execute.js";
 
@@ -17,7 +18,13 @@ export function checkOut(dto) {
 }
 
 export function listPresentMembers(dto) {
-  return executeProcedure("C_HienDien", dto, {
-    MaCN: sql.Int,
-  });
+  return executeList(
+    dto,
+    "C_HienDien",
+    {
+      MaCN: sql.Int,
+    },
+    "C_HienDienTrang",
+    { ThietBi: sql.NVarChar(100) },
+  );
 }

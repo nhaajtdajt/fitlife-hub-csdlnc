@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "../hooks/useQuery.js";
+import { usePagedQuery } from "../hooks/usePagedQuery.js";
+import { Pagination, SearchField } from "../components/Pagination.jsx";
 import { useAction } from "../hooks/useAction.js";
 import { tien } from "../lib/format.js";
 import { soTrong } from "../lib/forms.js";
@@ -14,7 +16,12 @@ import { productApi } from "../api/product.api.js";
 export default function CatalogPage() {
   const [tab, datTab] = useState("goi");
   const g = useQuery(packageApi.listPackages, { ChiDangBan: false });
-  const s = useQuery(productApi.getCatalog, {}, tab === "sp");
+  const [sale, setSale] = useState("");
+  const s = usePagedQuery(
+    productApi.getCatalog,
+    { Loai: "Sản phẩm", DangKinhDoanh: sale || null },
+    tab === "sp",
+  );
   const [hop, datHop] = useState(null);
   const [loai, datLoai] = useState("Gym");
   const [goi, dang] = useAction();
@@ -79,21 +86,42 @@ export default function CatalogPage() {
           ["sp", "Sản phẩm"],
         ]}
       />
-      <QueryState t={laSP ? s : g}>
-        {(dl) => (
-          <Table
-            dong={laSP ? dl[0].filter((d) => d.LoaiHangMuc === "Sản phẩm") : dl[0]}
-            khoa={(d) => d.MaHM}
-            chon={datHop}
-            cot={cot}
+      {laSP && (
+        <div className="loc">
+          <SearchField t={s} nhan="Tên hoặc mã sản phẩm" />
+          <SelectField
+            nhan="Trạng thái"
+            value={sale}
+            onChange={(e) => setSale(e.target.value)}
+            ds={[
+              ["", "Tất cả"],
+              ["true", "Đang bán"],
+              ["false", "Ngừng bán"],
+            ]}
           />
+        </div>
+      )}
+      <QueryState t={laSP ? s : g}>
+        {([ds]) => (
+          <>
+            <Table dong={ds} khoa={(d) => d.MaHM} chon={datHop} cot={cot} />
+            {laSP && <Pagination t={s} nhan="Sản phẩm" />}
+          </>
         )}
       </QueryState>
       {hop && (
         <Modal tieuDe={hop.TenSanPham ?? (laSP ? "Sản phẩm mới" : "Gói mới")} dong={() => datHop(null)}>
           <form className="mau" onSubmit={gui}>
             <Field nhan="Tên" name="Ten" defaultValue={hop.TenSanPham} required maxLength={150} />
-            <Field nhan="Giá (đồng)" name="Gia" type="number" min={1} step={1} defaultValue={hop.Gia} required />
+            <Field
+              nhan="Giá (đồng)"
+              name="Gia"
+              type="number"
+              min={1}
+              step={1}
+              defaultValue={hop.Gia}
+              required
+            />
             {!laSP && !hop.MaHM && (
               <>
                 <SelectField

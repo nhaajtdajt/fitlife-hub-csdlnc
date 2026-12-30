@@ -1,3 +1,4 @@
+import { executeList } from "../db/list.js";
 import sql from "mssql";
 import { executeProcedure } from "../db/execute.js";
 
@@ -13,12 +14,18 @@ export function checkout(dto) {
 }
 
 export function getInvoices(dto) {
-  return executeProcedure("d_HoaDon", dto, {
-    MaHD: sql.BigInt,
-    MaHV: sql.Int,
-    MaNV: sql.Int,
-    MaCN: sql.Int,
-    Tu: sql.VarChar(10),
-    Den: sql.VarChar(10),
-  });
+  return executeList(
+    dto,
+    "d_HoaDon",
+    {
+      MaHD: sql.BigInt,
+      MaHV: sql.Int,
+      MaNV: sql.Int,
+      MaCN: sql.Int,
+      Tu: sql.VarChar(10),
+      Den: sql.VarChar(10),
+    },
+    "d_HoaDonTrang",
+    { HinhThuc: sql.NVarChar(20) },
+  );
 }

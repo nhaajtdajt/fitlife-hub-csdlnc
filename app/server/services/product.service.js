@@ -1,8 +1,14 @@
+import { executeList } from "../db/list.js";
 import sql from "mssql";
 import { executeProcedure } from "../db/execute.js";
 
-export function getCatalog() {
-  return executeProcedure("d_DanhMuc");
+export function getCatalog(dto) {
+  return executeList(dto, "d_DanhMuc", {}, "d_DanhMucTrang", {
+    MaCN: sql.Int,
+    Loai: sql.NVarChar(30),
+    DangKinhDoanh: sql.Bit,
+    HetHang: sql.Bit,
+  });
 }
 
 export function saveProduct(dto) {

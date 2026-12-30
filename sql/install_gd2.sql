@@ -36,3 +36,6 @@ GO
 GO
 :r sql/03_reports_d.sql
 GO
+
+:r sql/11_web_paging.sql
+GO

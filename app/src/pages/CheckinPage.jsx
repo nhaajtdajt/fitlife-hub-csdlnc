@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import { Check, X } from "lucide-react";
 import { useSession } from "../context/session.js";
-import { useQuery } from "../hooks/useQuery.js";
+import { usePagedQuery } from "../hooks/usePagedQuery.js";
+import { Pagination, SearchField } from "../components/Pagination.jsx";
 import { so } from "../lib/format.js";
 import { ngayGio } from "../lib/dates.js";
 import { Field } from "../components/Fields.jsx";
@@ -11,7 +12,8 @@ import { checkinApi } from "../api/checkin.api.js";
 
 export default function CheckinPage() {
   const { MaCN, cn } = useSession();
-  const ht = useQuery(checkinApi.listPresentMembers, { MaCN });
+  const [device, setDevice] = useState("");
+  const ht = usePagedQuery(checkinApi.listPresentMembers, { MaCN, ThietBi: device || null });
   const [kq, dat] = useState(null);
   const [dang, datDang] = useState(false);
   const o = useRef();
@@ -40,7 +42,6 @@ export default function CheckinPage() {
     datDang(false);
     o.current?.select();
   };
-  const ds = ht.dl?.[0] ?? [];
   return (
     <Page tieuDe="Cổng ra vào" moTa={cn && `${cn.TenCN}, mở cửa ${cn.GioMoCua} đến ${cn.GioDongCua}`}>
       <div className="cong">
@@ -90,26 +91,39 @@ export default function CheckinPage() {
         Đang có mặt{" "}
         {ht.dl && (
           <>
-            {so(ds.length)}
+            {so(ht.meta.present)}
             {cn && ` trên sức chứa ${so(cn.SucChua)}`}
           </>
         )}
       </h2>
+      <form
+        className="loc"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setDevice(new FormData(e.currentTarget).get("device").trim());
+        }}
+      >
+        <SearchField t={ht} nhan="Tên, mã hội viên hoặc mã gói" />
+        <Field nhan="Tên cổng vào" name="device" maxLength={100} placeholder="Tất cả" />
+        <button className="nut nhat">Lọc theo cổng</button>
+      </form>
       <QueryState t={ht}>
-        {() => (
-          <Table
-            dong={[...ds].reverse()}
-            toiDa={50}
-            khoa={(d) => d.MaCI}
-            trong="Chưa có ai trong phòng tập."
-            cot={[
-              { ten: "Hội viên", o: (d) => d.HoTen },
-              { ten: "Mã hội viên", phai: true, o: (d) => d.MaHV },
-              { ten: "Mã gói", phai: true, o: (d) => d.MaGHV },
-              { ten: "Vào lúc", o: (d) => ngayGio(d.ThoiGianVao) },
-              { ten: "Qua cổng", o: (d) => d.ThietBiVao },
-            ]}
-          />
+        {([ds]) => (
+          <>
+            <Table
+              dong={ds}
+              khoa={(d) => d.MaCI}
+              trong="Không có hội viên nào khớp."
+              cot={[
+                { ten: "Hội viên", o: (d) => d.HoTen },
+                { ten: "Mã hội viên", phai: true, o: (d) => d.MaHV },
+                { ten: "Mã gói", phai: true, o: (d) => d.MaGHV },
+                { ten: "Vào lúc", o: (d) => ngayGio(d.ThoiGianVao) },
+                { ten: "Qua cổng", o: (d) => d.ThietBiVao },
+              ]}
+            />
+            <Pagination t={ht} nhan="Hội viên đang có mặt" />
+          </>
         )}
       </QueryState>
     </Page>

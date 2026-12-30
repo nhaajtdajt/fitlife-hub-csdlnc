@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { date, hour, id, longId, urlId } from "./common.dto.js";
+import { paging, urlStatus, date, hour, id, longId, urlId } from "./common.dto.js";
 
 export const getAvailableSlotsDto = z.strictObject({
   MaCN: urlId,
@@ -27,12 +27,18 @@ export const rateAppointmentDto = z.strictObject({
   NhanXet: z.string().max(1000).nullish(),
 });
 
-export const getTrainingHistoryDto = z.strictObject({
-  Tu: date,
-  Den: date,
-  MaHV: urlId.nullish(),
-  MaNV: urlId.nullish(),
-});
+export const getTrainingHistoryDto = z
+  .strictObject({
+    ...paging,
+    Loai: z.enum(["PT", "Vao"]).optional().describe("Khi phân trang mặc định PT. Vao yêu cầu MaHV."),
+    TrangThai: urlStatus.optional().describe("Lịch PT: 0 đã đặt, 1 đã hủy, 2 hoàn thành"),
+    MaCN: urlId.optional(),
+    Tu: date,
+    Den: date,
+    MaHV: urlId.nullish(),
+    MaNV: urlId.nullish(),
+  })
+  .refine((v) => v.Loai !== "Vao" || (v.MaHV && v.MaNV == null && v.TrangThai == null), { path: ["Loai"] });
 
 export const getTrainerPerformanceDto = z.strictObject({
   MaCN: urlId,

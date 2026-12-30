@@ -55,7 +55,29 @@ Thành công trả HTTP 200 và các tập kết quả gốc. Lỗi trả `{"loi
 | [Tác vụ định kỳ](routes/job.routes.js) | [job.api.js](../src/api/job.api.js) | [emptyBody](dtos/common.dto.js) | [job.controller.js](controllers/job.controller.js) | [job.service.js](services/job.service.js) |
 | [Hiệu năng](routes/performance.routes.js) | [performance.api.js](../src/api/performance.api.js) | [performance.dto.js](dtos/performance.dto.js) | [performance.controller.js](controllers/performance.controller.js) | [performance.service.js](services/performance.service.js) |
 
-## Bảng tra 49 thao tác HTTP và 44 thủ tục
+## Phân trang và tìm kiếm
+
+[executeList](db/list.js) gọi thủ tục gốc trong bảng tra bên dưới khi chỉ có tham số cũ. Các màn hình chọn vai trò, bán hàng, tra chi tiết hóa đơn và chuỗi demo vẫn dùng cách gọi cũ. Khi có `page`, `pageSize`, `q` hoặc bộ lọc mới, API gọi [thủ tục phân trang](../../sql/11_web_paging.sql). SQL lọc trước, sắp xếp có khóa duy nhất và dùng `OFFSET/FETCH`.
+
+| GET dưới `/api` | Từ khóa `q` | Bộ lọc mới | Thủ tục phân trang |
+|---|---|---|---|
+| `/nhan-vien` | Tên hoặc mã nhân viên | Dùng lại chi nhánh, chức vụ và trạng thái nghỉ | `a_NhanVienTrang` |
+| `/hoa-don` | Mã hóa đơn, hội viên hoặc nhân viên | `HinhThuc` | `d_HoaDonTrang` |
+| `/danh-muc` | Tên hoặc mã hàng mục | `Loai`, `DangKinhDoanh`, `MaCN` để xem kho, `HetHang` khi chọn kho | `d_DanhMucTrang` |
+| `/hoi-vien/sap-het-han` | Tên hoặc mã hội viên | Dùng lại `MaCN`, `SoNgay` (mặc định 7) | `b_ChamSocTrang` |
+| `/hoi-vien/lau-chua-quay-lai` | Tên hoặc mã hội viên | Dùng lại `MaCN`, `SoNgay` (mặc định 30) | `b_ChamSocTrang` |
+| `/cong/hien-dien` | Tên, mã hội viên hoặc mã gói | `ThietBi` khớp tên cổng vào | `C_HienDienTrang` |
+| `/lich-su-tap` | Tên PT, mã PT, mã lịch hoặc theo lượt vào tìm cổng, mã lượt, mã gói | `MaCN`, `Loai=PT` (mặc định khi phân trang) hoặc `Loai=Vao`, `TrangThai=0/1/2` cho lịch PT | `C_LichSuTrang` |
+
+Ví dụ `GET /api/nhan-vien?MaCN=1&q=Nguyen&page=2&pageSize=10`. Tìm theo một phần tên, không phân biệt hoa thường và dấu. Mã số khớp chính xác. Giới hạn từ khóa 100 ký tự. Trang bắt đầu từ 1, mặc định 20 dòng, tối đa 100.
+
+Kết quả có dạng `[rows, [{page, pageSize, total, totalPages}]]`. Tập đầu rỗng nếu vượt trang cuối. `total` đếm các dòng khớp trên tất cả các trang. Cổng trả thêm `present` trong metadata để hiển thị số người có mặt trước khi lọc. Kho theo `MaCN` trả thêm tập thứ ba gồm sản phẩm có thể mở bán, độc lập với trang đang xem.
+
+- Xem chi tiết bằng `GET /api/hoa-don?MaHD=...` và bỏ các tham số mới để lấy cả dòng hàng.
+- Lịch sử của hội viên dùng hai truy vấn độc lập cho lịch PT và lượt vào. `Loai=Vao` cần `MaHV`, không nhận `MaNV` hay `TrangThai`.
+- Hai danh sách chăm sóc và danh sách hiện diện tái sử dụng thủ tục gốc trên SQL Server rồi lọc bảng tạm. Phân trang giới hạn dữ liệu trả về web. Số đo trong báo cáo vẫn áp dụng cho truy vấn gốc.
+
+## Bảng tra 49 thao tác HTTP và 44 thủ tục gốc
 
 Các tham số có dấu hai chấm trên URL cần thay bằng mã thực. Ví dụ `/api/kho/1/42` chỉ sản phẩm 42 ở chi nhánh 1.
 

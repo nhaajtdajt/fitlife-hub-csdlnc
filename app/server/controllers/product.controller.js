@@ -1,7 +1,7 @@
 import * as service from "../services/product.service.js";
 
 export async function getCatalog(req, res) {
-  const result = await service.getCatalog();
+  const result = await service.getCatalog(req.validated);
   res.json(result);
 }
 

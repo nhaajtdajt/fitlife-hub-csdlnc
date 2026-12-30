@@ -11,7 +11,7 @@
     "start": "node --env-file=.env server/index.js",
     "test": "npm run test:unit && npm run test:integration",
     "test:unit": "node --test test/unit/*.test.js",
-    "test:integration": "node --env-file=.env --test test/kich-ban.test.js"
+    "test:integration": "node --env-file=.env --test --test-concurrency=1 test/kich-ban.test.js test/paging.test.js"
   },
   "dependencies": {
     "@fontsource/barlow-semi-condensed": "^6.0.1",

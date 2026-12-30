@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useSession } from "../context/session.js";
-import { useQuery } from "../hooks/useQuery.js";
+import { usePagedQuery } from "../hooks/usePagedQuery.js";
+import { Pagination, SearchField } from "../components/Pagination.jsx";
 import { useAction } from "../hooks/useAction.js";
 import { so, tien } from "../lib/format.js";
 import { Field, SelectField } from "../components/Fields.jsx";
@@ -12,10 +13,10 @@ import { productApi } from "../api/product.api.js";
 
 export default function InventoryPage() {
   const { MaCN, cn } = useSession();
-  const t = useQuery(productApi.getCatalog);
+  const [stock, setStock] = useState("");
+  const t = usePagedQuery(productApi.getCatalog, { MaCN, HetHang: stock || null });
   const [goi, dang] = useAction();
   const [sua, datSua] = useState(null);
-  const [loc, datLoc] = useState("");
   const lam = async (MaHM, TacVu, Luong, xong) => {
     const ketQua =
       TacVu === "open"
@@ -30,19 +31,24 @@ export default function InventoryPage() {
   };
   return (
     <Page tieuDe="Kho hàng" moTa={cn?.TenCN}>
+      <div className="loc">
+        <SearchField t={t} nhan="Tên hoặc mã sản phẩm" />
+        <SelectField
+          nhan="Tồn kho"
+          value={stock}
+          onChange={(e) => setStock(e.target.value)}
+          ds={[
+            ["", "Tất cả"],
+            ["false", "Còn hàng"],
+            ["true", "Hết hàng"],
+          ]}
+        />
+      </div>
       <QueryState t={t}>
-        {([dm, kho]) => {
-          const ton = kho
-            .filter((k) => k.MaCN === MaCN)
-            .map((k) => ({ ...k, Gia: dm.find((d) => d.MaHM === k.MaHM)?.Gia }))
-            .filter((k) => k.TenSanPham.toLowerCase().includes(loc.toLowerCase()))
-            .sort((a, b) => a.SoLuongTon - b.SoLuongTon);
-          const co = new Set(kho.filter((k) => k.MaCN === MaCN).map((k) => k.MaHM));
-          const chua = dm.filter((d) => d.LoaiHangMuc === "Sản phẩm" && d.DangKinhDoanh && !co.has(d.MaHM));
+        {([ton, , chua]) => {
           return (
             <>
               <div className="loc">
-                <Field nhan="Lọc sản phẩm" value={loc} onChange={(e) => datLoc(e.target.value)} />
                 {chua.length > 0 && (
                   <form
                     className="loc"
@@ -53,7 +59,14 @@ export default function InventoryPage() {
                     }}
                   >
                     <SelectField nhan="Mở bán thêm" name="hm" ds={chua.map((d) => [d.MaHM, d.TenSanPham])} />
-                    <Field nhan="Số lượng kiểm kê" name="sl" type="number" min={0} defaultValue={0} required />
+                    <Field
+                      nhan="Số lượng kiểm kê"
+                      name="sl"
+                      type="number"
+                      min={0}
+                      defaultValue={0}
+                      required
+                    />
                     <button className="nut nhat" disabled={dang}>
                       Mở bán
                     </button>
@@ -94,6 +107,7 @@ export default function InventoryPage() {
                   },
                 ]}
               />
+              <Pagination t={t} nhan="Tồn kho chi nhánh" />
             </>
           );
         }}

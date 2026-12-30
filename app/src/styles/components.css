@@ -318,3 +318,18 @@ tr.dang-chon {
   gap: 8px;
   text-align: center;
 }
+
+.phan-trang, .chuyen-trang {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
+}
+.phan-trang {
+  margin: 12px 0;
+  justify-content: flex-end;
+}
+.phan-trang > span { margin-right: auto; color: var(--muc2); }
+.phan-trang .nut { padding: 6px 10px; }
+.chuyen-trang input[type="number"] { width: 88px; }

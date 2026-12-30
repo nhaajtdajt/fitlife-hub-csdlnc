@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { id, urlId } from "./common.dto.js";
+import { paging, id, urlId } from "./common.dto.js";
 
 export const checkInDto = z.strictObject({
   MaGHV: id,
@@ -13,5 +13,7 @@ export const checkOutDto = z.strictObject({
 });
 
 export const listPresentMembersDto = z.strictObject({
+  ...paging,
+  ThietBi: z.string().trim().min(1).max(100).optional(),
   MaCN: urlId,
 });

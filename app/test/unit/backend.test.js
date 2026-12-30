@@ -74,3 +74,18 @@ test("Giữ thứ tự nhiều tập kết quả, kiểu ngày giờ, tiền và
     [{ Ngay: "2026-12-31", Gia: 120000, Gio: null }], [],
   ]);
 });
+
+test("Swagger công bố đúng bảy danh sách phân trang và giới hạn kích thước", () => {
+  const endpoints = Object.entries(openapi.paths).filter(([, route]) =>
+    route.get?.parameters.some((p) => p.name === "page"));
+  assert.deepEqual(endpoints.map(([path]) => path).sort(), [
+    "/api/cong/hien-dien", "/api/danh-muc", "/api/hoa-don", "/api/hoi-vien/lau-chua-quay-lai",
+    "/api/hoi-vien/sap-het-han", "/api/lich-su-tap", "/api/nhan-vien",
+  ]);
+  for (const [, { get }] of endpoints) {
+    const params = Object.fromEntries(get.parameters.map((p) => [p.name, p]));
+    assert.equal(params.page.required, false);
+    assert.equal(params.pageSize.schema.maximum, 100);
+    assert.ok(params.q.description);
+  }
+});

@@ -1,12 +1,18 @@
+import { executeList } from "../db/list.js";
 import sql from "mssql";
 import { executeProcedure } from "../db/execute.js";
 
 export function listEmployees(dto) {
-  return executeProcedure("a_DanhSachNhanVien", dto, {
-    MaCN: sql.Int,
-    ChucVu: sql.NVarChar(30),
-    GomDaNghi: sql.Bit,
-  });
+  return executeList(
+    dto,
+    "a_DanhSachNhanVien",
+    {
+      MaCN: sql.Int,
+      ChucVu: sql.NVarChar(30),
+      GomDaNghi: sql.Bit,
+    },
+    "a_NhanVienTrang",
+  );
 }
 
 export function getEmployeeProfile(dto) {

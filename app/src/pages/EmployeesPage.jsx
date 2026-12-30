@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useSession } from "../context/session.js";
 import { useQuery } from "../hooks/useQuery.js";
+import { usePagedQuery } from "../hooks/usePagedQuery.js";
+import { Pagination, SearchField } from "../components/Pagination.jsx";
 import { useAction } from "../hooks/useAction.js";
 import { tien } from "../lib/format.js";
 import { ngay, homNay } from "../lib/dates.js";
@@ -182,11 +184,10 @@ function HoSo({ MaNV, dong, doi }) {
 export default function EmployeesPage() {
   const { MaCN, toanHe, chiNhanh } = useSession();
   const [loc, dat] = useState({ MaCN: toanHe ? null : MaCN, ChucVu: null, GomDaNghi: false });
-  const [ten, datTen] = useState("");
   const [xem, datXem] = useState(null);
   const [moi, datMoi] = useState(false);
   const [goi, dang] = useAction();
-  const t = useQuery(employeeApi.listEmployees, loc);
+  const t = usePagedQuery(employeeApi.listEmployees, loc);
   return (
     <Page
       tieuDe="Nhân sự"
@@ -213,7 +214,7 @@ export default function EmployeesPage() {
           onChange={(e) => dat({ ...loc, ChucVu: e.target.value || null })}
           ds={[["", "Tất cả"], ...chucVu.map((c) => [c, c])]}
         />
-        <Field nhan="Tên hoặc mã" value={ten} onChange={(e) => datTen(e.target.value)} />
+        <SearchField t={t} />
         {toanHe && !loc.MaCN && (
           <label className="hop-chon">
             <input
@@ -228,25 +229,28 @@ export default function EmployeesPage() {
       <div className={xem ? "chia" : ""}>
         <QueryState t={t}>
           {([ds]) => (
-            <Table
-              dong={ds.filter((n) => (n.HoTen + " " + n.MaNV).toLowerCase().includes(ten.toLowerCase()))}
-              khoa={(n) => n.MaNV}
-              dangChon={xem}
-              chon={(n) => datXem(n.MaNV)}
-              trong="Không có nhân viên nào khớp."
-              cot={[
-                { ten: "Họ tên", o: (n) => n.HoTen },
-                { ten: "Mã", phai: true, o: (n) => n.MaNV },
-                { ten: "Chức vụ", o: (n) => n.ChucVu },
-                { ten: "Chi nhánh", o: (n) => n.TenCN ?? <span className="mo">Đã nghỉ</span> },
-                ...(xem
-                  ? []
-                  : [
-                      { ten: "Điện thoại", o: (n) => n.SDT },
-                      { ten: "Lương cơ bản", phai: true, o: (n) => tien(n.LuongCoBan) },
-                    ]),
-              ]}
-            />
+            <>
+              <Table
+                dong={ds}
+                khoa={(n) => n.MaNV}
+                dangChon={xem}
+                chon={(n) => datXem(n.MaNV)}
+                trong="Không có nhân viên nào khớp."
+                cot={[
+                  { ten: "Họ tên", o: (n) => n.HoTen },
+                  { ten: "Mã", phai: true, o: (n) => n.MaNV },
+                  { ten: "Chức vụ", o: (n) => n.ChucVu },
+                  { ten: "Chi nhánh", o: (n) => n.TenCN ?? <span className="mo">Đã nghỉ</span> },
+                  ...(xem
+                    ? []
+                    : [
+                        { ten: "Điện thoại", o: (n) => n.SDT },
+                        { ten: "Lương cơ bản", phai: true, o: (n) => tien(n.LuongCoBan) },
+                      ]),
+                ]}
+              />
+              <Pagination t={t} nhan="Danh sách nhân viên" />
+            </>
           )}
         </QueryState>
         {xem && <HoSo key={xem} MaNV={xem} dong={() => datXem(null)} doi={t.taiLai} />}

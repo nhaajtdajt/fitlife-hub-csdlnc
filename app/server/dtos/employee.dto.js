@@ -1,7 +1,8 @@
 import { z } from "zod";
-import { id, jobTitle, money, urlBoolean, urlId } from "./common.dto.js";
+import { paging, id, jobTitle, money, urlBoolean, urlId } from "./common.dto.js";
 
 export const listEmployeesDto = z.strictObject({
+  ...paging,
   MaCN: urlId.nullish(),
   ChucVu: jobTitle.nullish(),
   GomDaNghi: urlBoolean.nullish(),

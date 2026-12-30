@@ -1,0 +1,4 @@
+# Preserve native SQL InfoMessage whitespace and XML bytes as captured.
+*.txt -text whitespace=-blank-at-eol
+*.sqlplan -text
+*.png binary

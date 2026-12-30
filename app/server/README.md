@@ -6,7 +6,7 @@ Chạy theo [hướng dẫn ứng dụng](../README.md). Xem [Swagger UI](http:/
 
 Ví dụ, khi mở màn hình lịch PT, React gọi `GET /api/lich-pt/trong?MaCN=1&Ngay=2026-12-31`. Thay ngày mẫu bằng ngày tương lai để xem các khung còn trống.
 
-1. [LichPT.jsx](../src/trang/LichPT.jsx) dùng [useTai](../src/lib.js). [http.js](../src/http.js) mã hóa bộ lọc thành query string.
+1. [AppointmentsPage.jsx](../src/pages/AppointmentsPage.jsx) truyền hàm [appointmentApi.getAvailableSlots](../src/api/appointment.api.js) cho [useQuery](../src/hooks/useQuery.js). [Axios client](../src/api/client.js) mã hóa bộ lọc thành query string.
 2. [app.js](app.js) gắn router tại `/api`. [appointment.routes.js](routes/appointment.routes.js) chọn DTO và controller theo method và đường dẫn.
 3. [validate.middleware.js](middlewares/validate.middleware.js) áp dụng [getAvailableSlotsDto](dtos/appointment.dto.js). Chuỗi mã trên URL chuyển thành số. Kết quả hợp lệ nằm trong `req.validated`.
 4. [Controller](controllers/appointment.controller.js) nhận request và trả JSON. [Service](services/appointment.service.js) chọn `C_LichTrong` và khai báo kiểu SQL của từng tham số.
@@ -39,21 +39,21 @@ Thành công trả HTTP 200 và các tập kết quả gốc. Lỗi trả `{"loi
 
 ## Tìm file theo chức năng
 
-| Route | DTO | Controller | Service |
-|---|---|---|---|
-| [Chi nhánh](routes/branch.routes.js) | [branch.dto.js](dtos/branch.dto.js) | [branch.controller.js](controllers/branch.controller.js) | [branch.service.js](services/branch.service.js) |
-| [Nhân sự](routes/employee.routes.js) | [employee.dto.js](dtos/employee.dto.js) | [employee.controller.js](controllers/employee.controller.js) | [employee.service.js](services/employee.service.js) |
-| [Hoa hồng](routes/commission.routes.js) | [commission.dto.js](dtos/commission.dto.js) | [commission.controller.js](controllers/commission.controller.js) | [commission.service.js](services/commission.service.js) |
-| [Hội viên](routes/member.routes.js) | [member.dto.js](dtos/member.dto.js) | [member.controller.js](controllers/member.controller.js) | [member.service.js](services/member.service.js) |
-| [Gói tập](routes/package.routes.js) | [package.dto.js](dtos/package.dto.js) | [package.controller.js](controllers/package.controller.js) | [package.service.js](services/package.service.js) |
-| [Cổng ra vào](routes/checkin.routes.js) | [checkin.dto.js](dtos/checkin.dto.js) | [checkin.controller.js](controllers/checkin.controller.js) | [checkin.service.js](services/checkin.service.js) |
-| [Lịch PT](routes/appointment.routes.js) | [appointment.dto.js](dtos/appointment.dto.js) | [appointment.controller.js](controllers/appointment.controller.js) | [appointment.service.js](services/appointment.service.js) |
-| [Sản phẩm](routes/product.routes.js) | [product.dto.js](dtos/product.dto.js) | [product.controller.js](controllers/product.controller.js) | [product.service.js](services/product.service.js) |
-| [Kho hàng](routes/inventory.routes.js) | [inventory.dto.js](dtos/inventory.dto.js) | [inventory.controller.js](controllers/inventory.controller.js) | [inventory.service.js](services/inventory.service.js) |
-| [Hóa đơn](routes/invoice.routes.js) | [invoice.dto.js](dtos/invoice.dto.js) | [invoice.controller.js](controllers/invoice.controller.js) | [invoice.service.js](services/invoice.service.js) |
-| [Báo cáo](routes/report.routes.js) | [report.dto.js](dtos/report.dto.js) | [report.controller.js](controllers/report.controller.js) | [report.service.js](services/report.service.js) |
-| [Tác vụ định kỳ](routes/job.routes.js) | [emptyBody](dtos/common.dto.js) | [job.controller.js](controllers/job.controller.js) | [job.service.js](services/job.service.js) |
-| [Hiệu năng](routes/performance.routes.js) | [performance.dto.js](dtos/performance.dto.js) | [performance.controller.js](controllers/performance.controller.js) | [performance.service.js](services/performance.service.js) |
+| Route | React | DTO | Controller | Service |
+|---|---|---|---|---|
+| [Chi nhánh](routes/branch.routes.js) | [branch.api.js](../src/api/branch.api.js) | [branch.dto.js](dtos/branch.dto.js) | [branch.controller.js](controllers/branch.controller.js) | [branch.service.js](services/branch.service.js) |
+| [Nhân sự](routes/employee.routes.js) | [employee.api.js](../src/api/employee.api.js) | [employee.dto.js](dtos/employee.dto.js) | [employee.controller.js](controllers/employee.controller.js) | [employee.service.js](services/employee.service.js) |
+| [Hoa hồng](routes/commission.routes.js) | [commission.api.js](../src/api/commission.api.js) | [commission.dto.js](dtos/commission.dto.js) | [commission.controller.js](controllers/commission.controller.js) | [commission.service.js](services/commission.service.js) |
+| [Hội viên](routes/member.routes.js) | [member.api.js](../src/api/member.api.js) | [member.dto.js](dtos/member.dto.js) | [member.controller.js](controllers/member.controller.js) | [member.service.js](services/member.service.js) |
+| [Gói tập](routes/package.routes.js) | [package.api.js](../src/api/package.api.js) | [package.dto.js](dtos/package.dto.js) | [package.controller.js](controllers/package.controller.js) | [package.service.js](services/package.service.js) |
+| [Cổng ra vào](routes/checkin.routes.js) | [checkin.api.js](../src/api/checkin.api.js) | [checkin.dto.js](dtos/checkin.dto.js) | [checkin.controller.js](controllers/checkin.controller.js) | [checkin.service.js](services/checkin.service.js) |
+| [Lịch PT](routes/appointment.routes.js) | [appointment.api.js](../src/api/appointment.api.js) | [appointment.dto.js](dtos/appointment.dto.js) | [appointment.controller.js](controllers/appointment.controller.js) | [appointment.service.js](services/appointment.service.js) |
+| [Sản phẩm](routes/product.routes.js) | [product.api.js](../src/api/product.api.js) | [product.dto.js](dtos/product.dto.js) | [product.controller.js](controllers/product.controller.js) | [product.service.js](services/product.service.js) |
+| [Kho hàng](routes/inventory.routes.js) | [inventory.api.js](../src/api/inventory.api.js) | [inventory.dto.js](dtos/inventory.dto.js) | [inventory.controller.js](controllers/inventory.controller.js) | [inventory.service.js](services/inventory.service.js) |
+| [Hóa đơn](routes/invoice.routes.js) | [invoice.api.js](../src/api/invoice.api.js) | [invoice.dto.js](dtos/invoice.dto.js) | [invoice.controller.js](controllers/invoice.controller.js) | [invoice.service.js](services/invoice.service.js) |
+| [Báo cáo](routes/report.routes.js) | [report.api.js](../src/api/report.api.js) | [report.dto.js](dtos/report.dto.js) | [report.controller.js](controllers/report.controller.js) | [report.service.js](services/report.service.js) |
+| [Tác vụ định kỳ](routes/job.routes.js) | [job.api.js](../src/api/job.api.js) | [emptyBody](dtos/common.dto.js) | [job.controller.js](controllers/job.controller.js) | [job.service.js](services/job.service.js) |
+| [Hiệu năng](routes/performance.routes.js) | [performance.api.js](../src/api/performance.api.js) | [performance.dto.js](dtos/performance.dto.js) | [performance.controller.js](controllers/performance.controller.js) | [performance.service.js](services/performance.service.js) |
 
 ## Bảng tra 49 thao tác HTTP và 44 thủ tục
 

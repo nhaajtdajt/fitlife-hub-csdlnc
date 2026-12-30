@@ -1,6 +1,6 @@
 # Web FitLife Hub
 
-React gọi API Express, mỗi đường dẫn API gọi đúng một stored procedure với tham số có kiểu. Không có câu SQL nào viết trong web.
+React dùng Axios để gọi Express qua HTTP. Mỗi thao tác API gọi một stored procedure với tham số có kiểu. SQL nằm trong [sql/](../sql/), theo [yêu cầu giai đoạn 2](../required.md#L28) và [quyết định 17 của nhóm](../docs/quyet-dinh.md#L25).
 
 ## Chạy
 
@@ -25,7 +25,7 @@ sqlcmd -S 127.0.0.1,14330 -E -d FitLife_Demo -b -v APP_PASSWORD="<mat_khau_web>"
 3. Trong thư mục `app`: chép `.env.example` thành `.env`, điền mật khẩu vừa đặt, rồi:
 
 ```powershell
-npm install
+npm ci
 ```
 
 ```powershell
@@ -36,7 +36,42 @@ npm run build
 npm start
 ```
 
-Mở http://127.0.0.1:3000. Khi sửa giao diện thì dùng `npm run dev`. `npm test` chạy trọn 10 kịch bản trên database trong `.env`; lệnh này tạo thêm hội viên, PT và sản phẩm thử nên chỉ dùng với database demo.
+Mở [ứng dụng](http://127.0.0.1:3000) sau khi chạy `npm start`. Khi sửa giao diện, dừng `npm start` và chạy `npm run dev` để khởi động cả Express lẫn [Vite](http://127.0.0.1:5173).
+
+## Cấu hình môi trường
+
+Mẫu dùng chung nằm ở [.env.example](.env.example). Giữ thông tin đăng nhập trong `.env` trên máy và chỉ đưa biến công khai vào nhóm `VITE_*`.
+
+| Biến | Mặc định trong mẫu | Nơi sử dụng |
+|---|---|---|
+| `DB_SERVER`, `DB_PORT` | `127.0.0.1`, `14330` | Express kết nối SQL Server |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD` | `FitLife_Demo`, `fitlife_app`, để trống mật khẩu | Điền mật khẩu của tài khoản web trước khi chạy |
+| `PORT` | `3000` | Express phục vụ API và bản build, Vite chuyển tiếp `/api` tới cổng này |
+| `DEV_PORT` | `5173` | Cổng riêng của Vite trong chế độ phát triển |
+| `VITE_API_BASE_URL` | `/api` | Tiền tố chung cho các hàm Axios |
+| `VITE_API_TIMEOUT_MS` | `65000` | Thời gian chờ tính bằng ms, dài hơn giới hạn 60 giây của truy vấn SQL |
+
+Giữ `/api` khi chạy tại máy. Nếu dùng URL khác nguồn, máy chủ đích cần cho phép CORS. Vite đưa giá trị `VITE_*` vào JavaScript khi build. Sau khi đổi, chạy lại `npm run dev` hoặc `npm run build` tương ứng. Sau khi đổi cấu hình Express, khởi động lại Node.
+
+## Frontend React
+
+[main.jsx](src/main.jsx) khởi tạo React và BrowserRouter. [App.jsx](src/App.jsx) ghi nhớ vai trò trong từng tab và chọn màn hình đầu tiên.
+
+| Thư mục | Trách nhiệm |
+|---|---|
+| [pages/](src/pages/) | Màn chọn vai trò và 14 màn hình nghiệp vụ |
+| [routes/](src/routes/) và [layouts/](src/layouts/) | Ánh xạ đường dẫn tới trang, hiển thị menu và khung ứng dụng |
+| [config/](src/config/) và [context/](src/context/) | Cấu hình API, menu theo vai trò, phiên hiện tại và thông báo |
+| [api/](src/api/) | Axios client dùng chung và 13 module tương ứng 13 nhóm route Express |
+| [hooks/](src/hooks/) | `useQuery` tải dữ liệu khi bộ lọc đổi, hủy yêu cầu cũ. `useAction` xử lý thao tác từ nút bấm và báo lỗi |
+| [components/](src/components/) | Bảng, biểu mẫu, hộp thoại, ô tra cứu hội viên, QR và các thành phần dùng lại |
+| [lib/](src/lib/) và [styles/](src/styles/) | Định dạng số, tiền, ngày giờ, đọc biểu mẫu và CSS |
+
+Ví dụ ở [trang lịch PT](src/pages/AppointmentsPage.jsx), `useQuery(appointmentApi.getAvailableSlots, { MaCN, Ngay })` tải khung trống. [appointment.api.js](src/api/appointment.api.js) khai báo GET để xem lịch, POST để đặt và PATCH để hủy. Tra tiếp ở [bảng nối React, Express và SQL](server/README.md#tìm-file-theo-chức-năng).
+
+[client.js](src/api/client.js) dùng request interceptor để bỏ bộ lọc trống `null` và `undefined`, giữ `false` và `0`. SĐT và CCCD đi trong JSON qua POST khi tra cứu. Response interceptor trả về các tập kết quả theo đúng thứ tự, giữ `status` và mã nghiệp vụ `ma` khi có lỗi. Khi mất mạng hoặc hết thời gian chờ, ứng dụng báo lỗi và không tự gửi lại thao tác ghi.
+
+Sau khi thanh toán thành công, [màn hình hóa đơn](src/components/CheckoutReceipt.jsx) giữ mã hóa đơn ngay cả khi không tải được hồ sơ. Nút **Tải lại** chỉ đọc hồ sơ bằng GET.
 
 ## Màn hình
 
@@ -71,5 +106,6 @@ Bản demo cho chọn vai trò, không có mật khẩu người dùng, và menu
 
 - [Bảng tra 49 thao tác HTTP và 44 thủ tục SQL](server/README.md) có liên kết đến từng route, DTO, controller, service và mã SQL.
 - [Swagger UI](http://127.0.0.1:3000/api-docs) và [OpenAPI JSON](http://127.0.0.1:3000/api-docs/openapi.json) chạy cùng Express. Thao tác ghi trong Swagger sẽ thay đổi dữ liệu.
-- `npm run test:unit` chạy các ca không cần database. `npm run test:integration` chạy trên SQL Server demo. `npm test` chạy cả hai.
+- `npm run test:unit` chạy không cần database. [Test frontend](test/unit/frontend.test.js) đối chiếu method và đường dẫn của 49 hàm Axios với Express, kiểm tra cấu hình, dữ liệu và xử lý lỗi.
+- `npm run test:integration` chạy [kịch bản nghiệp vụ](test/kich-ban.test.js) qua Express và SQL Server. `npm test` chạy cả hai bộ. **Chỉ dùng database thử nghiệm** vì các kịch bản ghi thêm dữ liệu và tạm đổi giờ mở cửa.
 - Khi chuyển từ bản dùng toàn POST, hãy chạy `npm ci`, `npm run build`, khởi động lại Express rồi tải lại tab React để dùng đúng method mới.

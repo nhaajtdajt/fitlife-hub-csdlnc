@@ -73,6 +73,7 @@ export default function MembersPage() {
   const di = useNavigate();
   const ma = sp.get("ma");
   const xem = (m) => {
+    dat(null);
     datHop(null);
     datSp({ ma: String(m) });
     tang((n) => n + 1);
@@ -88,7 +89,7 @@ export default function MembersPage() {
     >
       <MemberSearch
         key={lan}
-        tuDong={ma}
+        tuDong={ma === String(hv?.MaHV) ? null : ma}
         xong={(h) => {
           dat(h);
           datTab("goi");

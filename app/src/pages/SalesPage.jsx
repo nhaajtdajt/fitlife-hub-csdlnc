@@ -2,23 +2,21 @@ import { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { useSession } from "../context/session.js";
-import { useToast } from "../context/ToastContext.jsx";
 import { useQuery } from "../hooks/useQuery.js";
 import { useAction } from "../hooks/useAction.js";
-import { so, tien } from "../lib/format.js";
+import { tien } from "../lib/format.js";
 import { ngay } from "../lib/dates.js";
 import { Field, SelectField } from "../components/Fields.jsx";
 import { MemberSearch } from "../components/MemberSearch.jsx";
-import { TypeBadge, TierBadge } from "../components/Badges.jsx";
-import { SpendingProgress } from "../components/SpendingProgress.jsx";
+import { TierBadge } from "../components/Badges.jsx";
+import { CheckoutReceipt } from "../components/CheckoutReceipt.jsx";
 import { Page, Tabs, QueryState } from "../components/Page.jsx";
 import { invoiceApi } from "../api/invoice.api.js";
-import { memberApi } from "../api/member.api.js";
 import { productApi } from "../api/product.api.js";
 
 export default function SalesPage() {
   const { MaNV, MaCN } = useSession();
-  const [sp] = useSearchParams();
+  const [sp, setSearchParams] = useSearchParams();
   const dm = useQuery(productApi.getCatalog);
   const [hv, datHV] = useState(null);
   const [loai, datLoai] = useState("Gym");
@@ -28,8 +26,7 @@ export default function SalesPage() {
   const [ht, datHT] = useState("Tiền mặt");
   const [kq, datKQ] = useState(null);
   const [goi, dang] = useAction();
-  const bao = useToast();
-  // Bấm lại sau khi rớt mạng phải gửi đúng mã cũ để không bán hai lần; đổi giỏ hàng mới sinh mã mới.
+  // Giữ mã yêu cầu khi thử lại cùng một đơn sau lỗi mạng.
   const yc = useRef({ khoa: null, ma: null });
 
   const ton = useMemo(
@@ -73,67 +70,30 @@ export default function SalesPage() {
     const r = await goi(invoiceApi.checkout, { MaYeuCau: yc.current.ma, ...don });
     if (!r) return dm.taiLai();
     yc.current = { khoa: null, ma: null };
-    const sau = await goi(memberApi.getMember, { MaHV: hv.MaHV });
-    dm.taiLai();
-    if (!sau) return bao(`Đã thu tiền, hóa đơn ${r[0][0].MaHD}. Tải lại trang để xem gói mới.`);
-    const cu = new Set(hv.goi.map((g) => g.MaGHV));
-    datKQ({
-      MaHD: r[0][0].MaHD,
-      truoc: hv,
-      sau: sau[0][0],
-      moi: sau[1].filter((g) => !cu.has(g.MaGHV)),
-      thu: tam - giam,
-      gio,
-    });
-    datHV({ ...sau[0][0], goi: sau[1] });
+    // Đã nhận mã hóa đơn. Tải lại hồ sơ sau đó chỉ được gửi GET.
+    datKQ({ MaHD: r[0][0].MaHD, truoc: hv, thu: tam - giam });
+    datHV(null);
     datGio([]);
     datGiam(0);
+    dm.taiLai();
   };
 
-  if (kq)
+  const clearMember = () => {
+    datHV(null);
+    if (sp.has("hv")) setSearchParams({}, { replace: true });
+  };
+
+  if (kq) {
     return (
-      <Page
-        tieuDe={`Đã thu ${tien(kq.thu)}`}
-        moTa={`Hóa đơn ${kq.MaHD}, hội viên ${kq.sau.HoTen}`}
-        phai={
-          <button
-            className="nut"
-            onClick={() => {
-              datKQ(null);
-              datHV(null);
-            }}
-          >
-            Bán đơn tiếp theo
-          </button>
-        }
-      >
-        <div className="hai-cot">
-          <section>
-            <h2>{kq.sau.Hang !== kq.truoc.Hang ? `Lên hạng ${kq.sau.Hang}` : `Hạng ${kq.sau.Hang}`}</h2>
-            <p>
-              Chi tiêu trong năm từ {tien(kq.truoc.TongChiTieu)} lên <b>{tien(kq.sau.TongChiTieu)}</b>. Cộng{" "}
-              <b>{so(kq.sau.DiemTichLuy - kq.truoc.DiemTichLuy)} điểm</b>, tổng {so(kq.sau.DiemTichLuy)} điểm.
-            </p>
-            <SpendingProgress chiTieu={kq.sau.TongChiTieu} hang={kq.sau.Hang} />
-          </section>
-          <section>
-            <h2>{kq.moi.length ? `${kq.moi.length} gói vừa tạo` : "Đơn này không có gói tập"}</h2>
-            <ul className="goi-moi">
-              {kq.moi.map((g) => (
-                <li key={g.MaGHV}>
-                  <TypeBadge loai={g.LoaiHangMuc} />
-                  <b>{g.TenSanPham}</b>
-                  <span>
-                    Mã {g.MaGHV}, dùng đến {ngay(g.NgayHetHan)}
-                    {g.SoBuoiConLai != null && `, ${g.SoBuoiConLai} buổi`}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-      </Page>
+      <CheckoutReceipt
+        receipt={kq}
+        onNext={() => {
+          clearMember();
+          datKQ(null);
+        }}
+      />
     );
+  }
   return (
     <Page tieuDe="Bán hàng">
       <div className="ban">
@@ -184,7 +144,7 @@ export default function SalesPage() {
                 </span>
               </div>
               <TierBadge hang={hv.Hang} />
-              <button className="nut-chu" onClick={() => datHV(null)}>
+              <button className="nut-chu" onClick={clearMember}>
                 Đổi
               </button>
             </div>

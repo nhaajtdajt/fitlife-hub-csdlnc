@@ -14,7 +14,6 @@ import { employeeApi } from "../api/employee.api.js";
 import { memberApi } from "../api/member.api.js";
 import { reportApi } from "../api/report.api.js";
 
-const dauThang = () => homNay().slice(0, 8) + "01";
 const LocNgay = ({ v, dat, children }) => (
   <div className="loc">
     <Field

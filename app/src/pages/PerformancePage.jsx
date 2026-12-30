@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "../hooks/useQuery.js";
 import { useAction } from "../hooks/useAction.js";
 import { so, tien } from "../lib/format.js";
-import { ngay, thangTruoc } from "../lib/dates.js";
+import { thangTruoc } from "../lib/dates.js";
 import { Table } from "../components/Table.jsx";
 import { Page, QueryState } from "../components/Page.jsx";
 import { performanceApi } from "../api/performance.api.js";

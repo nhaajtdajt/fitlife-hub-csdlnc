@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useSession } from "../context/session.js";
 import { useQuery } from "../hooks/useQuery.js";
 import { useAction } from "../hooks/useAction.js";
-import { so, tien } from "../lib/format.js";
+import { tien } from "../lib/format.js";
 import { ngay, homNay } from "../lib/dates.js";
 import { Field, SelectField } from "../components/Fields.jsx";
 import { Table } from "../components/Table.jsx";

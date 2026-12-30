@@ -1,0 +1,74 @@
+@media (max-width: 1080px) {
+  .ban,
+  .lich-khung,
+  .chia,
+  .hv-dau,
+  .cong {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .phieu {
+    position: static;
+    max-height: none;
+  }
+}
+@media (max-width: 760px) {
+  .khung {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .thanh {
+    position: static;
+    height: auto;
+    padding: 12px;
+  }
+  .thanh ul {
+    display: flex;
+    overflow-x: auto;
+    gap: 4px;
+  }
+  .thanh a {
+    white-space: nowrap;
+  }
+  .ten-app {
+    padding-bottom: 10px;
+  }
+  .ai {
+    margin-top: 0;
+    padding-top: 10px;
+  }
+  .cua {
+    grid-template-columns: 1fr;
+  }
+  .cua-trai {
+    display: none;
+  }
+  h1 {
+    font-size: 28px;
+  }
+  .so-sanh ul li {
+    grid-template-columns: 1fr auto auto;
+  }
+  .so-sanh .cn-ranh {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .viec li,
+  .so-sanh header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cot-ngang li {
+    grid-template-columns: 100px 1fr 64px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .banh {
+    animation: lap 0.45s ease-out backwards;
+  }
+  @keyframes lap {
+    from {
+      transform: translateX(26px);
+      opacity: 0;
+    }
+  }
+}

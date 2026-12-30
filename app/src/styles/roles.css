@@ -1,0 +1,88 @@
+/* Màn chọn vai trò */
+.cua {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1fr minmax(420px, 1.1fr);
+}
+.cua-trai {
+  background: var(--san);
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+}
+.cua-trai svg {
+  width: 135%;
+  margin-left: -62%;
+}
+.to {
+  stroke: #0004;
+  stroke-width: 3;
+}
+.to.xanh {
+  fill: var(--xanh);
+}
+.to.vang {
+  fill: var(--vang);
+}
+.to.do {
+  fill: var(--do);
+}
+.to.la {
+  fill: var(--la);
+}
+.to.thep {
+  fill: #b8c4cb;
+}
+.to.lo {
+  fill: var(--san);
+}
+.cua-phai {
+  padding: clamp(24px, 5vw, 70px);
+  display: grid;
+  gap: 22px;
+  align-content: center;
+  max-width: 680px;
+}
+.cua-phai h1 {
+  font-size: 56px;
+}
+.cua-phai form:not(.tim) {
+  display: grid;
+  gap: 14px;
+}
+.chon-vt {
+  border: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.chon-vt legend {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.chon-vt label {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 11px 16px;
+  background: var(--giay);
+  border: 1.5px solid var(--ke);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.chon-vt label:has(:checked) {
+  border-color: var(--xanh);
+  background: var(--xanh-nhat);
+}
+.chon-vt span {
+  display: grid;
+  color: var(--muc2);
+}
+.chon-vt b {
+  color: var(--muc);
+}
+.chon-vt input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--xanh);
+}

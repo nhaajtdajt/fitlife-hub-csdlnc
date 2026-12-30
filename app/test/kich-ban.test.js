@@ -4,7 +4,7 @@ import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { app } from "../server/app.js";
 import { closePool } from "../server/db/connection.js";
-import { requestOptions } from "../src/http.js";
+import { requestOptions } from "./helpers/http.js";
 
 let may, goc;
 const goi = async (method, duong, body) => {

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { openapi } from "../../server/docs/openapi.js";
 import { operations } from "../../server/routes/index.js";
-import { requestOptions } from "../../src/http.js";
+import { requestOptions } from "../helpers/http.js";
 import { mapSqlError } from "../../server/db/sqlErrorMapper.js";
 import { mapRecordsets } from "../../server/db/mapper.js";
 import { BusinessError, DatabaseError } from "../../server/exceptions/errors.js";
@@ -26,7 +26,7 @@ test("OpenAPI mô tả từng method + URL đúng một lần, GET không có bo
   assert.deepEqual(Object.keys(openapi.paths["/api/kho/{MaCN}/{MaHM}"]), ["patch", "delete"]);
 });
 
-test("Query qua React giữ false, dấu tiếng Việt và bỏ bộ lọc null", () => {
+test("Query qua HTTP giữ false, dấu tiếng Việt và bỏ bộ lọc null", () => {
   const data = { MaCN: 1, GomDaNghi: false, ChucVu: "Lễ tân" };
   const [path, options] = requestOptions("GET", "nhan-vien", { ...data, ignored: null });
   assert.deepEqual(options, { method: "GET" });

@@ -1,0 +1,88 @@
+/* Màu lấy từ bánh tạ thi đấu và sàn cao su phòng gym. */
+:root {
+  --nen: #e8ecee;
+  --giay: #fff;
+  --muc: #17232c;
+  --muc2: #4d5d68;
+  --ke: #c7d0d5;
+  --san: #22313c;
+  --xanh: #0a5cad;
+  --xanh-nhat: #e3eef9;
+  --do: #bf1e2e;
+  --vang: #f2b705;
+  --la: #1b7a3e;
+  --xam: #8a98a2;
+  --chu: "Be Vietnam Pro", system-ui, sans-serif;
+  --dau: "Barlow Semi Condensed", "Be Vietnam Pro", sans-serif;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--nen);
+  color: var(--muc);
+  font: 400 15px/1.55 var(--chu);
+}
+h1,
+h2,
+h3,
+.so-lon,
+.ten-app {
+  font-family: var(--dau);
+  line-height: 1.15;
+  margin: 0;
+}
+h1 {
+  font-size: 34px;
+  font-weight: 700;
+}
+h2 {
+  font-size: 23px;
+  font-weight: 600;
+}
+h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+p {
+  margin: 0;
+  max-width: 75ch;
+}
+ul,
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+dl,
+dd,
+figure,
+fieldset {
+  margin: 0;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+:focus-visible {
+  outline: 3px solid var(--vang);
+  outline-offset: 2px;
+}
+td,
+.tong,
+.so-lon,
+.cn-so,
+output {
+  font-variant-numeric: tabular-nums;
+}

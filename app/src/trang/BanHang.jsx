@@ -35,10 +35,10 @@ export default function BanHang() {
     const don = { MaNV, MaHV: hv.MaHV, GiamGia: giam, HinhThuc: ht, Gio: gio.map((g) => ({ MaHM: g.MaHM, SoLuong: g.sl, DonGia: g.Gia })) };
     const khoa = JSON.stringify(don);
     if (yc.current.khoa !== khoa) yc.current = { khoa, ma: crypto.randomUUID() };
-    const r = await goi("thanh-toan", { MaYeuCau: yc.current.ma, ...don });
+    const r = await goi("POST", "thanh-toan", { MaYeuCau: yc.current.ma, ...don });
     if (!r) return dm.taiLai();
     yc.current = { khoa: null, ma: null };
-    const sau = await goi("hoi-vien", { MaHV: hv.MaHV });
+    const sau = await goi("GET", "hoi-vien", { MaHV: hv.MaHV });
     dm.taiLai();
     if (!sau) return bao(`Đã thu tiền, hóa đơn ${r[0][0].MaHD}. Tải lại trang để xem gói mới.`);
     const cu = new Set(hv.goi.map((g) => g.MaGHV));

@@ -32,10 +32,10 @@ export function KhungBao({ children }) {
 export function useGoi() {
   const bao = useBao();
   const [dang, datDang] = useState(false);
-  const goi = useCallback(async (duong, body, xong) => {
+  const goi = useCallback(async (method, duong, body, xong) => {
     datDang(true);
     try {
-      const kq = await api(duong, body);
+      const kq = await api(method, duong, body);
       if (xong) bao(typeof xong === "function" ? xong(kq) : xong);
       return kq;
     } catch (e) {
@@ -166,7 +166,7 @@ export function TimHoiVien({ nhan = "Tìm hội viên", xong, nut = "Tìm", tuDo
   const tim = async (chu) => {
     const k = khoaTim(chu);
     if (!k) return bao("Nhập số điện thoại (10 số), CCCD (12 số) hoặc mã hội viên.", true);
-    const kq = await goi("hoi-vien", k);
+    const kq = k.MaHV ? await goi("GET", "hoi-vien", k) : await goi("POST", "hoi-vien/tra-cuu", k);
     if (!kq) return;
     if (!kq[0].length) return bao("Không tìm thấy hội viên nào khớp.", true);
     xong({ ...kq[0][0], goi: kq[1] });

@@ -9,7 +9,9 @@
     "dev": "concurrently -k -n api,web \"node --watch --env-file=.env server/index.js\" \"vite\"",
     "build": "vite build",
     "start": "node --env-file=.env server/index.js",
-    "test": "node --env-file=.env --test test/kich-ban.test.js"
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "node --test test/unit/*.test.js",
+    "test:integration": "node --env-file=.env --test test/kich-ban.test.js"
   },
   "dependencies": {
     "@fontsource/barlow-semi-condensed": "^6.0.1",
@@ -21,6 +23,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8",
+    "swagger-ui-dist": "^5.36.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

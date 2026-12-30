@@ -23,17 +23,17 @@ function HoSo({ MaNV, dong, doi }) {
           {vuong.length > 0 && <><h3>{vuong.length} lịch PT đã đặt từ ngày mai</h3>
             <p className="nhac">Còn các lịch này thì chưa điều chuyển hoặc cho nghỉ được: {vuong.slice(0, 6).map((v) => `${v.ThoiGianBatDau} ${ngay(v.NgayTap)}`).join("; ")}{vuong.length > 6 && "…"}</p></>}
           {lam && toanHe && <>
-            <form className="mau" onSubmit={async (e) => { e.preventDefault(); xong(await goi("nhan-vien/dieu-chuyen", { MaNV, MaCNDich: Number(new FormData(e.target).get("cn")) }, (k) => `Đã điều chuyển, hiệu lực từ ${ngay(k[0][0].NgayHieuLuc)}.`)); }}>
+            <form className="mau" onSubmit={async (e) => { e.preventDefault(); xong(await goi("POST", "nhan-vien/dieu-chuyen", { MaNV, MaCNDich: Number(new FormData(e.target).get("cn")) }, (k) => `Đã điều chuyển, hiệu lực từ ${ngay(k[0][0].NgayHieuLuc)}.`)); }}>
               <h3>Điều chuyển</h3>
               <ChonO nhan="Đến chi nhánh" name="cn" ds={chiNhanh.filter((c) => c.MaCN !== n.MaCNHienTai).map((c) => [c.MaCN, c.TenCN])} />
               <button className="nut" disabled={dang}>Điều chuyển từ ngày mai</button>
             </form>
-            <form key={n.HoTen + n.SDT + n.LuongCoBan} className="mau" onSubmit={async (e) => { e.preventDefault(); const f = new FormData(e.target); xong(await goi("nhan-vien/cap-nhat", { MaNV, HoTen: f.get("HoTen").trim(), SDT: f.get("SDT"), LuongCoBan: Number(f.get("Luong")) }, "Đã lưu hồ sơ.")); }}>
+            <form key={n.HoTen + n.SDT + n.LuongCoBan} className="mau" onSubmit={async (e) => { e.preventDefault(); const f = new FormData(e.target); xong(await goi("PATCH", "nhan-vien/cap-nhat", { MaNV, HoTen: f.get("HoTen").trim(), SDT: f.get("SDT"), LuongCoBan: Number(f.get("Luong")) }, "Đã lưu hồ sơ.")); }}>
               <h3>Thông tin và lương</h3>
               <O nhan="Họ tên" name="HoTen" defaultValue={n.HoTen} required maxLength={100} /><O nhan="Số điện thoại" name="SDT" defaultValue={n.SDT} required pattern="[0-9]{10}" title="10 chữ số" />
               <O nhan="Lương cơ bản (đồng)" name="Luong" type="number" min={0} step={1} defaultValue={n.LuongCoBan} required /><button className="nut nhat" disabled={dang}>Lưu hồ sơ</button>
             </form>
-            {hoi ? <div className="nhac"><p>{n.HoTen} làm hết hôm nay và nghỉ từ ngày mai?</p><div className="hang-nut"><button className="nut nguy" disabled={dang} onClick={async () => { xong(await goi("nhan-vien/nghi-viec", { MaNV }, "Đã ghi nhận nghỉ việc từ ngày mai.")); datHoi(false); }}>Cho nghỉ việc</button><button className="nut nhat" onClick={() => datHoi(false)}>Giữ lại</button></div></div>
+            {hoi ? <div className="nhac"><p>{n.HoTen} làm hết hôm nay và nghỉ từ ngày mai?</p><div className="hang-nut"><button className="nut nguy" disabled={dang} onClick={async () => { xong(await goi("PATCH", "nhan-vien/nghi-viec", { MaNV }, "Đã ghi nhận nghỉ việc từ ngày mai.")); datHoi(false); }}>Cho nghỉ việc</button><button className="nut nhat" onClick={() => datHoi(false)}>Giữ lại</button></div></div>
               : <button className="nut-chu nguy" onClick={() => datHoi(true)}>Cho nghỉ việc</button>}
           </>}
           {!lam && <p className="trong">Nhân viên này đã nghỉ việc.</p>}
@@ -65,7 +65,7 @@ export default function NhanSu() {
         {xem && <HoSo key={xem} MaNV={xem} dong={() => datXem(null)} doi={t.taiLai} />}
       </div>
       {moi && <Hop tieuDe="Tiếp nhận nhân viên" dong={() => datMoi(false)}>
-        <form className="mau" onSubmit={async (e) => { e.preventDefault(); const f = new FormData(e.target); const k = await goi("nhan-vien/tiep-nhan", { HoTen: f.get("HoTen").trim(), SDT: f.get("SDT"), ChucVu: f.get("ChucVu"), LuongCoBan: Number(f.get("Luong")), MaCN: Number(f.get("cn")) }, (r) => `Đã tiếp nhận, mã nhân viên ${r[0][0].MaNV}.`); if (k) { datMoi(false); t.taiLai(); datXem(k[0][0].MaNV); } }}>
+        <form className="mau" onSubmit={async (e) => { e.preventDefault(); const f = new FormData(e.target); const k = await goi("POST", "nhan-vien/tiep-nhan", { HoTen: f.get("HoTen").trim(), SDT: f.get("SDT"), ChucVu: f.get("ChucVu"), LuongCoBan: Number(f.get("Luong")), MaCN: Number(f.get("cn")) }, (r) => `Đã tiếp nhận, mã nhân viên ${r[0][0].MaNV}.`); if (k) { datMoi(false); t.taiLai(); datXem(k[0][0].MaNV); } }}>
           <O nhan="Họ tên" name="HoTen" required maxLength={100} /><O nhan="Số điện thoại" name="SDT" required pattern="[0-9]{10}" title="10 chữ số" />
           <ChonO nhan="Chức vụ" name="ChucVu" ds={chucVu.map((c) => [c, c])} /><ChonO nhan="Chi nhánh" name="cn" ds={chiNhanh.map((c) => [c.MaCN, c.TenCN])} />
           <O nhan="Lương cơ bản (đồng)" name="Luong" type="number" min={0} step={1} required goiY="Chức vụ không đổi được sau khi tiếp nhận." /><button className="nut" disabled={dang}>Tiếp nhận từ hôm nay</button>

@@ -12,7 +12,7 @@ export default function TacVu() {
   return (
     <Trang tieuDe="Tác vụ định kỳ" moTa="Khi triển khai, bộ lập lịch của máy chủ chạy các tác vụ này. Ở bản demo có thể chạy tay.">
       <ul className="viec">{viec.map(([d, ten, mo, xong]) => (
-        <li key={d}><div><h2>{ten}</h2><p>{mo}</p></div><button className="nut nhat" disabled={dang} onClick={() => goi(d, {}, (k) => xong(k[0][0]))}>Chạy ngay</button></li>))}</ul>
+        <li key={d}><div><h2>{ten}</h2><p>{mo}</p></div><button className="nut nhat" disabled={dang} onClick={() => goi("POST", d, {}, (k) => xong(k[0][0]))}>Chạy ngay</button></li>))}</ul>
     </Trang>
   );
 }

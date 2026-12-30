@@ -20,14 +20,14 @@ export function LichCuaHoiVien({ MaHV, lan = 0, doi }) {
         { ten: "Ngày", o: (l) => `${l.ThoiGianBatDau} ${ngay(l.NgayTap)}` }, { ten: "PT", o: (l) => l.MaNV }, { ten: "Chi nhánh", o: (l) => chiNhanh.find((c) => c.MaCN === l.MaCN)?.TenCN },
         { ten: "Trạng thái", o: (l) => <span className={"tt" + l.TrangThai}>{tt[l.TrangThai]}</span> },
         { ten: "", phai: true, o: (l) => l.TrangThai === 0
-          ? <button className="nut-chu" disabled={dang} onClick={async () => { if (await goi("lich-pt/huy", { MaHV, MaLH: l.MaLH }, "Đã hủy lịch, buổi tập được trả lại gói.")) xong(); }}>Hủy lịch</button>
+          ? <button className="nut-chu" disabled={dang} onClick={async () => { if (await goi("PATCH", "lich-pt/huy", { MaHV, MaLH: l.MaLH }, "Đã hủy lịch, buổi tập được trả lại gói.")) xong(); }}>Hủy lịch</button>
           : l.TrangThai === 2 ? <button className="nut-chu" onClick={() => datCham(l)}>Đánh giá</button> : null }]} />
       <h3>Lượt vào phòng tập</h3>
       <Bang dong={vao} toiDa={20} khoa={(v) => v.MaCI} trong="Chưa có lượt vào nào trong 60 ngày qua." cot={[
         { ten: "Vào", o: (v) => `${v.ThoiGianVao.slice(11, 16)} ${ngay(v.ThoiGianVao)}` }, { ten: "Ra", o: (v) => (v.ThoiGianRa ? v.ThoiGianRa.slice(11, 16) : "Đang ở trong") }, { ten: "Chi nhánh", o: (v) => chiNhanh.find((c) => c.MaCN === v.MaCN)?.TenCN }]} />
       {cham && <Hop tieuDe={`Đánh giá buổi ${ngay(cham.NgayTap)}`} dong={() => datCham(null)}>
         <form className="mau" onSubmit={async (e) => { e.preventDefault(); const f = new FormData(e.target);
-          if (await goi("lich-pt/danh-gia", { MaHV, MaLH: cham.MaLH, Diem: Number(f.get("Diem")), NhanXet: f.get("NhanXet").trim() || null }, "Đã gửi đánh giá.")) datCham(null); }}>
+          if (await goi("POST", "lich-pt/danh-gia", { MaHV, MaLH: cham.MaLH, Diem: Number(f.get("Diem")), NhanXet: f.get("NhanXet").trim() || null }, "Đã gửi đánh giá.")) datCham(null); }}>
           <ChonO nhan="Điểm" name="Diem" defaultValue="5" ds={[5, 4, 3, 2, 1].map((n) => [n, `${n} trên 5`])} />
           <O nhan="Nhận xét" name="NhanXet" maxLength={1000} goiY="Có thể để trống." />
           <button className="nut" disabled={dang}>Gửi đánh giá</button>
@@ -62,11 +62,11 @@ export default function LichPT() {
   }, [trong.dl, nv.dl, MaCN, loc]);
   const moi = () => { trong.taiLai(); tang((n) => n + 1); };
   const dat = async () => {
-    if (await goi("lich-pt/dat", { MaHV: hv.MaHV, MaNV: o.MaNV, MaCN, Ngay, Gio: o.Gio }, `Đã đặt ${o.ten} lúc ${o.Gio} ngày ${ngay(Ngay)}.`)) datO(null);
+    if (await goi("POST", "lich-pt/dat", { MaHV: hv.MaHV, MaNV: o.MaNV, MaCN, Ngay, Gio: o.Gio }, `Đã đặt ${o.ten} lúc ${o.Gio} ngày ${ngay(Ngay)}.`)) datO(null);
     moi();
   };
   const tranh = async () => {
-    const kq = await Promise.allSettled([hv, doiThu].map((h) => api("lich-pt/dat", { MaHV: h.MaHV, MaNV: o.MaNV, MaCN, Ngay, Gio: o.Gio })));
+    const kq = await Promise.allSettled([hv, doiThu].map((h) => api("POST", "lich-pt/dat", { MaHV: h.MaHV, MaNV: o.MaNV, MaCN, Ngay, Gio: o.Gio })));
     [hv, doiThu].forEach((h, i) => bao(kq[i].status === "fulfilled" ? `${h.HoTen}: đặt được.` : `${h.HoTen}: ${kq[i].reason.message}`, kq[i].status !== "fulfilled"));
     datO(null); moi();
   };

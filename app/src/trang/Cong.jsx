@@ -16,8 +16,8 @@ export default function Cong() {
     datDang(true);
     const t0 = performance.now();
     try {
-      if (huong === "vao") { await api("cong/vao", { MaGHV, MaCN, ThietBi: "Cổng 1" }); dat({ ok: true, chu: "Mời vào", phu: `Gói ${MaGHV}`, ms: performance.now() - t0 }); }
-      else { const [[r]] = await api("cong/ra", { MaGHV, ThietBi: "Cổng 2" }); dat({ ok: true, chu: "Hẹn gặp lại", phu: r.SoPhienDong ? `Đã đóng ${r.SoPhienDong} phiên` : "Không có phiên nào đang mở", ms: performance.now() - t0 }); }
+      if (huong === "vao") { await api("POST", "cong/vao", { MaGHV, MaCN, ThietBi: "Cổng 1" }); dat({ ok: true, chu: "Mời vào", phu: `Gói ${MaGHV}`, ms: performance.now() - t0 }); }
+      else { const [[r]] = await api("POST", "cong/ra", { MaGHV, ThietBi: "Cổng 2" }); dat({ ok: true, chu: "Hẹn gặp lại", phu: r.SoPhienDong ? `Đã đóng ${r.SoPhienDong} phiên` : "Không có phiên nào đang mở", ms: performance.now() - t0 }); }
       ht.taiLai();
     } catch (e) { dat({ ok: false, chu: huong === "vao" ? "Chưa vào được" : "Chưa ghi được", phu: e.message }); }
     datDang(false); o.current.select();

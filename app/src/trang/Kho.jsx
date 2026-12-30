@@ -9,7 +9,13 @@ export default function Kho() {
   const [goi, dang] = useGoi();
   const [sua, datSua] = useState(null);
   const [loc, datLoc] = useState("");
-  const lam = async (MaHM, TacVu, Luong, xong) => { if (await goi("kho", { MaCN, MaHM, TacVu, Luong }, xong)) { datSua(null); t.taiLai(); } };
+  const lam = async (MaHM, TacVu, Luong, xong) => {
+    const path = `kho/${MaCN}/${MaHM}`;
+    const ketQua = TacVu === "open" ? await goi("POST", "kho", { MaCN, MaHM, Luong }, xong)
+      : TacVu === "close" ? await goi("DELETE", path, {}, xong)
+        : await goi("PATCH", path, { Luong }, xong);
+    if (ketQua) { datSua(null); t.taiLai(); }
+  };
   return (
     <Trang tieuDe="Kho hàng" moTa={cn?.TenCN}>
       <Tai t={t}>{([dm, kho]) => {

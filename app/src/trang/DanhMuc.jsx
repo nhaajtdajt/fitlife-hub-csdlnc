@@ -13,9 +13,9 @@ export default function DanhMuc() {
   const gui = async (e) => {
     e.preventDefault();
     const f = new FormData(e.target), Ten = f.get("Ten").trim(), Gia = Number(f.get("Gia")), ban = f.get("ban") !== "0";
-    const kq = laSP ? await goi("san-pham/luu", { MaHM: hop.MaHM ?? null, Ten, Gia, Ban: ban }, "Đã lưu sản phẩm.")
-      : hop.MaHM ? await goi("goi/sua", { MaHM: hop.MaHM, Ten, Gia, DangKinhDoanh: ban }, "Đã lưu gói.")
-      : await goi("goi/them", { Ten, Loai: loai, Gia, ThoiHanThang: soTrong(f, "thang"), SoBuoiBanDau: ["Spa", "Vé lượt"].includes(loai) ? 1 : soTrong(f, "buoi") }, "Đã thêm gói.");
+    const kq = laSP ? await goi(hop.MaHM ? "PUT" : "POST", hop.MaHM ? `san-pham/${hop.MaHM}` : "san-pham", { Ten, Gia, Ban: ban }, "Đã lưu sản phẩm.")
+      : hop.MaHM ? await goi("PATCH", "goi/sua", { MaHM: hop.MaHM, Ten, Gia, DangKinhDoanh: ban }, "Đã lưu gói.")
+      : await goi("POST", "goi/them", { Ten, Loai: loai, Gia, ThoiHanThang: soTrong(f, "thang"), SoBuoiBanDau: ["Spa", "Vé lượt"].includes(loai) ? 1 : soTrong(f, "buoi") }, "Đã thêm gói.");
     if (kq) { datHop(null); (laSP ? s : g).taiLai(); }
   };
   const cot = [

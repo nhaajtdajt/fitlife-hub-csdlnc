@@ -16,7 +16,7 @@ function So({ ma, ten, vd, cu, moi }) {
   const max = kq && Math.max(...kq.map((k) => k.LogicalReads));
   return (
     <section className="so-sanh">
-      <header><div><h2>{ten}</h2><p>{vd}</p></div><button className="nut nhat" disabled={dang} onClick={async () => { const k = await goi("so-sanh", { Ma: ma }); if (k) dat(k[0]); }}>{dang ? "Đang chạy…" : kq ? "Chạy lại" : "Chạy so sánh"}</button></header>
+      <header><div><h2>{ten}</h2><p>{vd}</p></div><button className="nut nhat" disabled={dang} onClick={async () => { const k = await goi("GET", "so-sanh", { Ma: ma }); if (k) dat(k[0]); }}>{dang ? "Đang chạy…" : kq ? "Chạy lại" : "Chạy so sánh"}</button></header>
       {kq ? <>
         <ul>{kq.map((k, i) => <li key={k.Cach} className={i ? "moi" : "cu"}><span>{i ? moi : cu}</span><span className="cn-ranh"><i style={{ width: `${Math.max(0.4, (k.LogicalReads / max) * 100)}%` }} /></span><b>{so(k.LogicalReads)} trang</b><span>{ms(k.Ms)}</span></li>)}</ul>
         <p className="trong">{kq[0].KetQua === kq[1].KetQua ? "Hai cách ra cùng kết quả." : "Kết quả hai cách khác nhau, cần kiểm tra."}</p>

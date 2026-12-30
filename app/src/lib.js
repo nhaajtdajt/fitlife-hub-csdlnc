@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
+import { requestOptions } from "./http.js";
 
-export async function api(duong, body = {}) {
+export async function api(method, duong, body = {}) {
   let res;
   try {
-    res = await fetch("/api/" + duong, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    res = await fetch(...requestOptions(method, duong, body));
   } catch {
     throw new Error("Không gọi được máy chủ. Kiểm tra cửa sổ đang chạy npm start.");
   }
@@ -21,7 +22,7 @@ export function useTai(duong, body, bat = true) {
     if (!bat) return dat({ dl: null, loi: null, dang: false });
     let con = true;
     dat((c) => ({ ...c, dang: true, loi: null }));
-    api(duong, JSON.parse(khoa)).then((dl) => con && dat({ dl, loi: null, dang: false }), (e) => con && dat({ dl: null, loi: e.message, dang: false }));
+    api("GET", duong, JSON.parse(khoa)).then((dl) => con && dat({ dl, loi: null, dang: false }), (e) => con && dat({ dl: null, loi: e.message, dang: false }));
     return () => { con = false; };
   }, [duong, khoa, bat, lan]);
   return { ...s, taiLai: useCallback(() => tang((n) => n + 1), []) };

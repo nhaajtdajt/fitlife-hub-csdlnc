@@ -35,8 +35,8 @@ function MauHoiVien({ hv, xong }) {
     const f = new FormData(e.target), g = (k) => f.get(k).trim();
     const chung = { HoTen: g("HoTen"), SDT: g("SDT"), Email: g("Email") || null };
     const kq = hv
-      ? await goi("hoi-vien/cap-nhat", { MaHV: hv.MaHV, ...chung }, "Đã lưu thông tin hội viên.")
-      : await goi("hoi-vien/dang-ky", { ...chung, CCCD: g("CCCD"), GioiTinh: g("GioiTinh"), NgaySinh: g("NgaySinh"), MaNV }, (k) => `Đã đăng ký, mã hội viên ${k[0][0].MaHV}.`);
+      ? await goi("PATCH", "hoi-vien/cap-nhat", { MaHV: hv.MaHV, ...chung }, "Đã lưu thông tin hội viên.")
+      : await goi("POST", "hoi-vien/dang-ky", { ...chung, CCCD: g("CCCD"), GioiTinh: g("GioiTinh"), NgaySinh: g("NgaySinh"), MaNV }, (k) => `Đã đăng ký, mã hội viên ${k[0][0].MaHV}.`);
     if (kq) xong(hv ? hv.MaHV : kq[0][0].MaHV);
   };
   return (

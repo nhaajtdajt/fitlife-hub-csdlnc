@@ -36,7 +36,7 @@ npm run build
 npm start
 ```
 
-Mở http://127.0.0.1:3000. Khi sửa giao diện thì dùng `npm run dev`. `npm test` chạy trọn 10 kịch bản trên database trong `.env`; lệnh này tạo thêm hội viên và PT thử nên chỉ dùng với database demo.
+Mở http://127.0.0.1:3000. Khi sửa giao diện thì dùng `npm run dev`. `npm test` chạy trọn 10 kịch bản trên database trong `.env`; lệnh này tạo thêm hội viên, PT và sản phẩm thử nên chỉ dùng với database demo.
 
 ## Màn hình
 
@@ -67,12 +67,9 @@ Cổng chỉ nhận quét trong giờ mở cửa. Demo ngoài 6 đến 22 giờ 
 
 Bản demo cho chọn vai trò, không có mật khẩu người dùng, và menu theo vai trò không phải là phân quyền. Vì vậy máy chủ chỉ nhận kết nối từ chính máy đang chạy. Triển khai thật cần thêm đăng nhập và kiểm tra quyền theo chi nhánh.
 
-## Cấu trúc
+## Backend và kiểm thử
 
-| Chỗ | Nội dung |
-|---|---|
-| `server/api.js` | Bảng đường dẫn, thủ tục và luật kiểm tra đầu vào. Thêm chức năng là thêm một dòng |
-| `server/loi.js` | Mã lỗi SQL thành câu tiếng Việt |
-| `server/db.js` | Kết nối, đọc ngày giờ đúng như đã lưu |
-| `src/trang/` | Mỗi file một màn hình |
-| `src/ui.jsx` | Bảng, ô nhập, thanh tạ hạng, QR, biểu đồ cột |
+- [Bảng tra 49 thao tác HTTP và 44 thủ tục SQL](server/README.md) có liên kết đến từng route, DTO, controller, service và mã SQL.
+- [Swagger UI](http://127.0.0.1:3000/api-docs) và [OpenAPI JSON](http://127.0.0.1:3000/api-docs/openapi.json) chạy cùng Express. Thao tác ghi trong Swagger sẽ thay đổi dữ liệu.
+- `npm run test:unit` chạy các ca không cần database. `npm run test:integration` chạy trên SQL Server demo. `npm test` chạy cả hai.
+- Khi chuyển từ bản dùng toàn POST, hãy chạy `npm ci`, `npm run build`, khởi động lại Express rồi tải lại tab React để dùng đúng method mới.

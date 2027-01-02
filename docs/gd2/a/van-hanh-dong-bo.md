@@ -2,6 +2,8 @@
 
 Script: [Invoke-AChiNhanhSync.ps1](../../../sql/ops/Invoke-AChiNhanhSync.ps1). Template tham khảo: [AChiNhanhSync.task.template.xml](../../../sql/ops/AChiNhanhSync.task.template.xml). Chưa import hay cài scheduled task trên máy owner.
 
+Function dùng chung nằm tại [AChiNhanhSync.Functions.psm1](../../../sql/ops/AChiNhanhSync.Functions.psm1). Entry CN/lương import module, không dot-source entry có param block để tránh ghi đè Server/Database/LogPath. Đồng bộ lương có [hướng dẫn riêng](van-hanh-luong.md); default CN giữ 4 attempt, lương dùng 3 attempt tổng cộng theo quyết định owner.
+
 ## Cấu hình do owner thực hiện sau review
 
 1. Cài các procedure A và script role. Tạo/chọn Windows service account, login/database user có kết nối đến đúng database, gán **a_sync_operator** bằng quy trình quản trị. Script không lưu username/password, không gán tài khoản nhóm; kết nối dùng Windows Integrated Security. Role nhân sự không được EXEC sync. Không cấp sysadmin/db_owner cho tài khoản task.
@@ -21,7 +23,7 @@ pwsh -NoProfile -NonInteractive -File sql/ops/Invoke-AChiNhanhSync.ps1 `
 
 Mỗi run có RunId và dòng Started trước ghi CSDL; mỗi attempt có StartedUtc, FinishedUtc, giờ +07:00, business date do procedure trả, status, Changed, error number/message và cờ Retry. Không log connection string hay credential. Nếu log không ghi được thì run thất bại; nếu SQL đã commit rồi mới lỗi log, lần chạy lại vẫn an toàn nhờ procedure idempotent. Exit code 1 cho thất bại, 0 cho thành công. Không dùng số dòng thay đổi 0 để suy job đã từng chạy: phải có status thành công và business date trong log.
 
-Lỗi tạm thời 1205/deadlock, -2/timeout, 51301/không lấy khóa, lỗi kết nối được liệt kê trong script: **tối đa 3 lần retry ngoài lần đầu (4 attempt), cách nhau 60 giây**. Lỗi dữ liệu 51302, thiếu quyền, xác thực, certificate, sai procedure không tự retry. Sau hết retry phải báo lỗi bằng exit code/log để giám sát cảnh báo; không có vòng lặp vô hạn. Kiểm thử retry dùng lỗi tiêm có kiểm soát và clock delay thay thế; chưa kiểm thử 180 giây chờ thật hoặc task trên máy owner.
+Lỗi tạm thời 1205/deadlock, -2/timeout, 51301/không lấy khóa hoặc tập NV đổi, 52003/lỗi khóa lương hoặc tập NV đổi, lỗi kết nối được liệt kê trong module: **CN tối đa 3 lần retry ngoài lần đầu (4 attempt), cách nhau 60 giây**. 52003 phục vụ entry lương dùng chung engine, không đổi mã lỗi procedure CN. Lỗi dữ liệu 51302, thiếu quyền, xác thực, certificate, sai procedure không tự retry. Retry gọi lại toàn procedure với transaction mới, không tách một UPDATE để thử lại. Sau hết retry phải báo lỗi bằng exit code/log để giám sát cảnh báo; không có vòng lặp vô hạn. Kiểm thử retry dùng lỗi tiêm có kiểm soát và clock delay thay thế; chưa kiểm thử 180 giây chờ thật hoặc task trên máy owner.
 
 Nếu bỏ lỡ lịch, lần chạy bù tính vị trí **hôm nay** theo CSDL, không replay snapshot ngày cũ vào MaCNHienTai. Job chạy lại cùng ngày/dữ liệu trả Changed=0. Nếu lỗi chồng khoảng thì cần xử lý dữ liệu bằng đường quản trị kiểm soát, không retry mù. Giám sát ngoài CSDL cần phát hiện không có Succeeded cho ngày hiện tại sau khoảng cho phép do owner chốt, kể cả máy/task không khởi động nên chưa có dòng Started. Chọn nơi gửi cảnh báo và log rotation/retention trong bước vận hành, chưa tự gửi email hoặc cài dịch vụ.
 
